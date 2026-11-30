@@ -750,7 +750,8 @@ function fieldSVG(inner,label,vb){
   ${bases}<path d="M${HX-7},${HY-4} h14 v6 l-7,6 l-7,-6 Z" fill="var(--chalk)"/>${inner}</svg>`;
 }
 const LOGO_SRC='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB4CAMAAAA6wwf8AAAAYFBMVEUnU5cWRY4WRY0AAH/Z4ex0kLsCdHkVSY2oudUAAP8MOZJ8lsAALH4AL4EAPz8XRo4AAAD8/P0JO4e1xNssVphTdqzQ2ehqiLeQp8kAPn5EaqQWRI0AVaqDnMPb4u0WRo5j2AwbAAAAIHRSTlPpoWwC//8CEf8BDP///wT+AP//////////BP9JA///JqxLM6QAAAQqSURBVHja7drZkqMgFAZgSIxLumdAxDUmvv9bDqAkGGVVqzJd/V9M1WThi22UAycAbQzEfYYNAWi7EGeHAkzI4sMAIoS/ODYCJK1Ck47HkOgFAUR5cAohgAT3JqDIH01QijyPLMIEFH9IUNI8rwAxCRIIPckNE6gQBnw2AWSD8BACGla/rVsBRL7YeRB/pRtujwAQqZlADwQQueR5R44Eyl9gJ4Bdl/P3GeMLVKBjocrbaGcM9QTGlGT27TblTj4JQKAsy65eAGVXahJ5AuKE0ncg0p5n9PAFxFldHAHVfjM/CridWKAWOC3iC4h/By0wvL8h8QX6tk3amx5o41ZJ3A4BR9BjAzCveGJ8EJD1Y5LeALBnp3gDmds5eCbzBGKc3GT03yL4fM2gCC5Aj6/A4TqYFdytB9DjBCA/QBHsQLL4/Bz4IvJOJQBAkEawAtn0+QFVEuUN7cAUym+86rNigNMkOByBmDLow72kT4kiWIHrOL7XEkIVrACU49/L2iklmx+bl2ADkBy/dl4zoEgVHAAx/sWncFKEqx0Q57f2K8wUwQqEjK8KNkCMf/EvLCsp2IDA8YUgbicWgC/BLmGFcZVHbkAVNr4s2R0A9KMA4r5qCAPqS33Rp94OWG6qdDPAvt3rRiQe3wNo0DijKTMcn9EARZedACLnZHXSZ3PyWz2+FVhWFb/A5wLmBcg+R2BYQu0AiHobHgiYl7GfBiCl5p4B/IElwF/Op0wlAiBa4Flxs5o7UgDKHykXQAc6muYPoOSRp6xu7yIN8LZxLoF9tnOW74j2BRB93/QZFy7TlprYGpptqZXGrGypodUp+rkpSDZvCq5nx23NwwF4WsuuG7P4oJ3fegLatezQPyineuWgvWtxwXTHdUBe4x/TwxH9lXGjYljvBm5rc/HuynP8/oBGHe9ATT2u1ROgbO/fm/tqmqbR/be5p7KHBgZzLzO8WTp1ARPd55ft3ocuFbPV9i77k1TK05Ec/wS0sXYS1+bk+e0swRlEppvdNoCNn+ADARjjuB0B7YSzBeDjYwGQskhnKe7jAQ66JFAHwNebMO8ij8BiFq9etel69MDbC59AoUTWRWddrmc9wJ4cE8+AWddnVl2vpTcdQb9+BNry3RdgS4p59gZWT9eOAIDvAfsC2rnn/wC+NZPP905Aod20TvcBQvaLdgOi7QA1B20GwnYdfzxADgb0164ZiJwARKswgX+y1AUgIEggd/7rMmQEsnhqAQYIvCoex4eGST/DVygv35T4VvWVuOpga6oqYpwECfzGPVbdsM1MwEuIuOCcWq4aYJydjQAT4lEo2DEXrpHjs6r1jM0AjrP+Kbgnkr9OjLENwOdsqpybInX7/Kwo7V7jWwHMijfo0FxZVtXTryutAP+9LfS/kp+/3rQDQcJrVegABAjgtar9BwGH35aLdFzGAAAAAElFTkSuQmCC';
-const SETTINGS_ON=false;  // show the Settings button (logo & colors) on this page      // team logo (set per page when built)
+const SETTINGS_ON=false;  // show the Settings button (logo & colors) on this page
+const PLAYBOOK_HEADER=true;  // true: the defensive playbook is a header button instead of a report tab      // team logo (set per page when built)
 const AVG_EXTRAS=false;   // AVG badge + hits by field direction on spray charts
 function avgBadge(H){ return AVG_EXTRAS&&H&&H.ab?` <span class="avgb" title="Batting average">${esc(H.avgTxt)}</span>`:''; }
 function zoneLabels(list){
@@ -1000,7 +1001,7 @@ function alignLegend(){
     <h3 style="margin-top:12px">Outfield colors</h3><ul style="margin:0;padding-left:18px;font-size:15px">${pb.outfield.map(x=>li(x,true)).join('')}</ul></section>
   <section class="card"><h3>Situations (call these yourself)</h3><ul style="margin:0;padding-left:18px;font-size:15px">${(pb.situations||[]).map(x=>li(x)).join('')}</ul>
     <h3 style="margin-top:12px">Bunt coverages</h3><ul style="margin:0;padding-left:18px;font-size:15px">${(pb.bunts||[]).map(x=>`<li>${esc(x.name)}</li>`).join('')}</ul>
-    <p style="margin:10px 0 0"><a class="btn sm" href="#defense">See or edit the playbook</a></p></section></div>`;
+    <p style="margin:10px 0 0"><a class="btn sm" href="${playbookHref()}">See or edit the playbook</a></p></section></div>`;
 }
 function viewAlign(M){
   const names=hitterNames(M).filter(n=>M.hitters[n]);
@@ -1020,6 +1021,8 @@ function viewAlign(M){
 }
 /* ---------- Customize: logo, colors, team name ---------- */
 let custLogo=null;   // undefined = keep, '' = remove, data URL = new
+function isPlaybookView(){ const h=(location.hash||'').slice(1); return PLAYBOOK_HEADER&&(h==='playbook'||h==='defense'); }
+function playbookHref(){ return PLAYBOOK_HEADER?'#playbook':'#defense'; }
 function isSettingsView(){ if(!SETTINGS_ON) return false; const h=(location.hash||'').slice(1); return h==='settings'||h==='customize'; }
 function viewCustomize(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Customize</h2><p>Connect this page to a Google Sheet first.</p></section>`;
@@ -1101,7 +1104,7 @@ function viewDefense(){
         ${g==='bunts'?`<p style="margin:6px 0 0"><button type="button" class="btn sm" data-del="${i}">Delete this play</button></p>`:''}</article>`; }).join('');
     return `<section class="below"><h2>${title}</h2><p class="note">${hint}</p><div class="pbgrid">${cards}</div>${editing&&g==='bunts'?'<p style="margin:12px 0 0"><button type="button" class="btn" id="def-add">Add a bunt play</button></p>':''}</section>`; }).join('');
   const saved=DATA&&DATA.defense?'':'<p class="note" style="margin:8px 0 0">Showing the default playbook. Once someone saves changes, everyone sees your version.</p>';
-  return `<section class="below"><h2>Defensive playbook</h2>${bar}${editing?'':saved}</section>${sections}`;
+  return `<section class="below"><h2>${isPlaybookView()?'Make changes':'Defensive playbook'}</h2>${bar}${editing?'':saved}</section>${sections}`;
 }
 function wireDefense(){
   const q=s=>app.querySelector(s), qa=s=>app.querySelectorAll(s);
@@ -1181,10 +1184,10 @@ function viewPrint(M){
 }
 let printedFor='';
 function renderHead(v,t){
-  const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],['defense','Defense'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
+  const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
-  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${SETTINGS_ON?`<a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>`:''}</div></div>
-  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isSettingsView()?`<h1>Settings</h1><p class="sub">Logo, colors and team name for this site.</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play kept in your Google Sheet.</p>`)}
+  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}${SETTINGS_ON?`<a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>`:''}</div></div>
+  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield colors, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">Logo, colors and team name for this site.</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play kept in your Google Sheet.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
@@ -1193,9 +1196,10 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
-  const t=isSettingsView()?null:teamObj(); renderHead(v,t);
+  const t=(isSettingsView()||isPlaybookView())?null:teamObj(); renderHead(v,t);
   let html='';
   if(isSettingsView()) html=viewCustomize();
+  else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
   else if(!t.games.length) html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} in the Google Sheet, then open this link again.</p></section>`;
   else { try{ const M=getModel(); if(state.game!=='all'&&!M.games.includes(state.game)) state.game='all';
@@ -1204,7 +1208,7 @@ function render(){
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
   tip.style.display='none'; bindTips(app); wire(v);
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
-  if(v==='defense'&&!isSettingsView()) wireDefense();
+  if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
