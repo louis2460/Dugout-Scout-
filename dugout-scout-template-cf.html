@@ -1020,14 +1020,14 @@ function viewAlign(M){
 }
 /* ---------- Customize: logo, colors, team name ---------- */
 let custLogo=null;   // undefined = keep, '' = remove, data URL = new
-function isSettingsView(){ if(!SETTINGS_ON) return false; const h=(location.hash||'').slice(1); return h==='settings'||h==='customize'; }
+function isSettingsView(){ const h=(location.hash||'').slice(1); return h==='settings'||h==='customize'; }
 function viewCustomize(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Customize</h2><p>Connect this page to a Google Sheet first.</p></section>`;
   const b=activeBrand(), saved=(DATA&&DATA.brand)||{};
   const pc=HEXRE.test(b.primary||'')?b.primary:'#2c4337', ac=HEXRE.test(b.accent||'')?b.accent:'#e3bb3d';
   const logo=custLogo===''?'':(custLogo||brandLogo());
   return `<div class="layout"><section class="stage"><h2>Logo &amp; colors</h2>
-  <p class="note">Changes preview right away on this screen. Tap <b>Save for everyone</b> to put them on every coach’s screen. Saving needs the <b>Branding PIN</b> from the <b>_Settings</b> tab of the Google Sheet.</p>
+  <p class="note">Changes preview right away on this screen. Tap <b>Save for everyone</b> to put them on every coach’s screen. Saving needs the <b>Branding PIN</b>.</p>
   <div class="custgrid">
     <label>Team name<input type="text" id="cu-name" maxlength="60" value="${esc(b.teamName||'')}" placeholder="Dugout Scout"></label>
     <label>Main color<span class="colorrow"><input type="color" id="cu-primary" value="${pc}"><input type="text" id="cu-primary-t" value="${HEXRE.test(b.primary||'')?b.primary:''}" placeholder="default" maxlength="7"></span></label>
@@ -1043,7 +1043,7 @@ function viewCustomize(){
   <section class="card"><h3>Good to know</h3><ul style="margin:0;padding-left:18px;font-size:15px">
     <li>The site builds every shade from your main color, including dark mode. Very light colors are darkened in the header so white text stays readable.</li>
     <li>Spray chart, field and alignment colors never change, so the charts always mean the same thing.</li>
-    <li>You can also change these in the Google Sheet’s <b>_Settings</b> tab. The logo can be a Google Drive link.</li>
+    <li>Change your PINs in the box below.</li>
     <li>Coaches who added the site to their home screen should re-add it to get the new icon.</li></ul></section></div>`;
 }
 function wireCustomize(){
@@ -1183,8 +1183,8 @@ let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],['defense','Defense'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
-  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a><a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a>${SETTINGS_ON?`<a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>`:''}</div></div>
-  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">Logo, colors and team name for this site.</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
+  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a><a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a></div></div>
+  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
@@ -1196,7 +1196,7 @@ function render(){
   const t=(isSettingsView()||isAddView())?null:teamObj(); renderHead(v,t);
   let html='';
   if(isAddView()) html=viewAddGame();
-  else if(isSettingsView()) html=viewCustomize();
+  else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins();
   else if(!t) html=viewHome();
   else if(!t.games.length) html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.</p></section>`;
   else { try{ const M=getModel(); if(state.game!=='all'&&!M.games.includes(state.game)) state.game='all';
@@ -1206,6 +1206,7 @@ function render(){
   tip.style.display='none'; bindTips(app); wire(v);
   if(isAddView()) wireAddGame();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
+  if(isSettingsView()) wirePins();
   if(v==='defense'&&!isSettingsView()) wireDefense();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
@@ -1262,7 +1263,7 @@ function viewAddGame(){
       <label style="font-weight:600">3. Label<br><input id="ag-label" style="${inp};min-width:220px;font-weight:400" placeholder="vs Opponent" value="${esc(AG.label)}"></label>
       <label style="font-weight:600">Date<br><input id="ag-date" style="${inp};width:110px;font-weight:400" placeholder="3/11" value="${esc(AG.date||todayMD())}"></label></div>
     <p style="margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="ag-save" ${AG.busy?'disabled':''}>${AG.busy?'Saving…':'Add game'}</button><span id="ag-msg" class="${AG.msgCls}">${AG.msg}</span></p></section>`;
-  return viewImport()+form+viewGameList()+viewPins();
+  return viewImport()+form+viewGameList();
 }
 function ours_lc(){ return ours().map(n=>n.toLowerCase()); }
 function viewGameList(){
@@ -1270,10 +1271,10 @@ function viewGameList(){
   if(AG.listErr) body=`<p class="err">${esc(AG.listErr)}</p>`;
   else if(!AG.list) body=`<p class="note">Loading…</p>`;
   else if(!AG.list.length) body=`<p class="empty">No games yet.</p>`;
-  else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button>`}</h3>
-    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games. <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}">Remove this team</button></td></tr>`}</tbody></table></div></div>`).join('');
+  else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> <button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
+    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
   return `<section class="card"><h2>Games already added</h2><p class="note" style="margin:0 0 12px">Uncheck Include to leave a game out of the report for every coach without deleting it.</p>${body}
-    <p class="note" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button></p></section>`;
+    <p class="note" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
 }
 async function agLoadList(){ if(AG.listBusy) return; AG.listBusy=true; AG.listErr='';
   try{ const j=await apiPost({action:'list',pin:AG.pin}); AG.list=j.teams||[]; }
@@ -1287,7 +1288,7 @@ function wireAddGame(){
       catch(e){ m.className='err'; m.textContent=e.message||'That PIN didn’t work.'; } };
     $('#ag-unlock').onclick=go; pin.onkeydown=e=>{ if(e.key==='Enter') go(); }; setTimeout(()=>pin.focus(),0); return; }
   if(!AG.list&&!AG.listBusy&&!AG.listErr) agLoadList();
-  wireImport(); wirePins();
+  wireImport();
   const ta=$('#ag-text'); let tmr=null;
   if(ta) ta.oninput=()=>{ AG.text=ta.value; clearTimeout(tmr); tmr=setTimeout(()=>{ const p=agParse(); if(p&&p.ok&&!agTeamValue()){ const ex=(DATA&&DATA.teams||[]).map(t=>t.name); const hit=p.teams.find(n=>ex.some(x=>norm(x)===norm(n)))||p.teams.find(n=>!ours_lc().includes(n.toLowerCase())&&p.teams.length===2&&ours_lc().includes(p.teams.find(m=>m!==n).toLowerCase())); if(hit) agPick(hit,p); }
       const pos=ta.selectionStart; render(); const t2=$('#ag-text'); if(t2){ t2.focus(); try{ t2.setSelectionRange(pos,pos); }catch(e){} } },400); };
@@ -1311,7 +1312,9 @@ function wireAddGame(){
   app.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{ AG.confirmDel=+b.dataset.agdel; render(); });
   app.querySelectorAll('[data-agdelno]').forEach(b=>b.onclick=()=>{ AG.confirmDel=null; render(); });
   app.querySelectorAll('[data-agdelyes]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await apiPost({action:'deleteGame',pin:AG.pin,id:+b.dataset.agdelyes}); AG.confirmDel=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
-  app.querySelectorAll('[data-agdelteam]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await apiPost({action:'deleteTeam',pin:AG.pin,team:b.dataset.agdelteam}); agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
+  app.querySelectorAll('[data-agteamask]').forEach(b=>b.onclick=()=>{ AG.confirmTeam=b.dataset.agteamask; render(); });
+  app.querySelectorAll('[data-agteamno]').forEach(b=>b.onclick=()=>{ AG.confirmTeam=null; render(); });
+  app.querySelectorAll('[data-agdelteam]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await apiPost({action:'deleteTeam',pin:AG.pin,team:b.dataset.agdelteam}); AG.confirmTeam=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
   app.querySelectorAll('[data-agrename]').forEach(b=>b.onclick=()=>{ AG.renaming=b.dataset.agrename; render(); const r=$('#ag-rename'); if(r){ r.focus(); r.select(); } });
   app.querySelectorAll('[data-agrenamecancel]').forEach(b=>b.onclick=()=>{ AG.renaming=null; render(); });
   app.querySelectorAll('[data-agrenamesave]').forEach(b=>b.onclick=async()=>{ const to=($('#ag-rename').value||'').trim(); if(!to) return; b.disabled=true; try{ await apiPost({action:'renameTeam',pin:AG.pin,team:b.dataset.agrenamesave,to}); AG.renaming=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
@@ -1332,15 +1335,16 @@ function wireImport(){ const b=$('#ag-import'); if(!b) return; b.onclick=async()
 function viewPins(){
   const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:170px';
   const f=(id,label,help)=>`<label style="font-weight:600">${label}<br><input id="${id}" type="password" autocomplete="new-password" style="${inp};font-weight:400" placeholder="Leave blank to keep"><br><span class="note" style="font-weight:400;font-size:13px">${help}</span></label>`;
-  return `<section class="card"><h2>Change PINs</h2><p class="note" style="margin:0 0 12px">Set your own PINs for this site. Fill in only the ones you want to change. Each needs at least 4 characters.</p>
+  return `<section class="card" style="margin-top:18px"><h2>Change PINs</h2><p class="note" style="margin:0 0 12px">Set your own PINs for this site. Fill in only the ones you want to change. Each needs at least 4 characters.</p>${AG.pin?'':`<p style="margin:0 0 12px"><label style="font-weight:600">Current Coach PIN<br><input id="pin-current" type="password" autocomplete="off" style="${inp};font-weight:400"></label></p>`}
     <div style="display:flex;gap:18px;flex-wrap:wrap">${f('pin-coach','Coach PIN','Adding and removing games')}${SETTINGS_ON?f('pin-brand','Branding PIN','Logo, colors, team name'):''}${f('pin-playbook','Playbook PIN','Saving the defensive playbook')}</div>
     <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="pin-save">Save new PINs</button><span id="pin-msg" class="note"></span></p></section>`;
 }
 function wirePins(){ const b=$('#pin-save'); if(!b) return; b.onclick=async()=>{ const v=id=>{ const e=$('#'+id); return e?e.value.trim():''; }, m=$('#pin-msg');
-  const body={action:'setPins',pin:AG.pin,coach:v('pin-coach'),brand:v('pin-brand'),playbook:v('pin-playbook')};
+  const cur=AG.pin||v('pin-current'); if(!cur){ m.className='err'; m.textContent='Enter the current Coach PIN first.'; return; }
+  const body={action:'setPins',pin:cur,coach:v('pin-coach'),brand:v('pin-brand'),playbook:v('pin-playbook')};
   m.className='note'; m.textContent='Saving…'; b.disabled=true;
-  try{ const j=await apiPost(body); if(body.coach){ AG.pin=body.coach; store.set(PINKEY,body.coach); }
-    ['pin-coach','pin-brand','pin-playbook'].forEach(id=>{ const e=$('#'+id); if(e) e.value=''; });
+  try{ const j=await apiPost(body); if(!AG.pin&&!body.coach){ AG.pin=cur; store.set(PINKEY,cur); } if(body.coach){ AG.pin=body.coach; store.set(PINKEY,body.coach); }
+    ['pin-current','pin-coach','pin-brand','pin-playbook'].forEach(id=>{ const e=$('#'+id); if(e) e.value=''; });
     m.className='ok'; m.textContent='Saved: '+j.changed.join(', ')+' PIN'+(j.changed.length>1?'s':'')+'. Share the new PINs only with coaches who need them.'; }
   catch(e){ m.className='err'; m.textContent=e.message||'Could not save.'; }
   b.disabled=false; }; }
