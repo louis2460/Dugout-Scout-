@@ -1084,7 +1084,7 @@ function viewAlign(M){
       <td>${al.bunt?`<span class="call">VERTICAL LINE</span><br><small style="color:var(--muted)">bunted ${al.bunts}x · corners in</small>`:'<small style="color:var(--muted)">—</small>'}</td>
       <td style="font-size:14px">${al.small?'<b>Small sample.</b> ':''}${esc(al.why.join('; ')||'Not enough data')}</td></tr>`; }).join('');
   const missing=names.filter(n=>!batsOf(n));
-  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
+  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a><a class="btn sm" href="#buntcards" style="font-size:15px">Print bunt cards</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
   <div class="filters">${gameSeg(M)}</div>
   ${missing.length?`<p class="note" style="border-left:3px solid var(--hit);padding-left:8px"><b>No Bats yet for ${missing.length} hitter${missing.length===1?'':'s'}:</b> ${missing.map(esc).join(', ')}. Their calls use the side of the field he hits to. Add R / L / S in the Bats column of the Google Sheet to see pull and opposite-field calls.</p>`:''}
   <div class="tablewrap"><table class="aligntable"><thead><tr><th class="num">#</th><th>Hitter</th><th>Bats</th><th>Infield</th><th>Outfield</th><th>Bunt</th><th>Why</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No hitters for this selection.</td></tr>'}</tbody></table></div></section>
@@ -1092,6 +1092,16 @@ function viewAlign(M){
 }
 /* ---------- Customize: logo, colors, team name ---------- */
 let custLogo=null;   // undefined = keep, '' = remove, data URL = new
+const BUNT_POS=['P','C','1B','2B','SS','3B','LF','CF','RF'];
+function isBuntCardsView(){ return (location.hash||'').slice(1)==='buntcards'; }
+function viewBuntCards(){
+  const cards=BUNT_POS.map(pos=>backCard(pos,null));
+  let out=''; if(cardLayout==='sheet'){ for(let i=0;i<cards.length;i+=4){ const a=cards.slice(i,i+4); while(a.length<4) a.push('<article class="idxcard idxblank"></article>'); out+=`<div class="idxsheet">${a.join('')}</div>`; } } else out=cards.join('');
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Bunt coverage cards</h2><p class="note">One card per fielder with every bunt play in your playbook: where that player starts (dashed), where they go (black) and their assignment. Print these once and keep them. Reprint after you change the bunt plays.</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><button type="button" class="btn" id="cards-back">Back</button></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along. In the print window choose Landscape and scale 100%.'}</p></section>
+    <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${out}</div></div>`;
+}
 function isPlaybookView(){ const h=(location.hash||'').slice(1); return PLAYBOOK_HEADER&&(h==='playbook'||h==='defense'); }
 function isSettingsView(){ const h=(location.hash||'').slice(1); return h==='settings'||h==='customize'; }
 function viewCustomize(){
@@ -1165,7 +1175,7 @@ function viewDefense(){
       <input type="password" id="def-pin" placeholder="Playbook PIN" autocomplete="off" style="width:120px">
       <button type="button" class="btn primary" id="def-save">Save for everyone</button><button type="button" class="btn" id="def-cancel">Cancel</button><button type="button" class="btn" id="def-reset">Reset to defaults</button><span id="def-msg"></span></div>
       <p class="note" style="margin:8px 0 0">${defMode==='start'?'Drag any player to his starting spot.':'Drag from a player to draw an arrow to where he goes. Drag him back onto himself to remove the arrow.'} Text changes are kept as you type. Nothing changes for other coaches until you tap Save.</p>`
-    :`<p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="def-edit">Edit playbook</button><span class="note" style="margin:0">Saving changes needs the Playbook PIN.</span></p>`;
+    :`<p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="def-edit">Edit playbook</button><a class="btn" href="#buntcards">Print bunt coverage cards</a><span class="note" style="margin:0">Saving changes needs the Playbook PIN.</span></p>`;
   const sections=DEF_GROUPS.map(([g,title,hint])=>{ const list=pb[g]||[];
     const cards=list.map((it,i)=>{
       const notes=String(it.notes||'').split('\n').filter(Boolean);
@@ -1253,7 +1263,7 @@ function cardTwo(pos,als,t){
     return `<div class="mc"><div class="mn">${i.num?esc(i.num)+' ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
   return `<article class="idxcard v2"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)} · dashed = normal spot</span></header><div class="mgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
 }
-let cardSides=store.get('dugoutscout.cardsides2','front');
+let cardSides='front';
 function buntMini(pos,pl){
   const OF=pos==='LF'||pos==='CF'||pos==='RF', P=(a,d)=>pt(a,d).map(v=>v.toFixed(1)).join(' ');
   const vb=OF?'70 130 460 360':'120 240 360 270', st=(pl.pos||{})[pos], to=(pl.to||{})[pos], r=OF?26:22;
@@ -1274,7 +1284,7 @@ function backCard(pos,t){
   const n=plays.length, cols=n<=3?Math.max(n,2):n<=8?4:5, re=new RegExp('(^|[^A-Za-z0-9])'+pos+'([^A-Za-z0-9]|$)');
   const cells=plays.map(pl=>{ const lines=String(pl.notes||'').split('\n').map(x=>x.trim()).filter(x=>re.test(x)).slice(0,2);
     return `<div class="bc"><div class="bn">${esc(pl.name)}</div>${buntMini(pos,pl)}<div class="bl">${lines.map(esc).join(' ')||'&nbsp;'}</div></div>`; }).join('');
-  return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages · dashed = start</span></header><div class="bgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
+  return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages · dashed = start, black = where you go</span></header><div class="bgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
 }
 function arrangeCards(fronts,t){
   if(!fronts.length) return '';
@@ -1297,11 +1307,11 @@ function viewCards(M){
     return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }):[];
   const cards=arrangeCards(fronts,t);
   return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'} ${als.length>10?'many':''}"><section class="card print-hide" style="margin-top:16px"><h2>3×5 alignment cards</h2><p style="margin:0 0 10px"><span class="seg" role="group" aria-label="Card style"><button type="button" data-cstyle="1" aria-pressed="${cardStyle==='1'}">Alignment card 1 · list</button><button type="button" data-cstyle="2" aria-pressed="${cardStyle==='2'}">Alignment card 2 · drawn</button></span></p><p class="note">One card per fielder: each hitter’s call in batting order, plus how that fielder moves from the normal spot. Uses the games and lineup you’ve selected (Choose players).${als.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits on the card.':''}</p>
-    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button></span><label style="display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="cards-backs" ${cardSides!=='front'?'checked':''} style="width:20px;height:20px">Add bunt coverages on the back</label>${cardSides!=='front'?`<span class="seg" role="group" aria-label="Sides"><button type="button" data-csides="both" aria-pressed="${cardSides==='both'}">Front and back</button><button type="button" data-csides="back" aria-pressed="${cardSides==='back'}">Backs only</button></span>`:''}<button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
     <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%. Load the cards in the printer’s manual or rear feed.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along.'} ${cardSides==='both'?'<b>Front and back:</b> turn on two-sided printing and choose <b>Flip on short edge</b>. Print one test first to check the backs line up.':cardSides==='back'?'<b>Backs only:</b> after printing the fronts, put the same cards (or sheets) back in face-down, then print the backs. Test with one first.':''}${cardSides!=='front'?' The back of each card shows your playbook’s bunt coverages, with that fielder’s route and assignment.':''}</p></section>
     <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
 }
-function wireCards(){ app.querySelectorAll('[data-csides]').forEach(b=>b.onclick=()=>{ cardSides=b.dataset.csides; store.set('dugoutscout.cardsides2',cardSides); render(); }); const cbk=document.getElementById('cards-backs'); if(cbk) cbk.onchange=()=>{ cardSides=cbk.checked?'both':'front'; store.set('dugoutscout.cardsides2',cardSides); render(); }; app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout2',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); }
+function wireCards(){ app.querySelectorAll('[data-csides]').forEach(b=>b.onclick=()=>{ cardSides=b.dataset.csides; store.set('dugoutscout.cardsides2',cardSides); render(); }); const cbk=document.getElementById('cards-backs'); if(cbk) cbk.onchange=()=>{ cardSides=cbk.checked?'both':'front'; store.set('dugoutscout.cardsides2',cardSides); render(); }; app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout2',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); const bk=document.getElementById('cards-back'); if(bk) bk.onclick=()=>{ if(history.length>1) history.back(); else location.hash='playbook'; }; }
 function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let st=document.getElementById('idxpage');
   if(on){ if(!st){ st=document.createElement('style'); st.id='idxpage'; document.head.appendChild(st); } st.textContent=cardLayout==='sheet'?'@page{size:letter landscape;margin:.25in}':'@page{size:5in 3in;margin:0}'; } else if(st) st.remove(); }
 const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards};
@@ -1353,7 +1363,7 @@ function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
   head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a></div></div>
-  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
+  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isBuntCardsView()?`<h1>Bunt coverage cards</h1><p class="sub">Print once and keep: each fielder’s bunt coverage routes.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
@@ -1362,10 +1372,11 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
-  const t=(isSettingsView()||isPlaybookView()||isAddView())?null:teamObj(); renderHead(v,t); setCardsMode(v==='cards'&&!!t);
+  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode((v==='cards'&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
   else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins();
+  else if(isBuntCardsView()) html=viewBuntCards();
   else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
   else if(!t.games.length) html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.</p></section>`;
@@ -1379,7 +1390,7 @@ function render(){
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
   if(isSettingsView()) wirePins();
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
-  if(v==='cards') wireCards();
+  if(v==='cards'||isBuntCardsView()) wireCards();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
