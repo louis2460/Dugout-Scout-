@@ -286,7 +286,10 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
   body.cardsmode .idxcards{display:block;margin:0}
   body.cardsmode .idxwrap.stock .idxcard{border:none;margin:0;break-after:page;page-break-after:always}
   body.cardsmode .idxwrap.stock .idxcard:last-child{break-after:auto;page-break-after:auto}
-  body.cardsmode .idxwrap.sheet .idxcards{display:grid;grid-template-columns:5in 5in;justify-content:center}
+  body.cardsmode .idxwrap.sheet .idxcards{display:block}
+  body.cardsmode .idxwrap.sheet .idxsheet{display:grid;grid-template-columns:5in 5in;justify-content:center;break-after:page;page-break-after:always}
+  body.cardsmode .idxwrap.sheet .idxsheet:last-child{break-after:auto;page-break-after:auto}
+  body.cardsmode .idxblank{display:block!important;visibility:hidden}
   body.cardsmode .idxwrap.sheet .idxcard{border:1px dashed #888;break-inside:avoid;page-break-inside:avoid}
 }
 
@@ -296,6 +299,15 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 .idxcard.v2 .mcall{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .idxcard.v2 .cb{font-size:6pt;padding:0 1px}
 .idxcard.v2 svg{display:block;width:100%;height:auto}
+
+.idxsheet{display:contents}
+.idxblank{display:none}
+.idxcard.back .bgrid{display:grid;gap:3px 6px}
+.idxcard.back .bc{font-size:6.4pt;line-height:1.12;min-width:0}
+.idxcard.back .bn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idxcard.back .bl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#333}
+.idxcard.back svg{display:block;width:100%;height:auto}
+.idxcard.back .bempty{font-size:10pt;margin:.35in 0;color:#444}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAYFBMVEX9/v4XRo4IOocqVZjl6vJDaaPR2uhWeK13kbxnhrWQpskhTpO4xtw9ZaHb4u7BzuE4YJ4AK319mMCmt9O+y+Cdsc9fgLGFncMAL4AAAAAAAAAAAAAAAAAAAAAAAAAAAADM1oSFAAAAIHRSTlP/////////////////////////////////AAAAAAAAABNz8vMAAAJTSURBVHja7ZfbuqMgDIUTwkFQ0eo+zPs/6QRP0Bko1G9f7nXRqpW/SFYSBPhVVI+vtLQAqKwWApIs/SRBI9o6AExxBtr3VQIDRlFYASEGSTUCA5QoLqIYPI51QDkKwkhUVcAsrimnOgH1GXRqnwOZVKoZoDlc4e/EN8goAGoE8F3dDnAfyWqqVoBSlABoPCTGVgDAcAEm0Z0mxB8EqHcBmjUkazCHC74d4HY7kAzff4w8TOFaAQ5xs4EFa8yXcbC7AvGzCbCsiAP4YAS/+2E/5pvKhCENI+LkM0WKJBPWBgCKyWMmOUUfCK7+CMjpm09Lkvx0VcDDQF8oDiLEtQ6wvpjYjQC5jZ+7pbPdwursstj+XQDbga3ngwM51TXM7wP0Y3ciW1mgvAMQMRfo1gySelAFTE0ALAG4elYfgbb0LADCXfa08sP4EHa+8JhlBHTGWrMUAD1N+qjKDjhqnqUhHF0Aveelpr7QF9yX2e1jU5mzLyQqAOh1Z0J1ytzpjdDQG8vdeUvi8T6AQ7e+KGVxh4LUZ0Q8ecclpr5DSXvqk8L4dUvKQ3kjjdcqq3mBcEZOzttpKNExOPkw9kn0QtQOJ/IHD6AhdPlzx4BZI531P3SA4fAN5wIaPvdys+rxiMVsjNIJwEavb057kc55wOU6qtaDLEBcO2C8B4g76H6+AbDwtIGmdwFIiTeUGvENwJ3O9ASIxaG9NyYA5D1AieAHrAJgRbERxH9CzXQHLYRPME9LuGdZ4/iN4EBmX36axnOjQ8y/fn23vgcOlFtC6n7fkP/VX9OZHrA5BGOPAAAAAElFTkSuQmCC">
 <link rel="manifest" href="manifest-dcsoftball.json">
@@ -1241,20 +1253,55 @@ function cardTwo(pos,als,t){
     return `<div class="mc"><div class="mn">${i.num?esc(i.num)+' ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
   return `<article class="idxcard v2"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)} · dashed = normal spot</span></header><div class="mgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
 }
+let cardSides=store.get('dugoutscout.cardsides2','front');
+function buntMini(pos,pl){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF', P=(a,d)=>pt(a,d).map(v=>v.toFixed(1)).join(' ');
+  const vb=OF?'70 130 460 360':'120 240 360 270', st=(pl.pos||{})[pos], to=(pl.to||{})[pos], r=OF?26:22;
+  let g=`<path d="M${HX} ${HY} L${P(0,1)} A${R} ${R} 0 0 1 ${P(90,1)} Z" fill="#dcebdd" stroke="#9bb59e" stroke-width="3"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.44)} A${R*.44} ${R*.44} 0 0 1 ${P(90,.44)} Z" fill="#efdfc6"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.225)} L${P(45,.318)} L${P(90,.225)} Z" fill="none" stroke="#b39a78" stroke-width="3"/>`;
+  Object.entries(pl.pos||{}).filter(([k])=>k!==pos).forEach(([k,[x,y]])=>{ g+=`<circle cx="${x}" cy="${y}" r="${OF?12:10}" fill="#b9b9b9"/>`; });
+  if(!st) return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+  let end=st;
+  if(to&&Math.hypot(to[0]-st[0],to[1]-st[1])>8){ end=to; const dx=to[0]-st[0], dy=to[1]-st[1], L=Math.hypot(dx,dy), ex=to[0]-dx/L*(r+4), ey=to[1]-dy/L*(r+4);
+    g+=`<circle cx="${st[0]}" cy="${st[1]}" r="${r-3}" fill="none" stroke="#444" stroke-width="3.5" stroke-dasharray="7 6"/><line x1="${st[0]}" y1="${st[1]}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#111" stroke-width="6" marker-end="url(#mfa)"/>`; }
+  g+=`<circle cx="${end[0]}" cy="${end[1]}" r="${r}" fill="#111"/><text x="${end[0]}" y="${end[1]+(OF?9:8)}" text-anchor="middle" font-size="${OF?24:22}" font-weight="800" fill="#fff" font-family="sans-serif">${pos}</text>`;
+  return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+}
+function backCard(pos,t){
+  const plays=(PB().bunts||[]);
+  if(!plays.length) return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages</span></header><p class="bempty">No bunt coverages in the playbook yet. Add them in the Playbook with Edit.</p></article>`;
+  const n=plays.length, cols=n<=3?Math.max(n,2):n<=8?4:5, re=new RegExp('(^|[^A-Za-z0-9])'+pos+'([^A-Za-z0-9]|$)');
+  const cells=plays.map(pl=>{ const lines=String(pl.notes||'').split('\n').map(x=>x.trim()).filter(x=>re.test(x)).slice(0,2);
+    return `<div class="bc"><div class="bn">${esc(pl.name)}</div>${buntMini(pos,pl)}<div class="bl">${lines.map(esc).join(' ')||'&nbsp;'}</div></div>`; }).join('');
+  return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages · dashed = start</span></header><div class="bgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
+}
+function arrangeCards(fronts,t){
+  if(!fronts.length) return '';
+  const backs=CARD_POS.map(pos=>backCard(pos,t)), blank='<article class="idxcard idxblank"></article>';
+  const list=cardSides==='front'?[fronts]:cardSides==='back'?[backs]:[fronts,backs];
+  if(cardLayout!=='sheet'){ if(cardSides==='both') return fronts.map((f,i)=>f+backs[i]).join(''); return list[0].join(''); }
+  const pad=a=>{ a=a.slice(); while(a.length<4) a.push(blank); return a; }, mirror=a=>[a[1],a[0],a[3],a[2]];
+  let out=''; for(let i=0;i<fronts.length;i+=4){
+    if(cardSides!=='back') out+=`<div class="idxsheet">${pad(fronts.slice(i,i+4)).join('')}</div>`;
+    if(cardSides!=='front') out+=`<div class="idxsheet">${mirror(pad(backs.slice(i,i+4))).join('')}</div>`; }
+  return out;
+}
 function viewCards(M){
   const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
   const als=names.map(n=>({n,i:pinfo(n),al:alignFor(n,M)}));
-  const cards=als.length&&cardStyle==='2'?CARD_POS.map(pos=>cardTwo(pos,als,t)).join(''):als.length?CARD_POS.map(pos=>{ const OF=pos==='LF'||pos==='CF'||pos==='RF';
+  const fronts=als.length&&cardStyle==='2'?CARD_POS.map(pos=>cardTwo(pos,als,t)):als.length?CARD_POS.map(pos=>{ const OF=pos==='LF'||pos==='CF'||pos==='RF';
     const rows=als.map(({n,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
       const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · bunter, play in':'');
       return `<tr><td class="ci">${esc(i.num||'')}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="cc"><b>${esc(call)}</b> <span class="cm">${esc(moveWords(pos,al))}</span></td></tr>`; }).join('');
-    return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }).join(''):'';
+    return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }):[];
+  const cards=arrangeCards(fronts,t);
   return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'} ${als.length>10?'many':''}"><section class="card print-hide" style="margin-top:16px"><h2>3×5 alignment cards</h2><p style="margin:0 0 10px"><span class="seg" role="group" aria-label="Card style"><button type="button" data-cstyle="1" aria-pressed="${cardStyle==='1'}">Alignment card 1 · list</button><button type="button" data-cstyle="2" aria-pressed="${cardStyle==='2'}">Alignment card 2 · drawn</button></span></p><p class="note">One card per fielder: each hitter’s call in batting order, plus how that fielder moves from the normal spot. Uses the games and lineup you’ve selected (Choose players).${als.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits on the card.':''}</p>
-    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
-    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%. Load the cards in the printer’s manual or rear feed.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along.'}</p></section>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button></span><label style="display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="cards-backs" ${cardSides!=='front'?'checked':''} style="width:20px;height:20px">Add bunt coverages on the back</label>${cardSides!=='front'?`<span class="seg" role="group" aria-label="Sides"><button type="button" data-csides="both" aria-pressed="${cardSides==='both'}">Front and back</button><button type="button" data-csides="back" aria-pressed="${cardSides==='back'}">Backs only</button></span>`:''}<button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%. Load the cards in the printer’s manual or rear feed.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along.'} ${cardSides==='both'?'<b>Front and back:</b> turn on two-sided printing and choose <b>Flip on short edge</b>. Print one test first to check the backs line up.':cardSides==='back'?'<b>Backs only:</b> after printing the fronts, put the same cards (or sheets) back in face-down, then print the backs. Test with one first.':''}${cardSides!=='front'?' The back of each card shows your playbook’s bunt coverages, with that fielder’s route and assignment.':''}</p></section>
     <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
 }
-function wireCards(){ app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); }
+function wireCards(){ app.querySelectorAll('[data-csides]').forEach(b=>b.onclick=()=>{ cardSides=b.dataset.csides; store.set('dugoutscout.cardsides2',cardSides); render(); }); const cbk=document.getElementById('cards-backs'); if(cbk) cbk.onchange=()=>{ cardSides=cbk.checked?'both':'front'; store.set('dugoutscout.cardsides2',cardSides); render(); }; app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); }
 function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let st=document.getElementById('idxpage');
   if(on){ if(!st){ st=document.createElement('style'); st.id='idxpage'; document.head.appendChild(st); } st.textContent=cardLayout==='sheet'?'@page{size:letter landscape;margin:.25in}':'@page{size:5in 3in;margin:0}'; } else if(st) st.remove(); }
 const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards};
