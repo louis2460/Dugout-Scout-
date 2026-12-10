@@ -1,0 +1,24 @@
+{
+  "id": "scout-edmondmemorial.html",
+  "name": "Edmond Memorial Bulldogs · Dugout Scout",
+  "short_name": "Memorial Bulldogs",
+  "start_url": "scout-edmondmemorial.html",
+  "scope": "scout-edmondmemorial.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#510104",
+  "icons": [
+    {
+      "src": "em-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "em-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
