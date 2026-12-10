@@ -1,0 +1,24 @@
+{
+  "id": "scout-varsity2026-cf.html",
+  "name": "DC Varsity \u00b7 Dugout Scout",
+  "short_name": "DC Varsity",
+  "start_url": "scout-varsity2026-cf.html",
+  "scope": "scout-varsity2026-cf.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#17468e",
+  "icons": [
+    {
+      "src": "dc-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dc-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scout-dcsoftball.html",
+  "name": "DC Softball \u00b7 Dugout Scout",
+  "short_name": "DC Softball",
+  "start_url": "scout-dcsoftball.html",
+  "scope": "scout-dcsoftball.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#17468e",
+  "icons": [
+    {
+      "src": "dc-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dc-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
