@@ -176,7 +176,7 @@ footer{color:var(--muted);font-size:14px;margin-top:28px}
 .pbdrag{cursor:grab}
 svg.field g.pbdrag,svg.field g.pbdrag circle{pointer-events:auto}
 svg.field g.pbdrag text{pointer-events:none}
-.defbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--plan-bg);border-left:4px solid var(--plan-line);padding:10px 12px}
+.defbar{box-shadow:0 2px 6px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--plan-bg);border-left:4px solid var(--plan-line);padding:10px 12px}
 .custgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .custgrid label,.custgrid .lbl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 .custgrid input[type=text],.custgrid input[type=password]{min-width:0;width:100%}
@@ -1128,13 +1128,14 @@ function viewDefense(){
         <div class="pbdia" data-dia="${g}-${i}">${pbDiagram(it,g,i,true)}</div>
         <label>${g==='bunts'?'Assignments (one per line)':'Notes (one per line)'}<textarea data-f="notes" rows="${g==='bunts'?5:2}">${esc(it.notes||'')}</textarea></label>
         ${g==='bunts'?`<p style="margin:6px 0 0"><button type="button" class="btn sm" data-del="${i}">Delete this play</button></p>`:''}</article>`; }).join('');
-    return `<section class="below"><h2>${title}</h2><p class="note">${hint}</p><div class="pbgrid">${cards}</div>${editing&&g==='bunts'?'<p style="margin:12px 0 0"><button type="button" class="btn" id="def-add">Add a bunt play</button></p>':''}</section>`; }).join('');
+    return `<section class="below" id="pb-${g}"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${title}${editing?'':`<button type="button" class="btn sm" data-secedit="${g}" style="font-size:15px">Edit</button>`}</h2><p class="note">${hint}</p><div class="pbgrid">${cards}</div>${editing&&g==='bunts'?'<p style="margin:12px 0 0"><button type="button" class="btn" id="def-add">Add a bunt play</button></p>':''}</section>`; }).join('');
   const saved=DATA&&DATA.defense?'':'<p class="note" style="margin:8px 0 0">Showing the default playbook. Once someone saves changes, everyone sees your version.</p>';
-  return `<section class="below"><h2>Defensive playbook</h2>${bar}${editing?'':saved}</section>${sections}`;
+  return `${editing?`<div class="defbar-wrap" style="position:sticky;top:0;z-index:6;margin:16px 0 0;background:var(--bg);padding-bottom:6px">${bar}</div>`:''}<section class="below"><h2>Defensive playbook</h2>${editing?'<p class="note" style="margin:0">Use the bar at the top to save or cancel. It stays on screen while you scroll.</p>':bar+saved}</section>${sections}`;
 }
 function wireDefense(){
   const q=s=>app.querySelector(s), qa=s=>app.querySelectorAll(s);
   const ed=q('#def-edit'); if(ed) ed.onclick=()=>{ defEdit=JSON.parse(JSON.stringify(PB())); render(); };
+  qa('[data-secedit]').forEach(b=>b.onclick=()=>{ const g=b.dataset.secedit; defEdit=JSON.parse(JSON.stringify(PB())); render(); requestAnimationFrame(()=>{ const sec=document.getElementById('pb-'+g), bar=document.querySelector('.defbar'); if(sec) window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-((bar&&bar.offsetHeight)||0)-12}); }); });
   if(!defEdit) return;
   qa('[data-dmode]').forEach(b=>b.onclick=()=>{ defMode=b.dataset.dmode; render(); });
   q('#def-cancel').onclick=()=>{ defEdit=null; render(); };
