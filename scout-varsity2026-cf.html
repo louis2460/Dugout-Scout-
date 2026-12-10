@@ -257,7 +257,7 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 .idxcard header span{font-size:9pt;color:#333}
 .idxcard table{width:100%;border-collapse:collapse;font-size:8.6pt;line-height:1.15}
 .idxcard td{padding:1.6px 3px;border-bottom:1px solid #ddd;vertical-align:top}
-.idxcard .ci{width:.26in;text-align:right;color:#555}
+.idxcard .ci{width:.34in;text-align:right;color:#111;font-weight:800;white-space:nowrap}
 .idxcard .cn{white-space:nowrap}
 .idxcard .cb{font-size:7pt;border:1px solid #888;border-radius:3px;padding:0 2px}
 .idxcard .cm{color:#444}
@@ -278,7 +278,7 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 
 .idxcard.v2 .mgrid{display:grid;gap:3px 5px}
 .idxcard.v2 .mc{font-size:6.6pt;line-height:1.12;min-width:0}
-.idxcard.v2 .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.idxcard.v2 .mnum{font-weight:900}.idxcard.v2 .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .idxcard.v2 .mcall{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .idxcard.v2 .cb{font-size:6pt;padding:0 1px}
 .idxcard.v2 svg{display:block;width:100%;height:auto}
@@ -1234,7 +1234,7 @@ function cardTwo(pos,als,t){
   const OF=pos==='LF'||pos==='CF'||pos==='RF', n=als.length, cols=n<=8?4:n<=10?5:6;
   const cells=als.map(({n:nm,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
     const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · in':'');
-    return `<div class="mc"><div class="mn">${i.num?esc(i.num)+' ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
+    return `<div class="mc"><div class="mn">${i.num?'<span class="mnum">#'+esc(i.num)+'</span> ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
   return `<article class="idxcard v2"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)} · dashed = normal spot</span></header><div class="mgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
 }
 let cardSides='front';
@@ -1277,7 +1277,7 @@ function viewCards(M){
   const fronts=als.length&&cardStyle==='2'?CARD_POS.map(pos=>cardTwo(pos,als,t)):als.length?CARD_POS.map(pos=>{ const OF=pos==='LF'||pos==='CF'||pos==='RF';
     const rows=als.map(({n,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
       const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · bunter, play in':'');
-      return `<tr><td class="ci">${esc(i.num||'')}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="cc"><b>${esc(call)}</b> <span class="cm">${esc(moveWords(pos,al))}</span></td></tr>`; }).join('');
+      return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="cc"><b>${esc(call)}</b> <span class="cm">${esc(moveWords(pos,al))}</span></td></tr>`; }).join('');
     return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }):[];
   const cards=arrangeCards(fronts,t);
   return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'} ${als.length>10?'many':''}"><section class="card print-hide" style="margin-top:16px"><h2>3×5 alignment cards</h2><p style="margin:0 0 10px"><span class="seg" role="group" aria-label="Card style"><button type="button" data-cstyle="1" aria-pressed="${cardStyle==='1'}">Alignment card 1 · list</button><button type="button" data-cstyle="2" aria-pressed="${cardStyle==='2'}">Alignment card 2 · drawn</button></span></p><p class="note">One card per fielder: each hitter’s call in batting order, plus how that fielder moves from the normal spot. Uses the games and lineup you’ve selected (Choose players).${als.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits on the card.':''}</p>
