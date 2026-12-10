@@ -821,11 +821,11 @@ const pct=(a,n)=>n?Math.round(a/n*100):0;
 function viewPlan(M){
   const bip=M.bip.filter(b=>gOk(b.g)), pas=M.pas.filter(p=>gOk(p.g));
   const fp=pas.filter(p=>p.seq.length), fps=fp.filter(p=>SW(p.seq[0])).length;
-  const D=M.defense, att=D.sbAgainst+D.csAgainst, free=M.pitchers.reduce((a,p)=>a+p.bb+p.hbp,0), bf=M.pitchers.reduce((a,p)=>a+p.bf,0);
+  const D=M.defense, att=D.sbAgainst+D.csAgainst, free=M.pitchers.reduce((a,p)=>a+p.bb+p.hbp,0), bf=M.pitchers.reduce((a,p)=>a+p.bf,0), f1s=M.pitchers.reduce((a,p)=>a+(p.firstStrikes||0),0), f1t=M.pitchers.reduce((a,p)=>a+(p.fpTot||0),0);
   return `<div class="layout"><section class="stage"><h2>Where ${esc(M.opp)} puts the ball</h2><p class="note">Every ball in play from ${M.games.length} game${M.games.length>1?'s':''}. Yellow reached base, white was an out. Use the tabs to dig into hitters, counts, running and pitching.</p><div class="filters">${gameSeg(M)}</div>${sprayField(bip)}${legend()}</section>
   <div class="side">${planBox('At the plate','Facing their pitchers',M.plan.plat)}${planBox('In the circle','Pitching to their hitters',M.plan.mound)}</div></div>
   <div class="layout"><div class="side">${planBox('On the bases','Running on their defense',M.plan.bases)}${planBox('Holding runners','',M.plan.hold)}</div><div class="side">${planBox('In the field','',M.plan.field)}
-  <section class="card"><h3>At a glance</h3><div class="stats"><div><b>${free} of ${bf}</b><span>batters walked or hit by their pitchers</span></div><div><b>${att?D.sbAgainst+' of '+att:'—'}</b><span>steals allowed</span></div><div><b>${fps} of ${fp.length}</b><span>first pitches their hitters swung at</span></div></div></section></div></div>`;
+  <section class="card"><h3>At a glance</h3><div class="stats"><div><b>${free} of ${bf}</b><span>batters walked or hit by their pitchers</span></div><div><b>${f1t?f1s+' of '+f1t:'—'}</b><span>first-pitch strikes by their pitchers${f1t?' ('+Math.round(100*f1s/f1t)+'%)':''}</span></div><div><b>${att?D.sbAgainst+' of '+att:'—'}</b><span>steals allowed</span></div><div><b>${fps} of ${fp.length}</b><span>first pitches their hitters swung at</span></div></div></section></div></div>`;
 }
 function viewSpray(M){
   const names=hitterNames(M); if(state.hitter!=='all'&&!names.includes(state.hitter)) state.hitter='all'; const h=state.hitter, H=h==='all'?null:hitterOf(M,h);
