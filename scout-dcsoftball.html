@@ -266,6 +266,36 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 #printbar{background:var(--dc);color:#fff}
 @media print{ header.board .brandlogo{box-shadow:none;border:1px solid #ccc} .brand{color:#111!important} }
 
+
+.idxcards{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.idxcard{width:5in;height:3in;box-sizing:border-box;padding:.13in .17in;background:#fff;color:#111;border:1px solid #bbb;overflow:hidden}
+.idxcard header{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid #111;padding-bottom:2px;margin-bottom:2px}
+.idxcard .cp{font-size:22pt;line-height:1;font-weight:800}
+.idxcard header span{font-size:9pt;color:#333}
+.idxcard table{width:100%;border-collapse:collapse;font-size:8.6pt;line-height:1.15}
+.idxcard td{padding:1.6px 3px;border-bottom:1px solid #ddd;vertical-align:top}
+.idxcard .ci{width:.26in;text-align:right;color:#555}
+.idxcard .cn{white-space:nowrap}
+.idxcard .cb{font-size:7pt;border:1px solid #888;border-radius:3px;padding:0 2px}
+.idxcard .cm{color:#444}
+.idxwrap.many .idxcard table{font-size:7.6pt}
+@media print{
+  body.cardsmode header.board,body.cardsmode #tip{display:none!important}
+  body.cardsmode #app>*:not(.idxwrap){display:none!important}
+  body.cardsmode #app{padding:0!important;margin:0!important;max-width:none!important}
+  body.cardsmode .idxcards{display:block;margin:0}
+  body.cardsmode .idxwrap.stock .idxcard{border:none;margin:0;break-after:page;page-break-after:always}
+  body.cardsmode .idxwrap.stock .idxcard:last-child{break-after:auto;page-break-after:auto}
+  body.cardsmode .idxwrap.sheet .idxcards{display:grid;grid-template-columns:5in 5in;justify-content:center}
+  body.cardsmode .idxwrap.sheet .idxcard{border:1px dashed #888;break-inside:avoid;page-break-inside:avoid}
+}
+
+.idxcard.v2 .mgrid{display:grid;gap:3px 5px}
+.idxcard.v2 .mc{font-size:6.6pt;line-height:1.12;min-width:0}
+.idxcard.v2 .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.idxcard.v2 .mcall{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.idxcard.v2 .cb{font-size:6pt;padding:0 1px}
+.idxcard.v2 svg{display:block;width:100%;height:auto}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAYFBMVEX9/v4XRo4IOocqVZjl6vJDaaPR2uhWeK13kbxnhrWQpskhTpO4xtw9ZaHb4u7BzuE4YJ4AK319mMCmt9O+y+Cdsc9fgLGFncMAL4AAAAAAAAAAAAAAAAAAAAAAAAAAAADM1oSFAAAAIHRSTlP/////////////////////////////////AAAAAAAAABNz8vMAAAJTSURBVHja7ZfbuqMgDIUTwkFQ0eo+zPs/6QRP0Bko1G9f7nXRqpW/SFYSBPhVVI+vtLQAqKwWApIs/SRBI9o6AExxBtr3VQIDRlFYASEGSTUCA5QoLqIYPI51QDkKwkhUVcAsrimnOgH1GXRqnwOZVKoZoDlc4e/EN8goAGoE8F3dDnAfyWqqVoBSlABoPCTGVgDAcAEm0Z0mxB8EqHcBmjUkazCHC74d4HY7kAzff4w8TOFaAQ5xs4EFa8yXcbC7AvGzCbCsiAP4YAS/+2E/5pvKhCENI+LkM0WKJBPWBgCKyWMmOUUfCK7+CMjpm09Lkvx0VcDDQF8oDiLEtQ6wvpjYjQC5jZ+7pbPdwursstj+XQDbga3ngwM51TXM7wP0Y3ciW1mgvAMQMRfo1gySelAFTE0ALAG4elYfgbb0LADCXfa08sP4EHa+8JhlBHTGWrMUAD1N+qjKDjhqnqUhHF0Aveelpr7QF9yX2e1jU5mzLyQqAOh1Z0J1ytzpjdDQG8vdeUvi8T6AQ7e+KGVxh4LUZ0Q8ecclpr5DSXvqk8L4dUvKQ3kjjdcqq3mBcEZOzttpKNExOPkw9kn0QtQOJ/IHD6AhdPlzx4BZI531P3SA4fAN5wIaPvdys+rxiMVsjNIJwEavb057kc55wOU6qtaDLEBcO2C8B4g76H6+AbDwtIGmdwFIiTeUGvENwJ3O9ASIxaG9NyYA5D1AieAHrAJgRbERxH9CzXQHLYRPME9LuGdZ4/iN4EBmX36axnOjQ8y/fn23vgcOlFtC6n7fkP/VX9OZHrA5BGOPAAAAAElFTkSuQmCC">
 <link rel="manifest" href="manifest-dcsoftball.json">
@@ -1042,7 +1072,7 @@ function viewAlign(M){
       <td>${al.bunt?`<span class="call">VERTICAL LINE</span><br><small style="color:var(--muted)">bunted ${al.bunts}x · corners in</small>`:'<small style="color:var(--muted)">—</small>'}</td>
       <td style="font-size:14px">${al.small?'<b>Small sample.</b> ':''}${esc(al.why.join('; ')||'Not enough data')}</td></tr>`; }).join('');
   const missing=names.filter(n=>!batsOf(n));
-  return `<section class="below"><h2>Alignment card</h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
+  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
   <div class="filters">${gameSeg(M)}</div>
   ${missing.length?`<p class="note" style="border-left:3px solid var(--hit);padding-left:8px"><b>No Bats yet for ${missing.length} hitter${missing.length===1?'':'s'}:</b> ${missing.map(esc).join(', ')}. Their calls use the side of the field he hits to. Add R / L / S in the Bats column of the Google Sheet to see pull and opposite-field calls.</p>`:''}
   <div class="tablewrap"><table class="aligntable"><thead><tr><th class="num">#</th><th>Hitter</th><th>Bats</th><th>Infield</th><th>Outfield</th><th>Bunt</th><th>Why</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No hitters for this selection.</td></tr>'}</tbody></table></div></section>
@@ -1172,7 +1202,62 @@ function wireDefense(){
       const m2=document.querySelector('#app .below .note'); if(m2){ m2.className='ok'; m2.textContent='Saved. Every coach sees this playbook the next time they open the site.'; } }
     catch(e){ msg.className='err'; msg.textContent=(e.message||'Could not save.')+(/PIN|_Settings/.test(e.message||'')?'':' Make sure the newest Apps Script is deployed for this sheet.'); q('#def-save').disabled=false; } };
 }
-const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint};
+/* ---------- 3x5 alignment cards: one card per fielder ---------- */
+let cardLayout=store.get('dugoutscout.cardlayout','card');
+const CARD_POS=['1B','2B','SS','3B','LF','CF','RF'];
+function moveWords(pos,al){
+  const base={inf:'SQUARE',infSide:'',bunt:false,of:'GREEN',ofSide:'',bats:''};
+  const find=a=>{ const z=fielderSpots(a).find(q=>q[0]===pos); return z?[z[1],z[2]]:null; };
+  const a=find(al), b=find(base); if(!a||!b) return '';
+  const geo=([x,y])=>({d:Math.hypot(x-HX,y-HY), ang:Math.atan2(x-HX,HY-y)*180/Math.PI});
+  const A=geo(a), B=geo(b), dd=A.d-B.d, da=A.ang-B.ang, out=[], OF=pos==='LF'||pos==='CF'||pos==='RF';
+  if(Math.abs(da)>=3) out.push((Math.abs(da)>=10?'well ':'')+'toward '+(da<0?(OF?'LF line':'3B'):(OF?'RF line':'1B')));
+  if(dd>=12) out.push(dd>=30?'deep':'a step back'); else if(dd<=-12) out.push(dd<=-30?'way in':'a step in');
+  return out.length?out.join(', '):'normal spot';
+}
+let cardStyle=store.get('dugoutscout.cardstyle','1');
+function miniField(pos,al){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF';
+  const base={inf:'SQUARE',infSide:'',bunt:false,of:'GREEN',ofSide:'',bats:''};
+  const spots=fielderSpots(al), me=spots.find(z=>z[0]===pos), b=fielderSpots(base).find(z=>z[0]===pos);
+  const P=(a,d)=>pt(a,d).map(v=>v.toFixed(1)).join(' ');
+  const vb=OF?'60 45 480 425':'150 215 300 235';
+  let g=`<path d="M${HX} ${HY} L${P(0,1)} A${R} ${R} 0 0 1 ${P(90,1)} Z" fill="#dcebdd" stroke="#9bb59e" stroke-width="3"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.44)} A${R*.44} ${R*.44} 0 0 1 ${P(90,.44)} Z" fill="#efdfc6"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.225)} L${P(45,.318)} L${P(90,.225)} Z" fill="none" stroke="#b39a78" stroke-width="3"/>`;
+  spots.filter(z=>z[0]!==pos).forEach(([k,x,y])=>{ g+=`<circle cx="${x}" cy="${y}" r="${OF?13:10}" fill="#b9b9b9"/>`; });
+  if(b&&me&&Math.hypot(me[1]-b[1],me[2]-b[2])>8){
+    const dx=me[1]-b[1], dy=me[2]-b[2], L=Math.hypot(dx,dy), r=OF?30:23, ex=me[1]-dx/L*(r+4), ey=me[2]-dy/L*(r+4);
+    g+=`<circle cx="${b[1]}" cy="${b[2]}" r="${r-3}" fill="none" stroke="#444" stroke-width="3.5" stroke-dasharray="7 6"/>`
+      +`<line x1="${b[1]}" y1="${b[2]}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#111" stroke-width="6" marker-end="url(#mfa)"/>`;
+  }
+  if(me){ const r=OF?30:23; g+=`<circle cx="${me[1]}" cy="${me[2]}" r="${r}" fill="#111"/><text x="${me[1]}" y="${me[2]+(OF?10:8)}" text-anchor="middle" font-size="${OF?28:22}" font-weight="800" fill="#fff" font-family="sans-serif">${pos}</text>`; }
+  return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+}
+function cardTwo(pos,als,t){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF', n=als.length, cols=n<=8?4:n<=10?5:6;
+  const cells=als.map(({n:nm,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
+    const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · in':'');
+    return `<div class="mc"><div class="mn">${i.num?esc(i.num)+' ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
+  return `<article class="idxcard v2"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)} · dashed = normal spot</span></header><div class="mgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
+}
+function viewCards(M){
+  const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
+  const als=names.map(n=>({n,i:pinfo(n),al:alignFor(n,M)}));
+  const cards=als.length&&cardStyle==='2'?CARD_POS.map(pos=>cardTwo(pos,als,t)).join(''):als.length?CARD_POS.map(pos=>{ const OF=pos==='LF'||pos==='CF'||pos==='RF';
+    const rows=als.map(({n,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
+      const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · bunter, play in':'');
+      return `<tr><td class="ci">${esc(i.num||'')}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="cc"><b>${esc(call)}</b> <span class="cm">${esc(moveWords(pos,al))}</span></td></tr>`; }).join('');
+    return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }).join(''):'';
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'} ${als.length>10?'many':''}"><section class="card print-hide" style="margin-top:16px"><h2>3×5 alignment cards</h2><p style="margin:0 0 10px"><span class="seg" role="group" aria-label="Card style"><button type="button" data-cstyle="1" aria-pressed="${cardStyle==='1'}">Alignment card 1 · list</button><button type="button" data-cstyle="2" aria-pressed="${cardStyle==='2'}">Alignment card 2 · drawn</button></span></p><p class="note">One card per fielder: each hitter’s call in batting order, plus how that fielder moves from the normal spot. Uses the games and lineup you’ve selected (Choose players).${als.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits on the card.':''}</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%. Load the cards in the printer’s manual or rear feed.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along.'}</p></section>
+    <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
+}
+function wireCards(){ app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); }
+function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let st=document.getElementById('idxpage');
+  if(on){ if(!st){ st=document.createElement('style'); st.id='idxpage'; document.head.appendChild(st); } st.textContent=cardLayout==='sheet'?'@page{size:letter landscape;margin:.25in}':'@page{size:5in 3in;margin:0}'; } else if(st) st.remove(); }
+const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards};
 /* ---------- all spray charts at once ---------- */
 function viewSprayGrid(M){
   const names=hitterNames(M), L=lineupOf(teamObj());
@@ -1230,7 +1315,7 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
-  const t=(isSettingsView()||isPlaybookView()||isAddView())?null:teamObj(); renderHead(v,t);
+  const t=(isSettingsView()||isPlaybookView()||isAddView())?null:teamObj(); renderHead(v,t); setCardsMode(v==='cards'&&!!t);
   let html='';
   if(isAddView()) html=viewAddGame();
   else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins();
@@ -1238,7 +1323,7 @@ function render(){
   else if(!t) html=viewHome();
   else if(!t.games.length) html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.</p></section>`;
   else { try{ const M=getModel(); if(state.game!=='all'&&!M.games.includes(state.game)) state.game='all';
-      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
+      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'||v==='cards'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
     catch(e){ html=`<section class="card" style="margin-top:24px"><h2>This report couldn’t be built</h2><p>${esc(e.message)}</p><p class="note">Check that each play-by-play was pasted in full.</p></section>`; } }
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
   tip.style.display='none'; bindTips(app); wire(v);
@@ -1247,6 +1332,7 @@ function render(){
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
   if(isSettingsView()) wirePins();
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
+  if(v==='cards') wireCards();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
