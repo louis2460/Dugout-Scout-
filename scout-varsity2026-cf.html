@@ -445,7 +445,7 @@ const ENGINE = (() => {
       for (let i=flat.length-1, nxt=null;i>=0;i--){ if(flat[i].pitcher) nxt=flat[i].pitcher; else flat[i].pitcher=nxt; }
       fielding.forEach(h=>h.events.forEach(e=>{
         const p=e.pitcher||'Unknown pitcher'; if (EX.has(p)) { defense.pb+=e.pb; defense.wp+=e.wp; e.runs.forEach(r=>{ if(r.kind==='SB') defense.sbAgainst++; if(r.kind==='CS') defense.csAgainst++; }); return; } const P=pitchers[p+'|'+gl]=pitchers[p+'|'+gl]||{n:p,g:gl,bf:0,outs:0,h:0,r:0,bb:0,hbp:0,k:0,kl:0,wp:0,pitches:0,firstStrikes:0};
-        if (e.batter){ P.bf++; P.pitches+=e.seq.length; if(e.seq[0]&&e.seq[0]!=='B'&&e.seq[0]!=='H') P.firstStrikes++; }
+        if (e.batter){ P.bf++; P.pitches+=e.seq.length; if(e.seq[0]) P.fpTot=(P.fpTot||0)+1; if(e.seq[0]&&e.seq[0]!=='B'&&e.seq[0]!=='H') P.firstStrikes++; }
         P.outs+=e.outsMade; P.r+=e.runsScored; P.wp+=e.wp;
         if (/^(1B|2B|3B|HR)/.test(e.res)) P.h++;
         if (/^(BB|IBB)/.test(e.res)) P.bb++;
@@ -868,11 +868,11 @@ function viewRunning(M){
 function viewPitchers(M){
   const list=M.pitchers.filter(p=>gOk(p.g)), D=M.defense, att=D.sbAgainst+D.csAgainst;
   const bars=list.map(p=>{const v=(p.bb+p.hbp)/p.bf;return `<div><span>${esc(p.n)} <small style="color:var(--muted)">${esc(p.g)}</small></span><span class="track"><span class="fill ${v<.2?'ok':''}" style="width:${Math.min(100,Math.round(v/.6*100))}%"></span></span><b>${p.bb+p.hbp} of ${p.bf}</b></div>`}).join('');
-  const rows=list.map(p=>`<tr><td>${esc(p.g)}</td><td>${esc(p.n)}</td><td class="num">${p.ip}</td><td class="num">${p.bf}</td><td class="num">${p.pitches}</td><td class="num">${p.h}</td><td class="num">${p.r}</td><td class="num">${p.bb}</td><td class="num">${p.hbp}</td><td class="num">${p.k}</td><td class="num">${p.wp}</td><td>${esc(p.note)}</td></tr>`).join('');
+  const rows=list.map(p=>`<tr><td>${esc(p.g)}</td><td>${esc(p.n)}</td><td class="num">${p.ip}</td><td class="num">${p.bf}</td><td class="num" style="white-space:nowrap">${p.fpTot?`${p.firstStrikes} of ${p.fpTot} <small style="color:var(--muted)">(${Math.round(100*p.firstStrikes/p.fpTot)}%)</small>`:'—'}</td><td class="num">${p.pitches}</td><td class="num">${p.h}</td><td class="num">${p.r}</td><td class="num">${p.bb}</td><td class="num">${p.hbp}</td><td class="num">${p.k}</td><td class="num">${p.wp}</td><td>${esc(p.note)}</td></tr>`).join('');
   return `<div class="layout"><section class="stage"><h2>Free bases by pitcher</h2><p class="note">Walks plus hit batters out of batters faced. Green is under one in five.</p><div class="filters">${gameSeg(M)}</div><div class="bars">${bars||'<p class="empty">No pitching data.</p>'}</div></section>
   <div class="side">${planBox('Hitting against '+esc(M.opp),'',M.plan.plat)}${planBox('Running on their defense','',M.plan.bases)}
   <section class="card"><h3>Their defense</h3><div class="stats"><div><b>${att?D.sbAgainst+' of '+att:'—'}</b><span>steals allowed${D.catcher?', catcher '+esc(D.catcher):''}</span></div><div><b>${D.wp+D.pb}</b><span>wild pitches and passed balls</span></div><div><b>${D.errors}</b><span>errors</span></div></div></section></div></div>
-  <section class="below"><h2>Pitching lines</h2><div class="tablewrap"><table><thead><tr><th>Game</th><th>Pitcher</th><th class="num">IP</th><th class="num">BF</th><th class="num">Pitches</th><th class="num">H</th><th class="num">R</th><th class="num">BB</th><th class="num">HBP</th><th class="num">K</th><th class="num">WP</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note" style="margin:8px 0 0">R counts every run that scored while he was pitching. K includes called third strikes (ꓘ).</p></section>`;
+  <section class="below"><h2>Pitching lines</h2><div class="tablewrap"><table><thead><tr><th>Game</th><th>Pitcher</th><th class="num">IP</th><th class="num">BF</th><th class="num">1st-pitch strikes</th><th class="num">Pitches</th><th class="num">H</th><th class="num">R</th><th class="num">BB</th><th class="num">HBP</th><th class="num">K</th><th class="num">WP</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note" style="margin:8px 0 0">R counts every run that scored while he was pitching. K includes called third strikes (ꓘ). 1st-pitch strikes: the first pitch was a called or swinging strike, a foul or put in play.</p></section>`;
 }
 
 
