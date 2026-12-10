@@ -682,7 +682,7 @@ async function load(){
   if(!/^https:/.test(API)){ loadState={busy:false,err:'setup',fresh:false}; render(); return; }
   loadState={busy:true,err:'',fresh:false}; paintStatus();
   try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+'t='+Date.now()); const j=await res.json(); if(!j.ok) throw new Error(j.error||'error');
-    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||''}; store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
+    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup}; store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
   catch(e){ loadState={busy:false,err:DATA?'offline':'nodata',fresh:false}; }
   render();
 }
@@ -1256,6 +1256,7 @@ function agParse(){ const t=AG.text.trim(); if(!t) return null; try{ return ENGI
 function agTeamValue(){ return AG.team==='__new'?AG.newTeam.trim():AG.team; }
 function viewAddGame(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Add a game</h2><p>This page isn’t connected to the database yet.</p></section>`;
+  if(DATA&&DATA.setup) return `<section class="card" style="margin-top:24px;max-width:560px"><h2>Create your PINs first</h2><p>This site doesn’t have a Coach PIN yet. Go to <a href="#settings"><b>Settings</b></a> and create your PINs, then come back here to add games.</p></section>`;
   if(!AG.pin) return `<section class="card" style="margin-top:24px;max-width:520px"><h2>Coach PIN</h2><p class="note">Adding and removing games needs the Coach PIN. You only enter it once on this device.</p>
     <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="ag-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Coach PIN" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:160px"><button type="button" class="btn primary" id="ag-unlock">Unlock</button></p><p id="ag-pinmsg" class="${AG.msgCls}">${AG.msg?esc(AG.msg):''}</p></section>`;
   const p=agParse(), existing=(DATA&&DATA.teams||[]).map(t=>t.name).sort((a,b)=>a.localeCompare(b));
@@ -1345,14 +1346,30 @@ function wireImport(){ const b=$('#ag-import'); if(!b) return; b.onclick=async()
   try{ const j=await apiPost({action:'importSheet',pin:AG.pin,url:OLD_SHEET_API}); AG.importing=false; AG.impMsg=''; AG.msg=`Imported ${j.teams} team${j.teams===1?'':'s'}, ${j.games} game${j.games===1?'':'s'} and ${j.players} player${j.players===1?'':'s'}${j.defense?', plus the playbook':''}.`; AG.msgCls='ok'; agRefreshAll(); }
   catch(e){ AG.importing=false; AG.impMsg=e.message||'Import failed.'; AG.impCls='err'; render(); } }; }
 
-function viewPins(){
+function viewPinsSetup(){
+  const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:180px';
+  const f=(id,label,help)=>`<label style="font-weight:600">${label}<br><input id="${id}" type="text" autocomplete="off" spellcheck="false" style="${inp};font-weight:400"><br><span class="note" style="font-weight:400;font-size:13px">${help}</span></label>`;
+  return `<section class="card" style="border-left:4px solid var(--plan-line)"><h2>Create your PINs</h2><p class="note" style="margin:0 0 12px">Welcome! This site doesn’t have PINs yet. Create them now and share them only with coaches who should make changes. Each needs at least 4 characters. You can change them here later.</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">${f('ps-coach','Coach PIN (required)','Adding games and editing rosters')}${SETTINGS_ON?f('ps-brand','Branding PIN','Logo, colors, team name'):''}${f('ps-playbook','Playbook PIN','Saving the defensive playbook')}</div>
+    <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="ps-save">Create PINs</button><span id="ps-msg" class="note"></span></p></section>`;
+}
+function wirePinsSetup(){ const b=$('#ps-save'); if(!b) return false;
+  b.onclick=async()=>{ const v=id=>{ const e=$('#'+id); return e?e.value.trim():''; }, m=$('#ps-msg');
+    const body={action:'setPins',coach:v('ps-coach'),brand:v('ps-brand'),playbook:v('ps-playbook')};
+    if(body.coach.length<4){ m.className='err'; m.textContent='The Coach PIN needs at least 4 characters.'; return; }
+    for(const [k,l] of [['brand','Branding'],['playbook','Playbook']]) if(body[k]&&body[k].length<4){ m.className='err'; m.textContent='The '+l+' PIN needs at least 4 characters.'; return; }
+    m.className='note'; m.textContent='Saving…'; b.disabled=true;
+    try{ await apiPost(body); AG.pin=body.coach; store.set(PINKEY,body.coach); m.className='ok'; m.textContent='PINs created. Write them down somewhere safe.'; setTimeout(()=>load(),1500); }
+    catch(e){ m.className='err'; m.textContent=e.message||'Could not save.'; b.disabled=false; } };
+  return true; }
+function viewPins(){ if(DATA&&DATA.setup) return viewPinsSetup();
   const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:170px';
   const f=(id,label,help)=>`<label style="font-weight:600">${label}<br><input id="${id}" type="password" autocomplete="new-password" style="${inp};font-weight:400" placeholder="Leave blank to keep"><br><span class="note" style="font-weight:400;font-size:13px">${help}</span></label>`;
   return `<section class="card" style="margin-top:18px"><h2>Change PINs</h2><p class="note" style="margin:0 0 12px">Set your own PINs for this site. Fill in only the ones you want to change. Each needs at least 4 characters.</p>${AG.pin?'':`<p style="margin:0 0 12px"><label style="font-weight:600">Current Coach PIN<br><input id="pin-current" type="password" autocomplete="off" style="${inp};font-weight:400"></label></p>`}
     <div style="display:flex;gap:18px;flex-wrap:wrap">${f('pin-coach','Coach PIN','Adding and removing games')}${SETTINGS_ON?f('pin-brand','Branding PIN','Logo, colors, team name'):''}${f('pin-playbook','Playbook PIN','Saving the defensive playbook')}</div>
     <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn" id="pin-save">Save new PINs</button><span id="pin-msg" class="note"></span></p></section>`;
 }
-function wirePins(){ const b=$('#pin-save'); if(!b) return; b.onclick=async()=>{ const v=id=>{ const e=$('#'+id); return e?e.value.trim():''; }, m=$('#pin-msg');
+function wirePins(){ if(wirePinsSetup()) return; const b=$('#pin-save'); if(!b) return; b.onclick=async()=>{ const v=id=>{ const e=$('#'+id); return e?e.value.trim():''; }, m=$('#pin-msg');
   const cur=AG.pin||v('pin-current'); if(!cur){ m.className='err'; m.textContent='Enter the current Coach PIN first.'; return; }
   const body={action:'setPins',pin:cur,coach:v('pin-coach'),brand:v('pin-brand'),playbook:v('pin-playbook')};
   m.className='note'; m.textContent='Saving…'; b.disabled=true;
@@ -1394,6 +1411,7 @@ function reLabel(){ const b=$('#re-save'), c=Object.keys(RE.edits).length; if(b)
 function wireRoster(){
   const ed=$('#re-edit');
   if(ed){ const go=async()=>{ const m=$('#re-msg');
+      if(DATA&&DATA.setup){ m.className='err'; m.innerHTML='No Coach PIN yet. Create your PINs in <a href="#settings">Settings</a> first.'; return; }
       if(!AG.pin){ const v=($('#re-pin')||{}).value; if(!v||!v.trim()){ m.className='err'; m.textContent='Enter the Coach PIN.'; return; }
         m.className='note'; m.textContent='Checking…';
         try{ await apiPost({action:'checkPin',pin:v.trim()}); AG.pin=v.trim(); store.set(PINKEY,AG.pin); }catch(e){ m.className='err'; m.textContent=e.message||'That PIN didn’t work.'; return; } }
