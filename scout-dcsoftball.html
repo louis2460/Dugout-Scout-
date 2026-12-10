@@ -1063,7 +1063,7 @@ function viewCustomize(){
     <label>Accent color <small>(optional)</small><span class="colorrow"><input type="color" id="cu-accent" value="${ac}"><input type="text" id="cu-accent-t" value="${HEXRE.test(b.accent||'')?b.accent:''}" placeholder="automatic" maxlength="7"></span></label>
     <div><span class="lbl">Logo</span><div class="logobox">${logo?`<img src="${esc(logo)}" alt="Logo preview">`:'<span class="note" style="margin:0">No logo</span>'}</div>
       <p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="cursor:pointer">Choose image<input type="file" id="cu-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>${logo?'<button type="button" class="btn" id="cu-nologo">Remove logo</button>':''}</p>
-      <p class="note" style="margin:6px 0 0">PNG with a see-through background looks best. It’s resized automatically.</p></div>
+      <p class="note" style="margin:6px 0 0">Or drag a logo file onto the box above, or copy an image and press Cmd + V (Ctrl + V on Windows). PNG with a see-through background looks best. It’s resized automatically.</p></div>
     <label>Branding PIN<input type="password" id="cu-pin" autocomplete="off" placeholder="Branding PIN"></label>
   </div>
   <p style="margin:16px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn primary" id="cu-save">Save for everyone</button><button type="button" class="btn" id="cu-reset">Reset to default look</button><a class="btn" href="${esc(location.pathname)}" id="cu-cancel">Cancel</a><span id="cu-msg"></span></p>
@@ -1084,8 +1084,13 @@ function wireCustomize(){
     val(c).oninput=()=>{ val(t).value=val(c).value; preview(); };
     val(t).oninput=()=>{ const v=val(t).value.trim(); if(HEXRE.test(v)) val(c).value=v; preview(); };
   });
-  val('cu-file').onchange=()=>{ const f=val('cu-file').files[0]; if(!f) return; const msg=val('cu-msg');
+  const useLogoFile=f=>{ if(!f) return; const msg=val('cu-msg'); if(!/^image\//.test(f.type||'')){ msg.className='err'; msg.textContent='That file isn’t an image. Use a PNG, JPG, WEBP or GIF.'; return; }
     const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{ const max=360, s=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); custLogo=c.toDataURL('image/png'); brandPreview=Object.assign(cur(),{logo:custLogo}); render(); }; img.onerror=()=>{ msg.className='err'; msg.textContent='That file isn’t an image the browser can read.'; }; img.src=rd.result; }; rd.readAsDataURL(f); };
+  val('cu-file').onchange=()=>useLogoFile(val('cu-file').files[0]);
+  const lb=document.querySelector('.logobox'); if(lb){ lb.tabIndex=0; lb.title='Drop or paste a logo here';
+    lb.ondragover=e=>{ e.preventDefault(); lb.style.outline='3px dashed var(--plan-line)'; }; lb.ondragleave=()=>{ lb.style.outline=''; };
+    lb.ondrop=e=>{ e.preventDefault(); lb.style.outline=''; const f=[...(e.dataTransfer.files||[])].find(x=>/^image\//.test(x.type))||(e.dataTransfer.files||[])[0]; useLogoFile(f); }; }
+  document.onpaste=e=>{ if(!isSettingsView()||!document.getElementById('cu-file')) return; const items=[...((e.clipboardData&&e.clipboardData.items)||[])]; const it=items.find(x=>x.kind==='file'&&/^image\//.test(x.type)); if(it){ e.preventDefault(); useLogoFile(it.getAsFile()); } };
   const nl=val('cu-nologo'); if(nl) nl.onclick=()=>{ custLogo=''; brandPreview=Object.assign(cur(),{logo:''}); render(); };
   val('cu-reset').onclick=()=>{ val('cu-name').value=''; val('cu-primary-t').value=''; val('cu-accent-t').value=''; custLogo=''; brandPreview={teamName:'',primary:'',accent:'',logo:''}; render(); const m=val('cu-msg'); m.className='note'; m.textContent='Default look shown. Tap Save for everyone to keep it.'; };
   val('cu-cancel').onclick=()=>{ brandPreview=null; custLogo=null; };
