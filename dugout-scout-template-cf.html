@@ -228,8 +228,10 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 body.nocards a[href="#cards"],body.nocards a[href="#coachcard"],body.nocards a[href="#buntcards"]{display:none}
 .loginbox{max-width:380px;margin:60px auto 0;padding:24px}.whoami{color:var(--board-muted);font-size:14px;white-space:nowrap;align-self:center}.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 body.signedin #cu-pin,body.signedin label:has(> #cu-pin),body.signedin #def-pin{display:none}
-body.role-viewer a[href="#addgame"],body.role-viewer #re-edit,body.role-viewer #re-pin,body.role-viewer .transfer{display:none}
-body.role-nohead #def-edit,body.role-nohead [data-secedit],body.role-nohead #sea-open,body.role-nohead #sea-del-open{display:none}
+body.no-games a[href="#addgame"],body.no-roster #re-edit,body.no-roster #re-pin,body.no-roster .transfer{display:none}
+body.no-delete [data-agdel],body.no-delete [data-agteamask],body.no-delete [data-agdelteam]{display:none}
+body.no-playbook #def-edit,body.no-playbook [data-secedit],body.no-seasons #sea-open,body.no-seasons #sea-del-open{display:none}
+.permgrid{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}.permgrid label{display:flex;gap:5px;align-items:center;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -670,6 +672,8 @@ const AUTH={token:store.get(AUTHKEY,''),me:null,need:false,brand:null,busy:false
 function signedIn(){ return !!(AUTH.token&&AUTH.me); }
 function canEdit(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role!=='viewer'); }
 function isHead(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role==='head'); }
+const PERM_LIST=[['games','Add & edit games'],['delete','Delete games & teams'],['roster','Edit rosters'],['playbook','Edit the playbook'],['look','Logo & colors'],['seasons','Start & delete seasons']];
+function canDo(k){ if(!DATA||!DATA.accounts) return true; if(!AUTH.me) return false; return AUTH.me.role==='head'||(AUTH.me.perms||[]).includes(k); }
 function signOutLocal(){ AUTH.token=''; AUTH.me=null; store.set(AUTHKEY,''); AG.pin=''; store.set(PINKEY,''); store.set(CACHE,null); DATA=null; model=null; }
 const SEASONS_ON=true;  // true: Season picker, Seasons card in Settings, Include last season
 let viewSeason=SEASONS_ON?store.get(SEASONKEY,''):'';
@@ -1477,7 +1481,7 @@ function wireLogin(){ const go=async()=>{ const name=$('#li-name').value.trim(),
 async function signOut(){ try{ await apiPost({action:'logout'}); }catch(e){} signOutLocal(); AUTH.need=true; location.hash=''; await load(); }
 const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false};
 const ROLE_NAME={head:'Head coach',assistant:'Assistant',viewer:'View only'};
-const ROLE_HELP='<b>Head coach</b>: everything, including the playbook, look, seasons and coaches. <b>Assistant</b>: add games and edit rosters. <b>View only</b>: reads the reports.';
+const ROLE_HELP='<b>Head coach</b>: everything, including managing coaches. <b>Assistant</b>: only what you tick for them (new assistants start with Add & edit games and Edit rosters). <b>View only</b>: reads the reports.';
 function viewLoginsSetup(){ if(!DATA||DATA.accounts||DATA.setup) return '';
   const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)';
   if(!CO.setup) return `<section class="card" style="margin-top:18px"><h2>Coach logins</h2><p class="note" style="margin:0 0 12px">Give each coach their own name and password instead of the shared PINs. Once logins are on, only signed-in coaches can see the reports, and the site shows who added each game. ${ROLE_HELP}</p><p style="margin:0"><button type="button" class="btn primary" id="co-setup">Set up coach logins…</button></p></section>`;
@@ -1493,13 +1497,14 @@ function viewAccount(){ if(!DATA||!DATA.accounts||!AUTH.me) return '';
     const L=CO.list||[];
     const rows=L.map(c=>{ const ed=CO.edit===c.id;
       return `<tr style="${c.active?'':'opacity:.55'}"><td><b>${esc(c.name)}</b>${c.name===AUTH.me.name?' <span class="note">(you)</span>':''}</td>
-      <td><select data-corole="${c.id}" style="${inp};padding:4px 6px">${['head','assistant','viewer'].map(r=>`<option value="${r}" ${r===c.role?'selected':''}>${ROLE_NAME[r]}</option>`).join('')}</select></td>
+      <td><select data-corole="${c.id}" style="${inp};padding:4px 6px">${['head','assistant','viewer'].map(r=>`<option value="${r}" ${r===c.role?'selected':''}>${ROLE_NAME[r]}</option>`).join('')}</select>${c.role==='assistant'?`<div class="permgrid">${PERM_LIST.map(([k,l])=>`<label><input type="checkbox" data-coperm="${c.id}" value="${k}" ${(c.perms||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>`:c.role==='head'?'<div class="note" style="font-size:13px;margin-top:4px">Can do everything</div>':'<div class="note" style="font-size:13px;margin-top:4px">Reads reports only</div>'}</td>
       <td class="note">${c.active?(c.seen?when(c.seen):'Never signed in'):'Turned off'}</td>
       <td style="text-align:right;white-space:nowrap">${ed?`<input data-copw="${c.id}" type="password" placeholder="New password" autocomplete="new-password" style="${inp};padding:4px 6px;width:140px"> <button type="button" class="btn sm" data-copwsave="${c.id}">Save</button> <button type="button" class="btn sm" data-coedit="">Cancel</button>`:
         `<button type="button" class="btn sm" data-coedit="${c.id}">Reset password</button> <button type="button" class="btn sm" data-coactive="${c.id}" data-on="${c.active?0:1}">${c.active?'Turn off':'Turn on'}</button> <button type="button" class="btn sm" data-codel="${c.id}">Remove</button>`}</td></tr>`; }).join('');
     h+=`<section class="card" style="margin-top:18px"><h2>Coaches</h2><p class="note" style="margin:0 0 10px">${ROLE_HELP} <b>Turn off</b> signs a coach out everywhere and blocks them, without deleting them.</p>
       ${CO.err?`<p class="err">${esc(CO.err)}</p>`:CO.list?`<div class="tablewrap"><table><thead><tr><th>Coach</th><th>Role</th><th>Last on</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">Loading coaches…</p>'}
       <h3 style="margin:16px 0 6px">Add a coach</h3><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="font-weight:600">Name<br><input id="co-a-name" autocomplete="off" style="${inp};width:180px"></label><label style="font-weight:600">Starter password<br><input id="co-a-pw" type="text" autocomplete="off" style="${inp};width:160px"></label><label style="font-weight:600">Role<br><select id="co-a-role" style="${inp}"><option value="assistant">Assistant</option><option value="viewer">View only</option><option value="head">Head coach</option></select></label><button type="button" class="btn primary" id="co-a-go">Add coach</button></p>
+      <div class="permgrid" id="co-a-perms"><span class="note" style="font-size:14px">Assistant can:</span>${PERM_LIST.map(([k,l])=>`<label><input type="checkbox" data-coaperm value="${k}" ${k==='games'||k==='roster'?'checked':''}> ${l}</label>`).join('')}</div>
       <p class="note" style="margin:6px 0 0">Send them the link, their name exactly as typed here, and the starter password. They can change it in Settings.</p><p id="co-msg" class="${CO.cls}" style="margin:8px 0 0">${CO.msg}</p></section>`;
   }
   if(AUTH.me.role!=='viewer'){
@@ -1521,7 +1526,9 @@ function wireAccount(){
   const out=$('#co-out'); if(out) out.onclick=signOut;
   const chg=$('#co-chg'); if(chg) chg.onclick=async()=>{ const m=$('#co-pmsg'); m.className='note'; m.textContent='Saving…';
     try{ await apiPost({action:'changePassword',old:$('#co-old').value,password:$('#co-new').value}); m.className='ok'; m.textContent='Password changed. Your other devices were signed out.'; $('#co-old').value=''; $('#co-new').value=''; }catch(e){ m.className='err'; m.textContent=e.message||'That didn’t work.'; } };
-  const ag=$('#co-a-go'); if(ag) ag.onclick=()=>coDo({action:'addCoach',coachName:$('#co-a-name').value.trim(),password:$('#co-a-pw').value,role:$('#co-a-role').value},'Coach added.');
+  const ar=$('#co-a-role'), ap=$('#co-a-perms'); if(ar&&ap){ const sync=()=>{ ap.style.display=ar.value==='assistant'?'':'none'; }; ar.onchange=sync; sync(); }
+  const ag=$('#co-a-go'); if(ag) ag.onclick=()=>coDo({action:'addCoach',coachName:$('#co-a-name').value.trim(),password:$('#co-a-pw').value,role:$('#co-a-role').value,perms:[...document.querySelectorAll('[data-coaperm]:checked')].map(x=>x.value)},'Coach added.');
+  document.querySelectorAll('[data-coperm]').forEach(x=>x.onchange=()=>{ const id=x.dataset.coperm; coDo({action:'updateCoach',id:+id,perms:[...document.querySelectorAll(`[data-coperm="${id}"]:checked`)].map(y=>y.value)},'Permissions saved. They’ll see the change next time the page loads.'); });
   document.querySelectorAll('[data-corole]').forEach(x=>x.onchange=()=>coDo({action:'updateCoach',id:+x.dataset.corole,role:x.value},'Role changed.'));
   document.querySelectorAll('[data-coedit]').forEach(x=>x.onclick=()=>{ CO.edit=x.dataset.coedit?+x.dataset.coedit:null; CO.msg=''; render(); });
   document.querySelectorAll('[data-copwsave]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.copwsave; coDo({action:'updateCoach',id,password:(document.querySelector(`[data-copw="${id}"]`)||{}).value||''},'Password reset. They’ve been signed out; send them the new one.'); });
@@ -1534,11 +1541,11 @@ function render(){
   document.body.classList.toggle('nocards',!CARDS_ON);
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
-  applyBrand(); document.body.classList.toggle('signedin',signedIn()); document.body.classList.toggle('role-viewer',!canEdit()); document.body.classList.toggle('role-nohead',!isHead());
+  applyBrand(); document.body.classList.toggle('signedin',signedIn()); document.body.classList.toggle('role-viewer',!canEdit()); PERM_LIST.forEach(([k])=>document.body.classList.toggle('no-'+k,!canDo(k)));
   const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
-  else if(isSettingsView()) html=(SETTINGS_ON&&isHead()?viewCustomize():'<div style="margin-top:24px"></div>')+(DATA&&DATA.accounts?viewAccount():viewPins()+viewLoginsSetup())+(isHead()?viewSeasons():'');
+  else if(isSettingsView()) html=(SETTINGS_ON&&canDo('look')?viewCustomize():'<div style="margin-top:24px"></div>')+(DATA&&DATA.accounts?viewAccount():viewPins()+viewLoginsSetup())+(canDo('seasons')?viewSeasons():'');
   else if(isBuntCardsView()) html=viewBuntCards();
   else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
