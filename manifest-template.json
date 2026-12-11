@@ -1,0 +1,24 @@
+{
+  "id": "dugout-scout-template-cf.html",
+  "name": "Dugout Scout Test",
+  "short_name": "DS Test",
+  "start_url": "dugout-scout-template-cf.html",
+  "scope": "dugout-scout-template-cf.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c4337",
+  "icons": [
+    {
+      "src": "ds-test-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ds-test-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
