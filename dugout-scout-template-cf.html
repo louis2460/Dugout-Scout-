@@ -1054,6 +1054,7 @@ function wireHomeDel(){
       HD.busy=false; HD.ask=null; HD.msg=''; AG.list=null; model=null; await load(); }
     catch(e){ HD.busy=false; HD.cls='err'; HD.msg=esc(e.message||'Could not delete.'); render(); } });
 }
+function gameDateVal(g){ const m=String(g&&g.date||'').trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return -1; const y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0; return y*10000+(+m[1])*100+(+m[2]); }
 function latestDate(t){ let best='',bv=-1; (t.games||[]).forEach(g=>{ const m=String(g.date||'').match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0, v=y*10000+(+m[1])*100+(+m[2]); if(v>bv){ bv=v; best=g.date; } }); return best; }
 function viewHome(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Almost ready</h2><p>This page isn’t connected to a Google Sheet yet. Finish the setup steps, then this page will list every team in your sheet.</p></section>`;
@@ -1656,7 +1657,9 @@ function wire(v){ document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick
   app.querySelectorAll('[data-gtoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(); if(!t) return; const g=t.games[+c.dataset.gtoggle]; const k=gameKey(g); let off=offList(t).filter(x=>t.games.some(y=>gameKey(y)===x));
       if(c.checked) off=off.filter(x=>x!==k); else { if(selectedIdx(t).length<=1){ c.checked=true; return; } off.push(k); } setOff(t,off); render(); });
   app.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{ const t=teamObj(); setOff(t,[]); render(); });
-  app.querySelectorAll('[data-glatest]').forEach(b=>b.onclick=()=>{ const t=teamObj(); const last=t.games.length-1; setOff(t,t.games.filter((g,i)=>i!==last).map(gameKey)); render(); });
+  app.querySelectorAll('[data-glatest]').forEach(b=>b.onclick=()=>{ const t=teamObj(); const vals=t.games.map(gameDateVal), top=Math.max(-1,...vals);
+    const keep=top>=0?vals.map(v=>v===top):t.games.map((g,i)=>i===t.games.length-1);
+    setOff(t,t.games.filter((g,i)=>!keep[i]).map(gameKey)); render(); });
   app.querySelectorAll('[data-pick]').forEach(s=>s.onchange=()=>{state[s.dataset.pick]=s.value;render();});
   app.querySelectorAll('[data-allhitters]').forEach(b=>b.onclick=()=>{state.hitter='all';render();});
   app.querySelectorAll('[data-hitter-open]').forEach(c=>{ const go=()=>{ state.hitter=c.dataset.hitterOpen; location.hash='#spray'; scrollTo({top:0}); }; c.onclick=go; c.onkeydown=e=>{ if(e.key==='Enter') go(); }; });
