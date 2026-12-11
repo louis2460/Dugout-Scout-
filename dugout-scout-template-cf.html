@@ -239,6 +239,12 @@ body.settingsview #app > footer{display:none}
 .sethead .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transition:transform .15s;transform:rotate(90deg)}
 .setbox.open .sethead .chev{transform:rotate(-90deg)}.setbox.open .setbody{margin-top:12px}.setwrap .layout{margin-top:0}
 .hdconfirm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05);font-size:15px}
+body.signedin .agpinline{display:none}
+.agteam{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px!important}
+.agteam > h3.agtoggle{cursor:pointer;margin:0!important;user-select:none}.agteam > h3 .agcount{font-size:15px;font-weight:400}
+.agteam > h3 .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transform:rotate(90deg);transition:transform .15s}
+.agteam.open > h3 .chev{transform:rotate(-90deg)}
+.agteam:not(.open) > .tablewrap,.agteam:not(.open) > h3 button{display:none}.agteam.open > .tablewrap{margin-top:10px}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1589,6 +1595,24 @@ function settingsCollapse(){
     h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
   });
 }
+
+/* ---------- Add game: collapsible teams in "Games already added" ---------- */
+const AGOPEN={};
+function gamesCollapse(){
+  const sec=[...app.querySelectorAll('section.card')].find(x=>{ const h=x.querySelector(':scope > h2'); return h&&h.textContent.trim().startsWith('Games already added'); }); if(!sec) return;
+  sec.querySelectorAll(':scope > div > h3, :scope > h3').forEach(h=>{
+    const blk=h.parentElement; if(blk===sec) return;
+    const name=(h.childNodes[0]&&h.childNodes[0].textContent||'').trim(); if(!name) return;
+    const t=(AG.list||[]).find(x=>x.name===name)||{games:[]};
+    const busy=AG.renaming===name||AG.confirmTeam===name||AG.confirmClear===name;
+    const open=busy||!!AGOPEN[name];
+    blk.classList.add('agteam'); blk.classList.toggle('open',open);
+    if(!h.querySelector('.agcount')){ const c=document.createElement('span'); c.className='agcount note'; c.textContent=`${t.games.length} game${t.games.length===1?'':'s'}`; h.childNodes[0].after(c); }
+    if(!h.querySelector('.chev')){ const c=document.createElement('span'); c.className='chev'; c.textContent='›'; h.appendChild(c); }
+    h.classList.add('agtoggle'); h.setAttribute('aria-expanded',open);
+    h.onclick=e=>{ if(e.target.closest('button,input,a')) return; if(busy) return; AGOPEN[name]=!AGOPEN[name]; gamesCollapse(); };
+  });
+}
 function render(){
   if(AUTH.need&&!signedIn()){ applyBrand(); head.innerHTML=''; app.innerHTML=viewLogin(); wireLogin(); return; }
   if(!CARDS_ON){ const h=(location.hash||'').slice(1); if(h==='cards'||h==='coachcard'){ location.replace('#align'); return; } if(h==='buntcards'){ location.replace('#playbook'); return; } }
@@ -1608,7 +1632,7 @@ function render(){
       html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'||v==='cards'||v==='coachcard'?'':`<div style="margin-top:16px">${prevBar(t)}${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
     catch(e){ html=`<section class="card" style="margin-top:24px"><h2>This report couldn’t be built</h2><p>${esc(e.message)}</p><p class="note">Check that each play-by-play was pasted in full.</p></section>`; } }
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
-  tip.style.display='none'; bindTips(app); wire(v); document.body.classList.remove('settingsview'); if(isSettingsView()) settingsCollapse();
+  tip.style.display='none'; bindTips(app); wire(v); document.body.classList.remove('settingsview'); if(isSettingsView()) settingsCollapse(); if(isAddView()) gamesCollapse();
   if(isAddView()) wireAddGame();
   wireRoster();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
@@ -1682,7 +1706,7 @@ function viewGameList(){
   else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmClear===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete all ${t.games.length} game${t.games.length===1?'':'s'} for everyone? The team, roster and coach’s notes stay.</span> <button type="button" class="btn sm" data-agclearyes="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Clear games</button> <button type="button" class="btn sm" data-agclearno>Keep</button>`:AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> ${t.games.length?`<button type="button" class="btn sm" data-agclear="${esc(t.name)}">Clear games</button> `:''}<button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
     <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}${g.addedBy?`<br><small class="note">added by ${esc(g.addedBy)}</small>`:''}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
   return `<section class="card"><h2>Games already added</h2><p class="note" style="margin:0 0 12px">Uncheck Include to leave a game out of the report for every coach without deleting it.</p>${body}
-    <p class="note" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
+    <p class="note agpinline" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
 }
 async function agLoadList(){ if(AG.listBusy) return; AG.listBusy=true; AG.listErr='';
   try{ const j=await apiPost({action:'list',pin:AG.pin}); AG.list=j.teams||[]; }
