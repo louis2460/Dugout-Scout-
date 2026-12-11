@@ -238,6 +238,7 @@ body.no-playbook #def-edit,body.no-playbook [data-secedit],body.no-seasons #sea-
 body.settingsview #app > footer{display:none}
 .sethead .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transition:transform .15s;transform:rotate(90deg)}
 .setbox.open .sethead .chev{transform:rotate(-90deg)}.setbox.open .setbody{margin-top:12px}.setwrap .layout{margin-top:0}
+.hdconfirm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05);font-size:15px}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1026,12 +1027,30 @@ function viewRosterSheet(M){
   <div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Player</th><th>Pos.</th><th>Bats</th><th>Coach’s notes</th><th>In report</th><th>From the games</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No players yet.</td></tr>'}</tbody></table></div></section>`;
 }
 /* ---------- home: list of teams ---------- */
+const HD={ask:null,busy:false,msg:'',cls:'note'};
+function homeDel(t){ if(typeof canDo==='function'&&!canDo('delete')) return '';
+  if(HD.ask!==t.name) return ` <button type="button" class="btn" data-hdask="${esc(t.name)}">Delete</button>`;
+  const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:130px';
+  return `<div class="hdconfirm"><span>Delete <b>${esc(t.name)}</b> and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone? This can’t be undone.</span>
+    ${AG.pin?'':`<input id="hd-pin" type="password" autocomplete="off" placeholder="Coach PIN" style="${inp}">`}
+    <button type="button" class="btn danger" data-hdyes="${esc(t.name)}" ${HD.busy?'disabled':''}>${HD.busy?'Deleting…':'Delete team'}</button> <button type="button" class="btn" data-hdno>Keep</button>
+    ${HD.msg?`<span class="${HD.cls}">${HD.msg}</span>`:''}</div>`; }
+function wireHomeDel(){
+  app.querySelectorAll('[data-hdask]').forEach(b=>b.onclick=()=>{ HD.ask=b.dataset.hdask; HD.msg=''; render(); const pi=$('#hd-pin'); if(pi) pi.focus(); });
+  app.querySelectorAll('[data-hdno]').forEach(b=>b.onclick=()=>{ HD.ask=null; HD.msg=''; render(); });
+  app.querySelectorAll('[data-hdyes]').forEach(b=>b.onclick=async()=>{ const team=b.dataset.hdyes, pi=$('#hd-pin'), pin=AG.pin||(pi?pi.value.trim():'');
+    if(!pin){ HD.cls='err'; HD.msg='Enter the Coach PIN.'; render(); return; }
+    HD.busy=true; HD.msg=''; render();
+    try{ await apiPost({action:'deleteTeam',pin,team}); if(!AG.pin&&!(typeof signedIn==='function'&&signedIn())){ AG.pin=pin; store.set(PINKEY,pin); }
+      HD.busy=false; HD.ask=null; HD.msg=''; AG.list=null; model=null; await load(); }
+    catch(e){ HD.busy=false; HD.cls='err'; HD.msg=esc(e.message||'Could not delete.'); render(); } });
+}
 function viewHome(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Almost ready</h2><p>This page isn’t connected to a Google Sheet yet. Finish the setup steps, then this page will list every team in your sheet.</p></section>`;
   if(!DATA) return `<section class="card" style="margin-top:24px"><h2>${loadState.busy?'Loading…':'Can’t reach the scouting data'}</h2><p class="note">${loadState.busy?'Getting your scouting reports.':'Check your connection and tap Try again at the top.'}</p></section>`;
   const want=teamName&&!teamObj()?`<section class="card" style="margin-top:24px"><p class="err" style="margin:0">No team named “${esc(teamName)}” has been added. It may have been renamed or removed. Pick a team below.</p></section>`:'';
   const cards=DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<article class="report"><h3>${esc(t.name)}</h3><span class="note">${t.games.length} game${t.games.length===1?'':'s'}${t.games.length?': '+t.games.map(g=>esc(g.label||'')+(g.date?' ('+esc(g.date)+')':'')).join(', '):''}</span>
-    <div class="actions"><a class="btn primary" href="${esc(teamLink(t.name))}">Open report</a></div></article>`).join('');
+    <div class="actions"><a class="btn primary" href="${esc(teamLink(t.name))}">Open report</a>${homeDel(t)}</div></article>`).join('');
   return `${want}<div class="layout" style="grid-template-columns:1fr"><section class="stage"><h2>Scouting reports</h2><p class="note">Every team you’ve added. Pick one to open its report. New games and new teams show up here automatically.</p>
   <p style="margin:0 0 14px"><button type="button" class="btn" id="sharesite">Share Dugout Scout with coaches</button></p>
   <div class="reports">${cards||'<p class="empty">No teams yet. Tap <a href="#addgame">Add game</a> to add the first one.</p>'}</div><p id="copymsg" class="note" style="margin:10px 0 0"></p></section>
@@ -1605,7 +1624,7 @@ function render(){
   if(v==='print'&&t&&t.games.length){ const pb=$('#printnow'); if(pb) pb.onclick=()=>window.print(); const key=t.name; if(printedFor!==key){ printedFor=key; setTimeout(()=>{ try{ window.print(); }catch(e){} },700); } }
   else printedFor='';
 }
-function wire(v){ const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
+function wire(v){ wireHomeDel(); const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
   app.querySelectorAll('[data-gtoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(); if(!t) return; const g=t.games[+c.dataset.gtoggle]; const k=gameKey(g); let off=offList(t).filter(x=>t.games.some(y=>gameKey(y)===x));
       if(c.checked) off=off.filter(x=>x!==k); else { if(selectedIdx(t).length<=1){ c.checked=true; return; } off.push(k); } setOff(t,off); render(); });
   app.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{ const t=teamObj(); setOff(t,[]); render(); });
