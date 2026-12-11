@@ -231,6 +231,7 @@ body.signedin #cu-pin,body.signedin label:has(> #cu-pin),body.signedin #def-pin{
 body.no-games a[href="#addgame"],body.no-roster #re-edit,body.no-roster #re-pin,body.no-roster .transfer{display:none}
 body.no-delete [data-agdel],body.no-delete [data-agteamask],body.no-delete [data-agdelteam]{display:none}
 body.no-playbook #def-edit,body.no-playbook [data-secedit],body.no-seasons #sea-open,body.no-seasons #sea-del-open{display:none}
+.permline{margin:4px 0 0;font-size:14px}.permline .linkbtn{font-size:14px;margin-left:4px}
 .permgrid{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0}.permgrid label{display:flex;gap:5px;align-items:center;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
@@ -1479,7 +1480,7 @@ function wireLogin(){ const go=async()=>{ const name=$('#li-name').value.trim(),
     catch(e){ AUTH.busy=false; AUTH.msg=e.message||'Could not sign in.'; render(); const n=$('#li-name'); if(n) n.value=name; } };
   const b=$('#li-go'); if(b) b.onclick=go; ['#li-name','#li-pw'].forEach(id=>{ const x=$(id); if(x) x.onkeydown=e=>{ if(e.key==='Enter') go(); }; }); }
 async function signOut(){ try{ await apiPost({action:'logout'}); }catch(e){} signOutLocal(); AUTH.need=true; location.hash=''; await load(); }
-const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false};
+const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false,permEdit:null};
 const ROLE_NAME={head:'Head coach',assistant:'Assistant',viewer:'View only'};
 const ROLE_HELP='<b>Head coach</b>: everything, including managing coaches. <b>Assistant</b>: only what you tick for them (new assistants start with Add & edit games and Edit rosters). <b>View only</b>: reads the reports.';
 function viewLoginsSetup(){ if(!DATA||DATA.accounts||DATA.setup) return '';
@@ -1497,7 +1498,7 @@ function viewAccount(){ if(!DATA||!DATA.accounts||!AUTH.me) return '';
     const L=CO.list||[];
     const rows=L.map(c=>{ const ed=CO.edit===c.id;
       return `<tr style="${c.active?'':'opacity:.55'}"><td><b>${esc(c.name)}</b>${c.name===AUTH.me.name?' <span class="note">(you)</span>':''}</td>
-      <td><select data-corole="${c.id}" style="${inp};padding:4px 6px">${['head','assistant','viewer'].map(r=>`<option value="${r}" ${r===c.role?'selected':''}>${ROLE_NAME[r]}</option>`).join('')}</select>${c.role==='assistant'?`<div class="permgrid">${PERM_LIST.map(([k,l])=>`<label><input type="checkbox" data-coperm="${c.id}" value="${k}" ${(c.perms||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</div>`:c.role==='head'?'<div class="note" style="font-size:13px;margin-top:4px">Can do everything</div>':'<div class="note" style="font-size:13px;margin-top:4px">Reads reports only</div>'}</td>
+      <td><select data-corole="${c.id}" style="${inp};padding:4px 6px">${['head','assistant','viewer'].map(r=>`<option value="${r}" ${r===c.role?'selected':''}>${ROLE_NAME[r]}</option>`).join('')}</select>${c.role==='assistant'?(CO.permEdit===c.id?`<div class="permgrid">${PERM_LIST.map(([k,l])=>`<label><input type="checkbox" data-coperm="${c.id}" value="${k}" ${(c.perms||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}<button type="button" class="btn sm" data-copermopen="">Done</button></div>`:`<div class="permline"><span class="note">Can: ${(c.perms||[]).length?PERM_LIST.filter(([k])=>(c.perms||[]).includes(k)).map(([,l])=>esc(l)).join(', '):'nothing yet (reads reports only)'}</span> <button type="button" class="linkbtn" data-copermopen="${c.id}">Change permissions</button></div>`):c.role==='head'?'<div class="note" style="font-size:13px;margin-top:4px">Can do everything</div>':'<div class="note" style="font-size:13px;margin-top:4px">Reads reports only</div>'}</td>
       <td class="note">${c.active?(c.seen?when(c.seen):'Never signed in'):'Turned off'}</td>
       <td style="text-align:right;white-space:nowrap">${ed?`<input data-copw="${c.id}" type="password" placeholder="New password" autocomplete="new-password" style="${inp};padding:4px 6px;width:140px"> <button type="button" class="btn sm" data-copwsave="${c.id}">Save</button> <button type="button" class="btn sm" data-coedit="">Cancel</button>`:
         `<button type="button" class="btn sm" data-coedit="${c.id}">Reset password</button> <button type="button" class="btn sm" data-coactive="${c.id}" data-on="${c.active?0:1}">${c.active?'Turn off':'Turn on'}</button> <button type="button" class="btn sm" data-codel="${c.id}">Remove</button>`}</td></tr>`; }).join('');
@@ -1514,7 +1515,7 @@ function viewAccount(){ if(!DATA||!DATA.accounts||!AUTH.me) return '';
   return h; }
 async function coLoad(){ CO.busy=true; try{ const j=await apiPost({action:'listCoaches'}); CO.list=j.coaches; CO.err=''; }catch(e){ CO.err=e.message||'Could not load coaches.'; } CO.busy=false; if(isSettingsView()) render(); }
 async function coActivity(){ try{ const j=await apiPost({action:'listActivity'}); CO.act=j.activity||[]; CO.actErr=''; }catch(e){ CO.actErr=e.message||'Could not load activity.'; } if(isSettingsView()) render(); }
-async function coDo(body,okMsg){ CO.cls='note'; CO.msg='Saving…'; render(); try{ await apiPost(body); CO.cls='ok'; CO.msg=okMsg; CO.edit=null; CO.list=null; CO.act=null; }catch(e){ CO.cls='err'; CO.msg=esc(e.message||'That didn’t work.'); } render(); }
+async function coDo(body,okMsg){ CO.cls='note'; CO.msg='Saving…'; render(); try{ await apiPost(body); CO.cls='ok'; CO.msg=okMsg; CO.edit=null; if(!('perms' in body)) CO.permEdit=null; CO.list=null; CO.act=null; }catch(e){ CO.cls='err'; CO.msg=esc(e.message||'That didn’t work.'); } render(); }
 function wireAccount(){
   const st=$('#co-setup'); if(st) st.onclick=()=>{ CO.setup=true; CO.msg=''; render(); };
   const sc=$('#co-s-cancel'); if(sc) sc.onclick=()=>{ CO.setup=false; CO.msg=''; render(); };
@@ -1528,6 +1529,7 @@ function wireAccount(){
     try{ await apiPost({action:'changePassword',old:$('#co-old').value,password:$('#co-new').value}); m.className='ok'; m.textContent='Password changed. Your other devices were signed out.'; $('#co-old').value=''; $('#co-new').value=''; }catch(e){ m.className='err'; m.textContent=e.message||'That didn’t work.'; } };
   const ar=$('#co-a-role'), ap=$('#co-a-perms'); if(ar&&ap){ const sync=()=>{ ap.style.display=ar.value==='assistant'?'':'none'; }; ar.onchange=sync; sync(); }
   const ag=$('#co-a-go'); if(ag) ag.onclick=()=>coDo({action:'addCoach',coachName:$('#co-a-name').value.trim(),password:$('#co-a-pw').value,role:$('#co-a-role').value,perms:[...document.querySelectorAll('[data-coaperm]:checked')].map(x=>x.value)},'Coach added.');
+  document.querySelectorAll('[data-copermopen]').forEach(x=>x.onclick=()=>{ CO.permEdit=x.dataset.copermopen?+x.dataset.copermopen:null; CO.msg=''; render(); });
   document.querySelectorAll('[data-coperm]').forEach(x=>x.onchange=()=>{ const id=x.dataset.coperm; coDo({action:'updateCoach',id:+id,perms:[...document.querySelectorAll(`[data-coperm="${id}"]:checked`)].map(y=>y.value)},'Permissions saved. They’ll see the change next time the page loads.'); });
   document.querySelectorAll('[data-corole]').forEach(x=>x.onchange=()=>coDo({action:'updateCoach',id:+x.dataset.corole,role:x.value},'Role changed.'));
   document.querySelectorAll('[data-coedit]').forEach(x=>x.onclick=()=>{ CO.edit=x.dataset.coedit?+x.dataset.coedit:null; CO.msg=''; render(); });
