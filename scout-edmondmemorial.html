@@ -1452,7 +1452,7 @@ function wirePins(){ if(wirePinsSetup()) return; const b=$('#pin-save'); if(!b) 
 
 /* ---------- Roster tab with editing (Coach PIN) ---------- */
 const RE={on:false,edits:{},busy:false,msg:'',cls:'note',newName:''};
-const GONE_RE=/\b(graduat\w*|left team|transferr\w*|quit|moved up)\b/i;
+const GONE_RE=/\b(graduat\w*|left team|transfer\w*|quit|moved up)\b/i;
 function viewRoster(M){
   const t=teamObj(), R=roster();
   const found=[...new Set(Object.keys(M.hitters).concat(M.pitchers.map(p=>p.n),Object.keys(M.runners)))];

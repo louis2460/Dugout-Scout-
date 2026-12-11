@@ -744,7 +744,7 @@ function selectedIdx(t){ const off=new Set(offList(t)); return t.games.map((g,i)
 /* ---------- Transfers: a player who moved here from another team this season ---------- */
 const TRANSFER_MODE='count'; // 'count' = his old team's at-bats count here (labeled); 'separate' = link to his old report
 let TPA={};
-const TRANSFER_RE=/transferred\s+to\s+([^.;,\n]+)/i;
+const TRANSFER_RE=/transferr?ed\s+to\s+([^.;,\n]+)/i;
 function findTeam(text){ const w=norm(text); if(!w||!DATA) return null; const T=DATA.teams;
   return T.find(x=>norm(x.name)===w)||(c=>c.length===1?c[0]:null)(T.filter(x=>norm(x.name).startsWith(w)))||(c=>c.length===1?c[0]:null)(T.filter(x=>norm(x.name).includes(w))); }
 function transfersInto(t){ const out=[]; if(!DATA) return out;
@@ -1884,7 +1884,7 @@ function wirePins(){ if(wirePinsSetup()) return; const b=$('#pin-save'); if(!b) 
 
 /* ---------- Roster tab with editing (Coach PIN) ---------- */
 const RE={on:false,edits:{},busy:false,msg:'',cls:'note',newName:'',tTeam:'',tName:''};
-const GONE_RE=/\b(graduat\w*|left team|transferr\w*|quit|moved up)\b/i;
+const GONE_RE=/\b(graduat\w*|left team|transfer\w*|quit|moved up)\b/i;
 function viewRoster(M){
   const t=teamObj(), R=roster();
   const found=[...new Set(Object.keys(M.hitters).concat(M.pitchers.map(p=>p.n),Object.keys(M.runners)))];
