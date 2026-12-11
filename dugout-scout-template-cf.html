@@ -769,7 +769,7 @@ function prevTeam(t){ const ps=prevSeasonOf(), P=ps&&PREV[ps]; return P&&P!=='lo
 function prevOn(t){ return SEASONS_ON&&!!(t&&store.get(PREVKEY,{})[tkey(t)]); }
 function usePrev(t){ return prevOn(t)&&!!prevTeam(t); }
 function ensurePrev(){ const ps=prevSeasonOf(); if(!ps||PREV[ps]) return; PREV[ps]='loading';
-  fetch(API+(API.indexOf('?')>=0?'&':'?')+'season='+encodeURIComponent(ps)+'&t='+Date.now()).then(r=>r.json()).then(j=>{ PREV[ps]=j&&j.ok?{teams:j.teams||[]}:{teams:[]}; model=null; render(); }).catch(()=>{ PREV[ps]={teams:[]}; render(); }); }
+  fetch(API+(API.indexOf('?')>=0?'&':'?')+'season='+encodeURIComponent(ps)+'&t='+Date.now(),(typeof AUTH!=='undefined'&&AUTH.token)?{headers:{Authorization:'Bearer '+AUTH.token}}:undefined).then(r=>r.json()).then(j=>{ PREV[ps]=j&&j.ok?{teams:j.teams||[]}:{teams:[]}; model=null; render(); }).catch(()=>{ PREV[ps]={teams:[]}; render(); }); }
 function prevGames(t,current){ PPA={}; const out=[]; if(!usePrev(t)) return out; const ps=prevSeasonOf(), F=prevTeam(t), R=roster();
   const back=new Set(Object.keys(R.info).filter(n=>!R.removed.includes(n)));
   current.forEach(p=>p.halves.forEach(h=>{ if(h.bat===t.name) h.events.forEach(e=>{ if(e.batter) back.add(e.batter); }); }));
