@@ -222,6 +222,7 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 @media print{.call{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .pastseason{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff3cd;color:#5c4400;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pastseason .btn{color:#5c4400}
 .ftag{font-size:13px;font-weight:600;color:#7a4b00;background:#fff3cd;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}a.ftag{text-decoration:underline}.fnote{margin:-4px 0 8px}.transfer{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
+.pocket thead th{font-size:7.5pt;text-align:left;color:#555;font-weight:700;border-bottom:1.5px solid #111;padding:1px 3px}.pocket td{padding:1.5px 3px;border-bottom:.5px solid #ccc}.pocket .pc{white-space:nowrap}.pocket .pn{font-size:7.5pt;color:#333}.pocket .px{font-size:8.5pt;white-space:nowrap}.pocket .pg{color:#777}.pocket tbody tr:nth-child(even){background:#f3f3f3}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1124,7 +1125,7 @@ function viewAlign(M){
       <td>${al.bunt?`<span class="call">VERTICAL LINE</span><br><small style="color:var(--muted)">bunted ${al.bunts}x · corners in</small>`:'<small style="color:var(--muted)">—</small>'}</td>
       <td style="font-size:14px">${al.small?'<b>Small sample.</b> ':''}${esc(al.why.join('; ')||'Not enough data')}</td></tr>`; }).join('');
   const missing=names.filter(n=>!batsOf(n));
-  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a><a class="btn sm" href="#buntcards" style="font-size:15px">Print bunt cards</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
+  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a><a class="btn sm" href="#buntcards" style="font-size:15px">Print bunt cards</a><a class="btn sm" href="#coachcard" style="font-size:15px">Print coach card</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
   <div class="filters">${gameSeg(M)}</div>
   ${missing.length?`<p class="note" style="border-left:3px solid var(--hit);padding-left:8px"><b>No Bats yet for ${missing.length} hitter${missing.length===1?'':'s'}:</b> ${missing.map(esc).join(', ')}. Their calls use the side of the field he hits to. Add R / L / S in the Bats column of the Google Sheet to see pull and opposite-field calls.</p>`:''}
   <div class="tablewrap"><table class="aligntable"><thead><tr><th class="num">#</th><th>Hitter</th><th>Bats</th><th>Infield</th><th>Outfield</th><th>Bunt</th><th>Why</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No hitters for this selection.</td></tr>'}</tbody></table></div></section>
@@ -1354,7 +1355,24 @@ function viewCards(M){
 function wireCards(){ app.querySelectorAll('[data-csides]').forEach(b=>b.onclick=()=>{ cardSides=b.dataset.csides; store.set('dugoutscout.cardsides2',cardSides); render(); }); const cbk=document.getElementById('cards-backs'); if(cbk) cbk.onchange=()=>{ cardSides=cbk.checked?'both':'front'; store.set('dugoutscout.cardsides2',cardSides); render(); }; app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout2',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); const bk=document.getElementById('cards-back'); if(bk) bk.onclick=()=>{ if(history.length>1) history.back(); else location.hash='playbook'; }; }
 function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let st=document.getElementById('idxpage');
   if(on){ if(!st){ st=document.createElement('style'); st.id='idxpage'; document.head.appendChild(st); } st.textContent=cardLayout==='sheet'?'@page{size:letter landscape;margin:.25in}':'@page{size:5in 3in;margin:0}'; } else if(st) st.remove(); }
-const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards};
+
+/* ---------- coach's pocket card: every hitter's calls, spray and average on one 3×5 ---------- */
+function coachSpray(n,M,bats){ const L=M.bip.filter(z=>z.h===n), k=L.length; if(!k) return '';
+  const l=L.filter(z=>z.a<35).length, r=L.filter(z=>z.a>55).length, m=k-l-r, pc=v=>Math.round(100*v/k), pull=bats==='R'?pc(l):bats==='L'?pc(r):null;
+  return `${pc(l)}·${pc(m)}·${pc(r)}%${pull!=null?` <b>pull ${pull}%</b>`:''} <span class="pg">(${k})</span>`; }
+function viewCoachCard(M){
+  const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
+  const rows=names.map(n=>{ const i=pinfo(n), al=alignFor(n,M), ic=ifCall(al.inf), oc=ofCall(al.of), H=M.hitters[n];
+    const note=[al.side||'', al.bunt?'Bunter: corners in':''].filter(Boolean).join(' · ');
+    return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="pc"><b>${esc(ic.name)}</b></td><td class="pc"><b>${esc(oc.name)}</b>${esc(ofLabel(al))}</td><td class="px">${H&&H.ab?`<b>${esc(H.avgTxt)}</b> <span class="pg">${H.h}-${H.ab}</span>`:''}</td><td class="px">${coachSpray(n,M,al.bats)}</td><td class="pn">${esc(note)}</td></tr>`; }).join('');
+  const card=names.length?`<article class="idxcard pocket"><header><b class="cp">COACH</b><span>Alignments vs ${esc(t.name)}</span></header><table><thead><tr><th></th><th>Hitter</th><th>Infield</th><th>Outfield</th><th>Avg</th><th>Spray L·M·R</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table></article>`:'';
+  const cards=cardLayout==='sheet'&&card?`<div class="idxsheet">${card}<article class="idxcard idxblank"></article><article class="idxcard idxblank"></article><article class="idxcard idxblank"></article></div>`:card;
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Coach’s pocket card</h2><p class="note">Every hitter on one 3×5 card in batting order: infield and outfield call, batting average (hits-at-bats) and where his balls in play went (left · middle · right, with how many in brackets). <b>Pull %</b> shows when Bats is filled in on the Roster tab. Uses the games and lineup you’ve selected (Choose players).${names.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits.':''}</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">On letter paper</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On a 3×5 index card</button></span><button type="button" class="btn primary" id="cards-print">Print card</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%.':'Prints sideways on regular letter paper in the top-left corner, with dashed lines to cut along. In the print window choose Landscape and scale 100%.'}</p></section>
+    <div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
+}
+const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards,coachcard:viewCoachCard};
 /* ---------- all spray charts at once ---------- */
 function viewSprayGrid(M){
   const names=hitterNames(M), L=lineupOf(teamObj());
@@ -1413,7 +1431,7 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
-  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode((v==='cards'&&!!t)||isBuntCardsView());
+  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
   else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins()+viewSeasons();
@@ -1422,7 +1440,7 @@ function render(){
   else if(!t) html=viewHome();
   else if(!t.games.length&&v!=='roster') html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.${(t.roster||[]).length?` Its roster (${t.roster.length} players) is on the <a href="#roster">Roster</a> tab.`:''}</p></section>`;
   else { try{ const M=getModel(); if(state.game!=='all'&&!M.games.includes(state.game)) state.game='all';
-      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'||v==='cards'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
+      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'||v==='cards'||v==='coachcard'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
     catch(e){ html=`<section class="card" style="margin-top:24px"><h2>This report couldn’t be built</h2><p>${esc(e.message)}</p><p class="note">Check that each play-by-play was pasted in full.</p></section>`; } }
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
   tip.style.display='none'; bindTips(app); wire(v);
@@ -1431,7 +1449,7 @@ function render(){
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
   if(isSettingsView()) { wirePins(); wireSeasons(); }
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
-  if(v==='cards'||isBuntCardsView()) wireCards();
+  if(v==='cards'||v==='coachcard'||isBuntCardsView()) wireCards();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
