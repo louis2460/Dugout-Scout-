@@ -224,6 +224,7 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 .ftag{font-size:13px;font-weight:600;color:#7a4b00;background:#fff3cd;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}a.ftag{text-decoration:underline}.fnote{margin:-4px 0 8px}.transfer{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 .idxcard.pocket table{line-height:1.1}.pocket thead th{font-size:.88em;text-align:left;color:#555;background:#fff;font-weight:700;border-bottom:1.5px solid #111;padding:.1em .35em}.pocket td,.pocket th{white-space:nowrap}.pocket .cn{white-space:nowrap}.idxcard.pocket td{padding:.1em .35em;border-bottom:.5px solid #ccc;vertical-align:middle}.idxcard.pocket .cb{font-size:.8em}.pocket .pc{white-space:nowrap}.pocket .pn{font-size:.88em;color:#333}.pocket .px{font-size:.97em;white-space:nowrap}.pocket .pg{color:#777}.pocket tbody tr:nth-child(even){background:#f3f3f3}
 .prevbar{margin:0 0 10px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.prevbar label{font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}.ptag{background:#e3efff;color:#123a6b}
+.seadel{margin:14px 0 0;padding:12px 14px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05)}.btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}.btn.danger:disabled{opacity:.5}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1601,7 +1602,7 @@ function wirePinsSetup(){ const b=$('#ps-save'); if(!b) return false;
 
 /* ---------- Seasons (Settings) ---------- */
 const LEFT_RE=/graduat|left team|transfer|quit|moved up/i;
-const SEA={open:false,busy:false,msg:'',cls:'note',plan:null};
+const SEA={open:false,busy:false,msg:'',cls:'note',plan:null,del:false,delPick:''};
 function seasonPlan(){
   const our=new Set(ours().map(n=>n.toLowerCase()));
   return DATA.teams.map(t=>{
@@ -1627,9 +1628,30 @@ function viewSeasons(){
     body=`<p style="margin:0 0 10px"><b>${P.length} team${P.length===1?'':'s'}</b> and <b>${nk} player${nk===1?'':'s'}</b> move to the new season. ${nl?`<b>${nl}</b> marked Graduated or gone stay behind.`:'Nobody is marked Graduated yet. Mark seniors on each Roster tab first if you want them left out.'}</p>
     <details style="margin:0 0 12px"><summary>See every team</summary><ul style="margin:8px 0 0;padding-left:18px">${P.map(t=>`<li><b>${esc(t.name)}</b>: ${t.roster.length} moving${t.left.length?`, leaving: ${t.left.map(esc).join(', ')}`:''}</li>`).join('')}</ul></details>
     <p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="font-weight:600">New season <input id="sea-to" value="${esc(next)}" inputmode="numeric" style="${inp};width:90px"></label>${AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="sea-pin" type="password" autocomplete="off" style="${inp};width:130px"></label>`}<button type="button" class="btn primary" id="sea-go" ${SEA.busy?'disabled':''}>Start season</button><button type="button" class="btn" id="sea-cancel">Cancel</button></p>`; }
-  return `<section class="card" style="margin-top:18px"><h2>Seasons</h2><p style="margin:0 0 10px">Current season: <b>${esc(DATA.current)}</b>${past.length?` · Past: ${past.map(esc).join(', ')}`:''}</p>${body}<p id="sea-msg" class="${SEA.cls}" style="margin:10px 0 0">${SEA.msg}</p></section>`;
+  let delBox='';
+  if(DATA.seasons.length>1){
+    if(!SEA.del) delBox=`<p style="margin:14px 0 0"><button type="button" class="btn" id="sea-del-open">Delete a season…</button></p>`;
+    else { const pick=SEA.delPick||'';
+      delBox=`<div class="seadel"><b>Delete a season</b><p class="note" style="margin:4px 0 8px">This permanently deletes every game, roster and coach’s note in that season. Your other seasons aren’t touched.${pick&&pick===DATA.current?` ${esc(pick)} is your current season, so ${esc(DATA.seasons.filter(x=>x!==pick).slice(-1)[0])} becomes current.`:''}</p>
+      <p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="sea-del-pick" style="${inp}"><option value="">Season…</option>${DATA.seasons.slice().reverse().map(x=>`<option ${x===pick?'selected':''}>${esc(x)}</option>`).join('')}</select>
+      <label style="font-weight:600">Type the year to confirm <input id="sea-del-confirm" inputmode="numeric" autocomplete="off" style="${inp};width:90px"></label>${AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="sea-del-pin" type="password" autocomplete="off" style="${inp};width:130px"></label>`}
+      <button type="button" class="btn danger" id="sea-del-go" ${SEA.busy||!pick?'disabled':''}>Delete season</button><button type="button" class="btn" id="sea-del-cancel">Cancel</button></p></div>`; }
+  }
+  return `<section class="card" style="margin-top:18px"><h2>Seasons</h2><p style="margin:0 0 10px">Current season: <b>${esc(DATA.current)}</b>${past.length?` · Past: ${past.map(esc).join(', ')}`:''}</p>${body}${delBox}<p id="sea-msg" class="${SEA.cls}" style="margin:10px 0 0">${SEA.msg}</p></section>`;
 }
 function wireSeasons(){
+  const dop=$('#sea-del-open'); if(dop) dop.onclick=()=>{ SEA.del=true; SEA.delPick=''; SEA.msg=''; render(); };
+  const dca=$('#sea-del-cancel'); if(dca) dca.onclick=()=>{ SEA.del=false; SEA.msg=''; render(); };
+  const dpk=$('#sea-del-pick'); if(dpk) dpk.onchange=()=>{ SEA.delPick=dpk.value; render(); };
+  const dgo=$('#sea-del-go'); if(dgo) dgo.onclick=async()=>{ const del=SEA.delPick, conf=$('#sea-del-confirm').value.trim(), pin=AG.pin||($('#sea-del-pin')?$('#sea-del-pin').value.trim():'');
+    if(conf!==del){ SEA.cls='err'; SEA.msg='Type '+esc(del)+' in the box to confirm.'; render(); return; }
+    if(!pin){ SEA.cls='err'; SEA.msg='Enter the Coach PIN.'; render(); return; }
+    SEA.busy=true; SEA.cls='note'; SEA.msg='Deleting the '+esc(del)+' season…'; render();
+    try{ const j=await apiPost({action:'deleteSeason',pin,del,confirm:conf,season:DATA.current});
+      if(!AG.pin){ AG.pin=pin; store.set(PINKEY,pin); }
+      SEA.busy=false; SEA.del=false; SEA.cls='ok'; SEA.msg=`The ${esc(j.deleted)} season was deleted. Current season: ${esc(j.current)}.`;
+      viewSeason=''; store.set(SEASONKEY,''); DATA=null; model=null; await load(); }
+    catch(e){ SEA.busy=false; SEA.cls='err'; SEA.msg=esc(e.message||'Could not delete the season.'); render(); } };
   const o=$('#sea-open'); if(o) o.onclick=()=>{ SEA.open=true; SEA.msg=''; SEA.plan=seasonPlan(); render(); };
   const c=$('#sea-cancel'); if(c) c.onclick=()=>{ SEA.open=false; SEA.msg=''; render(); };
   const g=$('#sea-go'); if(g) g.onclick=async()=>{ const to=$('#sea-to').value.trim(), pin=AG.pin||($('#sea-pin')?$('#sea-pin').value.trim():'');
