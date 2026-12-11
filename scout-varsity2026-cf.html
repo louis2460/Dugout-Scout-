@@ -222,7 +222,7 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 @media print{.call{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .pastseason{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff3cd;color:#5c4400;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pastseason .btn{color:#5c4400}
 .ftag{font-size:13px;font-weight:600;color:#7a4b00;background:#fff3cd;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}a.ftag{text-decoration:underline}.fnote{margin:-4px 0 8px}.transfer{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
-.pocket thead th{font-size:7.5pt;text-align:left;color:#555;font-weight:700;border-bottom:1.5px solid #111;padding:1px 3px}.pocket td{padding:1.5px 3px;border-bottom:.5px solid #ccc}.pocket .pc{white-space:nowrap}.pocket .pn{font-size:7.5pt;color:#333}.pocket .px{font-size:8.5pt;white-space:nowrap}.pocket .pg{color:#777}.pocket tbody tr:nth-child(even){background:#f3f3f3}
+.idxcard.pocket table{line-height:1.1}.pocket thead th{font-size:.88em;text-align:left;color:#555;background:#fff;font-weight:700;border-bottom:1.5px solid #111;padding:.1em .35em}.pocket td,.pocket th{white-space:nowrap}.pocket .cn{white-space:nowrap}.idxcard.pocket td{padding:.1em .35em;border-bottom:.5px solid #ccc;vertical-align:middle}.idxcard.pocket .cb{font-size:.8em}.pocket .pc{white-space:nowrap}.pocket .pn{font-size:.88em;color:#333}.pocket .px{font-size:.97em;white-space:nowrap}.pocket .pg{color:#777}.pocket tbody tr:nth-child(even){background:#f3f3f3}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1334,14 +1334,20 @@ function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let s
 function coachSpray(n,M,bats){ const L=M.bip.filter(z=>z.h===n), k=L.length; if(!k) return '';
   const l=L.filter(z=>z.a<35).length, r=L.filter(z=>z.a>55).length, m=k-l-r, pc=v=>Math.round(100*v/k), pull=bats==='R'?pc(l):bats==='L'?pc(r):null;
   return `${pc(l)}·${pc(m)}·${pc(r)}%${pull!=null?` <b>pull ${pull}%</b>`:''} <span class="pg">(${k})</span>`; }
+function fitPocket(){ document.querySelectorAll('.idxcard.pocket').forEach(c=>{ const tb=c.querySelector('table'); let fs=8.6; tb.style.fontSize=fs+'pt';
+  while(c.scrollHeight>c.clientHeight+1&&fs>5.4){ fs=Math.round((fs-0.2)*10)/10; tb.style.fontSize=fs+'pt'; } }); }
 function viewCoachCard(M){
   const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
   const rows=names.map(n=>{ const i=pinfo(n), al=alignFor(n,M), ic=ifCall(al.inf), oc=ofCall(al.of), H=M.hitters[n];
-    const note=[al.side||'', al.bunt?'Bunter: corners in':''].filter(Boolean).join(' · ');
-    return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="pc"><b>${esc(ic.name)}</b></td><td class="pc"><b>${esc(oc.name)}</b>${esc(ofLabel(al))}</td><td class="px">${H&&H.ab?`<b>${esc(H.avgTxt)}</b> <span class="pg">${H.h}-${H.ab}</span>`:''}</td><td class="px">${coachSpray(n,M,al.bats)}</td><td class="pn">${esc(note)}</td></tr>`; }).join('');
-  const card=names.length?`<article class="idxcard pocket"><header><b class="cp">COACH</b><span>Alignments vs ${esc(t.name)}</span></header><table><thead><tr><th></th><th>Hitter</th><th>Infield</th><th>Outfield</th><th>Avg</th><th>Spray L·M·R</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table></article>`:'';
-  const cards=cardLayout==='sheet'&&card?`<div class="idxsheet">${card}<article class="idxcard idxblank"></article><article class="idxcard idxblank"></article><article class="idxcard idxblank"></article></div>`:card;
-  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Coach’s pocket card</h2><p class="note">Every hitter on one 3×5 card in batting order: infield and outfield call, batting average (hits-at-bats) and where his balls in play went (left · middle · right, with how many in brackets). <b>Pull %</b> shows when Bats is filled in on the Roster tab. Uses the games and lineup you’ve selected (Choose players).${names.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits.':''}</p>
+    const note=[al.side||'', al.bunt?'Bunts':''].filter(Boolean).join(' · ');
+    return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="pc"><b>${esc(ic.name)}</b></td><td class="pc"><b>${esc(oc.name)}</b>${esc(ofLabel(al))}</td><td class="px">${H&&H.ab?`<b>${esc(H.avgTxt)}</b> <span class="pg">${H.h}-${H.ab}</span>`:''}</td><td class="px">${coachSpray(n,M,al.bats)}</td><td class="pn">${esc(note)}</td></tr>`; });
+  // up to 15 hitters per card; the type shrinks to fit (fitPocket), and a longer lineup goes onto a second card
+  const per=names.length>15?Math.ceil(names.length/Math.ceil(names.length/15)):15, chunks=[];
+  for(let k=0;k<rows.length;k+=per) chunks.push(rows.slice(k,k+per));
+  const list=chunks.map((r,k)=>`<article class="idxcard pocket"><header><b class="cp">COACH</b><span>Alignments vs ${esc(t.name)}${chunks.length>1?` · card ${k+1} of ${chunks.length}`:''}</span></header><table><thead><tr><th></th><th>Hitter</th><th>Infield</th><th>Outfield</th><th>Avg</th><th>Spray L·M·R</th><th>Notes</th></tr></thead><tbody>${r.join('')}</tbody></table></article>`);
+  const blank='<article class="idxcard idxblank"></article>';
+  const cards=!list.length?'':cardLayout==='sheet'?`<div class="idxsheet">${list.concat([blank,blank,blank,blank]).slice(0,4).join('')}</div>`:list.join('');
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Coach’s pocket card</h2><p class="note">Every hitter on one 3×5 card in batting order: infield and outfield call, batting average (hits-at-bats) and where his balls in play went (left · middle · right, with how many in brackets). <b>Pull %</b> shows when Bats is filled in on the Roster tab. Uses the games and lineup you’ve selected (Choose players). The type gets smaller to fit everyone; more than 15 hitters goes onto a second card.</p>
     <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">On letter paper</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On a 3×5 index card</button></span><button type="button" class="btn primary" id="cards-print">Print card</button><a class="btn" href="#align">Back to Alignment</a></p>
     <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%.':'Prints sideways on regular letter paper in the top-left corner, with dashed lines to cut along. In the print window choose Landscape and scale 100%.'}</p></section>
     <div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
@@ -1423,7 +1429,7 @@ function render(){
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
   if(isSettingsView()) { wirePins(); wireSeasons(); }
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
-  if(v==='cards'||v==='coachcard'||isBuntCardsView()) wireCards();
+  if(v==='cards'||v==='coachcard'||isBuntCardsView()) wireCards(); if(v==='coachcard') fitPocket();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
