@@ -900,11 +900,12 @@ function viewRosterSheet(M){
   <div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Player</th><th>Pos.</th><th>Bats</th><th>Coach’s notes</th><th>In report</th><th>From the games</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No players yet.</td></tr>'}</tbody></table></div></section>`;
 }
 /* ---------- home: list of teams ---------- */
+function latestDate(t){ let best='',bv=-1; (t.games||[]).forEach(g=>{ const m=String(g.date||'').match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0, v=y*10000+(+m[1])*100+(+m[2]); if(v>bv){ bv=v; best=g.date; } }); return best; }
 function viewHome(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Almost ready</h2><p>This page isn’t connected to a Google Sheet yet. Finish the setup steps, then this page will list every team in your sheet.</p></section>`;
   if(!DATA) return `<section class="card" style="margin-top:24px"><h2>${loadState.busy?'Loading…':'Can’t reach the scouting data'}</h2><p class="note">${loadState.busy?'Getting your scouting reports.':'Check your connection and tap Try again at the top.'}</p></section>`;
   const want=teamName&&!teamObj()?`<section class="card" style="margin-top:24px"><p class="err" style="margin:0">No team named “${esc(teamName)}” has been added. It may have been renamed or removed. Pick a team below.</p></section>`:'';
-  const cards=DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<article class="report"><h3>${esc(t.name)}</h3><span class="note">${t.games.length} game${t.games.length===1?'':'s'}${t.games.length?': '+t.games.map(g=>esc(g.label||'')+(g.date?' ('+esc(g.date)+')':'')).join(', '):''}</span>
+  const cards=DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<article class="report"><h3>${esc(t.name)}</h3><span class="note">${t.games.length} game${t.games.length===1?'':'s'}${latestDate(t)?' · latest '+esc(latestDate(t)):''}</span>
     <div class="actions"><a class="btn primary" href="${esc(teamLink(t.name))}">Open report</a></div></article>`).join('');
   return `${want}<div class="layout" style="grid-template-columns:1fr"><section class="stage"><h2>Scouting reports</h2><p class="note">Every team you’ve added. Pick one to open its report. New games and new teams show up here automatically.</p>
   <p style="margin:0 0 14px"><button type="button" class="btn" id="sharesite">Share Dugout Scout with coaches</button></p>
