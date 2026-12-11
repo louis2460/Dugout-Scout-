@@ -226,6 +226,10 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 .prevbar{margin:0 0 10px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.prevbar label{font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}.ptag{background:#e3efff;color:#123a6b}
 .seadel{margin:14px 0 0;padding:12px 14px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05)}.btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}.btn.danger:disabled{opacity:.5}
 body.nocards a[href="#cards"],body.nocards a[href="#coachcard"],body.nocards a[href="#buntcards"]{display:none}
+.loginbox{max-width:380px;margin:60px auto 0;padding:24px}.whoami{color:var(--board-muted);font-size:14px;white-space:nowrap;align-self:center}.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+body.signedin #cu-pin,body.signedin label:has(> #cu-pin),body.signedin #def-pin{display:none}
+body.role-viewer a[href="#addgame"],body.role-viewer #re-edit,body.role-viewer #re-pin,body.role-viewer .transfer{display:none}
+body.role-nohead #def-edit,body.role-nohead [data-secedit],body.role-nohead #sea-open,body.role-nohead #sea-del-open{display:none}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -661,6 +665,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const SW=c=>c==='S'||c==='F'||c==='X';
 let DATA=store.get(CACHE,null);
 const SEASONKEY='dugoutscout.season.'+API;
+const AUTHKEY='dugoutscout.auth.'+API;
+const AUTH={token:store.get(AUTHKEY,''),me:null,need:false,brand:null,busy:false,msg:''};
+function signedIn(){ return !!(AUTH.token&&AUTH.me); }
+function canEdit(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role!=='viewer'); }
+function isHead(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role==='head'); }
+function signOutLocal(){ AUTH.token=''; AUTH.me=null; store.set(AUTHKEY,''); AG.pin=''; store.set(PINKEY,''); store.set(CACHE,null); DATA=null; model=null; }
 const SEASONS_ON=true;  // true: Season picker, Seasons card in Settings, Include last season
 let viewSeason=SEASONS_ON?store.get(SEASONKEY,''):'';
 if(DATA&&viewSeason&&DATA.season!==viewSeason) DATA=null;
@@ -790,8 +800,11 @@ const gOk=g=>state.game==='all'||state.game===g;
 async function load(){
   if(!/^https:/.test(API)){ loadState={busy:false,err:'setup',fresh:false}; render(); return; }
   loadState={busy:true,err:'',fresh:false}; paintStatus();
-  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+(viewSeason?'season='+encodeURIComponent(viewSeason)+'&':'')+'t='+Date.now()); const j=await res.json(); if(!j.ok) throw new Error(j.error||'error');
-    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[]};
+  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+(viewSeason?'season='+encodeURIComponent(viewSeason)+'&':'')+'t='+Date.now(),AUTH.token?{headers:{Authorization:'Bearer '+AUTH.token}}:undefined); const j=await res.json();
+    if(j&&j.login){ const had=!!AUTH.token; signOutLocal(); AUTH.need=true; AUTH.brand=j.brand||null; if(had) AUTH.msg='Please sign in again.'; loadState={busy:false,err:'',fresh:true}; render(); return; }
+    if(!j.ok) throw new Error(j.error||'error');
+    AUTH.need=false; AUTH.me=j.me||null; if(j.accounts&&AUTH.me){ AG.pin=AUTH.token; } else if(!j.accounts&&AUTH.token){ AUTH.token=''; store.set(AUTHKEY,''); }
+    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[],accounts:!!j.accounts};
     if(viewSeason&&DATA.season===DATA.current){ viewSeason=''; store.set(SEASONKEY,''); }
     if(!viewSeason) store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
   catch(e){ loadState={busy:false,err:DATA?'offline':'nodata',fresh:false}; }
@@ -843,7 +856,7 @@ function applyBrand(){
   if(logo&&logo!==lastIconFor&&b.logo){ lastIconFor=logo; const img=new Image(); img.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,180,180); const s=Math.min(152/img.width,152/img.height); x.drawImage(img,(180-img.width*s)/2,(180-img.height*s)/2,img.width*s,img.height*s); const url=c.toDataURL('image/png');
       document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.href=url); }catch(e){} }; img.src=logo; }
 }
-function paintStatus(){ const el=document.getElementById('status'); if(el){ el.innerHTML=statusText(); const b=document.getElementById('reload'); if(b) b.onclick=()=>load(); } const ssw=document.getElementById('seasonswitch'); if(ssw) ssw.onchange=()=>setViewSeason(ssw.value); const sn=document.getElementById('season-now'); if(sn) sn.onclick=()=>setViewSeason(DATA.current); const sw=document.getElementById('teamswitch'); if(sw) sw.onchange=()=>{ if(sw.value) location.href=teamLink(sw.value)+(location.hash&&teamObj()?location.hash:''); }; }
+function paintStatus(){ const el=document.getElementById('status'); if(el){ el.innerHTML=statusText(); const b=document.getElementById('reload'); if(b) b.onclick=()=>load(); } const tout=document.getElementById('top-out'); if(tout) tout.onclick=signOut; const ssw=document.getElementById('seasonswitch'); if(ssw) ssw.onchange=()=>setViewSeason(ssw.value); const sn=document.getElementById('season-now'); if(sn) sn.onclick=()=>setViewSeason(DATA.current); const sw=document.getElementById('teamswitch'); if(sw) sw.onchange=()=>{ if(sw.value) location.href=teamLink(sw.value)+(location.hash&&teamObj()?location.hash:''); }; }
 
 /* ---------- field ---------- */
 const HX=300,HY=470,R=410;
@@ -1203,7 +1216,7 @@ function wireCustomize(){
   const nl=val('cu-nologo'); if(nl) nl.onclick=()=>{ custLogo=''; brandPreview=Object.assign(cur(),{logo:''}); render(); };
   val('cu-reset').onclick=()=>{ val('cu-name').value=''; val('cu-primary-t').value=''; val('cu-accent-t').value=''; custLogo=''; brandPreview={teamName:'',primary:'',accent:'',logo:''}; render(); const m=val('cu-msg'); m.className='note'; m.textContent='Default look shown. Tap Save for everyone to keep it.'; };
   val('cu-cancel').onclick=()=>{ brandPreview=null; custLogo=null; };
-  val('cu-save').onclick=async()=>{ const msg=val('cu-msg'), pin=val('cu-pin').value.trim();
+  val('cu-save').onclick=async()=>{ const msg=val('cu-msg'), pin=signedIn()?AUTH.token:val('cu-pin').value.trim();
     if(!pin){ msg.className='err'; msg.textContent='Enter the Branding PIN first.'; return; }
     const c=cur(); const body={action:'saveBrand',pin,teamName:c.teamName,primary:c.primary,accent:c.accent};
     if(custLogo==='') body.logo=''; else if(custLogo&&custLogo.indexOf('data:image/')===0) body.logo=custLogo;
@@ -1270,7 +1283,7 @@ function wireDefense(){
         if(defMode==='to'&&it.to&&it.to[k]){ const [x1,y1]=it.pos[k],[x2,y2]=it.to[k]; if(Math.hypot(x2-x1,y2-y1)<18){ delete it.to[k]; const l=line(); if(l) l.remove(); } } };
     }; });
   });
-  q('#def-save').onclick=async()=>{ const msg=q('#def-msg'), pin=q('#def-pin').value.trim();
+  q('#def-save').onclick=async()=>{ const msg=q('#def-msg'), pin=signedIn()?AUTH.token:q('#def-pin').value.trim();
     if(!pin){ msg.className='err'; msg.textContent='Enter the Playbook PIN first.'; return; }
     msg.className='note'; msg.textContent='Saving…'; q('#def-save').disabled=true;
     try{ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'saveDefense',pin,defense:defEdit})}); const j=await res.json();
@@ -1440,23 +1453,92 @@ let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
-  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${SEASONS_ON&&DATA&&DATA.seasons&&DATA.seasons.length>1?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Season <select id="seasonswitch" class="teamswitch" style="background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)">${DATA.seasons.slice().reverse().map(x=>`<option value="${esc(x)}" ${x===DATA.season?'selected':''}>${esc(x)}${x===DATA.current?'':' (past)'}</option>`).join('')}</select></label>`:''}${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a></div></div>
+  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${SEASONS_ON&&DATA&&DATA.seasons&&DATA.seasons.length>1?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Season <select id="seasonswitch" class="teamswitch" style="background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)">${DATA.seasons.slice().reverse().map(x=>`<option value="${esc(x)}" ${x===DATA.season?'selected':''}>${esc(x)}${x===DATA.current?'':' (past)'}</option>`).join('')}</select></label>`:''}${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>${signedIn()?`<span class="whoami">${esc(AUTH.me.name)} · <button type="button" class="linkbtn" id="top-out">Sign out</button></span>`:''}</div></div>
   ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isBuntCardsView()?`<h1>Bunt coverage cards</h1><p class="sub">Print once and keep: each fielder’s bunt coverage routes.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
   ${SEASONS_ON&&DATA&&DATA.season&&DATA.current&&DATA.season!==DATA.current?`<div class="pastseason"><span>You’re looking at the <b>${esc(DATA.season)} season</b>.</span><button type="button" class="btn sm" id="season-now">Back to ${esc(DATA.current)}</button></div>`:''}
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
 }
+
+/* ---------- Coach logins: sign-in screen, Settings cards ---------- */
+function viewLogin(){ const b=AUTH.brand||{}, inp='font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box';
+  return `<section class="card loginbox"><div style="text-align:center">${(b.logo||(typeof LOGO_SRC!=='undefined'?LOGO_SRC:''))?`<img src="${esc(b.logo||LOGO_SRC)}" alt="" style="width:84px;height:84px;object-fit:contain">`:''}<h2 style="margin:8px 0 2px">${esc(b.teamName||'Dugout Scout')}</h2><p class="note" style="margin:0 0 16px">Coaches only. Sign in to see the scouting reports.</p></div>
+    <label style="font-weight:600;display:block;margin-bottom:10px">Name<input id="li-name" autocomplete="username" autocapitalize="words" style="${inp};margin-top:4px"></label>
+    <label style="font-weight:600;display:block;margin-bottom:14px">Password<input id="li-pw" type="password" autocomplete="current-password" style="${inp};margin-top:4px"></label>
+    <button type="button" class="btn primary" id="li-go" style="width:100%" ${AUTH.busy?'disabled':''}>${AUTH.busy?'Signing in…':'Sign in'}</button>
+    <p id="li-msg" class="${AUTH.msg&&!AUTH.busy?'err':'note'}" style="margin:12px 0 0;text-align:center">${esc(AUTH.msg||'Forgot your password? Ask your head coach to reset it.')}</p></section>`; }
+function wireLogin(){ const go=async()=>{ const name=$('#li-name').value.trim(), pw=$('#li-pw').value; if(!name||!pw){ AUTH.msg='Type your name and password.'; render(); return; }
+    AUTH.busy=true; AUTH.msg=''; render();
+    try{ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',name,password:pw})}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not sign in.');
+      AUTH.token=j.token; AUTH.me=j.me; store.set(AUTHKEY,j.token); AG.pin=j.token; AUTH.need=false; AUTH.busy=false; AUTH.msg=''; await load(); }
+    catch(e){ AUTH.busy=false; AUTH.msg=e.message||'Could not sign in.'; render(); const n=$('#li-name'); if(n) n.value=name; } };
+  const b=$('#li-go'); if(b) b.onclick=go; ['#li-name','#li-pw'].forEach(id=>{ const x=$(id); if(x) x.onkeydown=e=>{ if(e.key==='Enter') go(); }; }); }
+async function signOut(){ try{ await apiPost({action:'logout'}); }catch(e){} signOutLocal(); AUTH.need=true; location.hash=''; await load(); }
+const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false};
+const ROLE_NAME={head:'Head coach',assistant:'Assistant',viewer:'View only'};
+const ROLE_HELP='<b>Head coach</b>: everything, including the playbook, look, seasons and coaches. <b>Assistant</b>: add games and edit rosters. <b>View only</b>: reads the reports.';
+function viewLoginsSetup(){ if(!DATA||DATA.accounts||DATA.setup) return '';
+  const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)';
+  if(!CO.setup) return `<section class="card" style="margin-top:18px"><h2>Coach logins</h2><p class="note" style="margin:0 0 12px">Give each coach their own name and password instead of the shared PINs. Once logins are on, only signed-in coaches can see the reports, and the site shows who added each game. ${ROLE_HELP}</p><p style="margin:0"><button type="button" class="btn primary" id="co-setup">Set up coach logins…</button></p></section>`;
+  return `<section class="card" style="margin-top:18px"><h2>Coach logins</h2><p style="margin:0 0 10px">You’ll be the first <b>head coach</b>. After this, the reports are hidden until someone signs in, and the shared PINs stop working. Add your other coaches next.</p>
+    <p style="margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="font-weight:600">Your name<br><input id="co-s-name" autocomplete="off" style="${inp};width:200px"></label><label style="font-weight:600">Password (6+ characters)<br><input id="co-s-pw" type="password" autocomplete="new-password" style="${inp};width:200px"></label><label style="font-weight:600">Coach PIN<br><input id="co-s-pin" type="password" autocomplete="off" style="${inp};width:140px"></label>
+    <button type="button" class="btn primary" id="co-s-go" ${CO.busy?'disabled':''}>Turn on logins</button><button type="button" class="btn" id="co-s-cancel">Cancel</button></p><p id="co-msg" class="${CO.cls}" style="margin:10px 0 0">${CO.msg}</p></section>`; }
+function viewAccount(){ if(!DATA||!DATA.accounts||!AUTH.me) return '';
+  const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)';
+  let h=`<section class="card" style="margin-top:18px"><h2>Your login</h2><p style="margin:0 0 10px">Signed in as <b>${esc(AUTH.me.name)}</b> (${esc(ROLE_NAME[AUTH.me.role]||AUTH.me.role)}). <button type="button" class="btn sm" id="co-out">Sign out</button></p>
+    <p style="margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="font-weight:600">Current password<br><input id="co-old" type="password" autocomplete="current-password" style="${inp};width:180px"></label><label style="font-weight:600">New password<br><input id="co-new" type="password" autocomplete="new-password" style="${inp};width:180px"></label><button type="button" class="btn" id="co-chg">Change password</button></p><p id="co-pmsg" class="note" style="margin:8px 0 0"></p></section>`;
+  if(AUTH.me.role==='head'){
+    if(!CO.list&&!CO.err&&!CO.busy) coLoad();
+    const L=CO.list||[];
+    const rows=L.map(c=>{ const ed=CO.edit===c.id;
+      return `<tr style="${c.active?'':'opacity:.55'}"><td><b>${esc(c.name)}</b>${c.name===AUTH.me.name?' <span class="note">(you)</span>':''}</td>
+      <td><select data-corole="${c.id}" style="${inp};padding:4px 6px">${['head','assistant','viewer'].map(r=>`<option value="${r}" ${r===c.role?'selected':''}>${ROLE_NAME[r]}</option>`).join('')}</select></td>
+      <td class="note">${c.active?(c.seen?when(c.seen):'Never signed in'):'Turned off'}</td>
+      <td style="text-align:right;white-space:nowrap">${ed?`<input data-copw="${c.id}" type="password" placeholder="New password" autocomplete="new-password" style="${inp};padding:4px 6px;width:140px"> <button type="button" class="btn sm" data-copwsave="${c.id}">Save</button> <button type="button" class="btn sm" data-coedit="">Cancel</button>`:
+        `<button type="button" class="btn sm" data-coedit="${c.id}">Reset password</button> <button type="button" class="btn sm" data-coactive="${c.id}" data-on="${c.active?0:1}">${c.active?'Turn off':'Turn on'}</button> <button type="button" class="btn sm" data-codel="${c.id}">Remove</button>`}</td></tr>`; }).join('');
+    h+=`<section class="card" style="margin-top:18px"><h2>Coaches</h2><p class="note" style="margin:0 0 10px">${ROLE_HELP} <b>Turn off</b> signs a coach out everywhere and blocks them, without deleting them.</p>
+      ${CO.err?`<p class="err">${esc(CO.err)}</p>`:CO.list?`<div class="tablewrap"><table><thead><tr><th>Coach</th><th>Role</th><th>Last on</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">Loading coaches…</p>'}
+      <h3 style="margin:16px 0 6px">Add a coach</h3><p style="margin:0;display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="font-weight:600">Name<br><input id="co-a-name" autocomplete="off" style="${inp};width:180px"></label><label style="font-weight:600">Starter password<br><input id="co-a-pw" type="text" autocomplete="off" style="${inp};width:160px"></label><label style="font-weight:600">Role<br><select id="co-a-role" style="${inp}"><option value="assistant">Assistant</option><option value="viewer">View only</option><option value="head">Head coach</option></select></label><button type="button" class="btn primary" id="co-a-go">Add coach</button></p>
+      <p class="note" style="margin:6px 0 0">Send them the link, their name exactly as typed here, and the starter password. They can change it in Settings.</p><p id="co-msg" class="${CO.cls}" style="margin:8px 0 0">${CO.msg}</p></section>`;
+  }
+  if(AUTH.me.role!=='viewer'){
+    if(!CO.act&&!CO.actErr) coActivity();
+    h+=`<section class="card" style="margin-top:18px"><h2>Recent activity</h2>${CO.actErr?`<p class="err">${esc(CO.actErr)}</p>`:!CO.act?'<p class="note">Loading…</p>':CO.act.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Coach</th><th>What</th></tr></thead><tbody>${CO.act.slice(0,40).map(a=>`<tr><td class="note" style="white-space:nowrap">${when(a.at)}</td><td>${esc(a.coach)}</td><td>${esc(a.action)}${a.detail?` <span class="note">· ${esc(a.detail)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nothing yet.</p>'}</section>`;
+  }
+  return h; }
+async function coLoad(){ CO.busy=true; try{ const j=await apiPost({action:'listCoaches'}); CO.list=j.coaches; CO.err=''; }catch(e){ CO.err=e.message||'Could not load coaches.'; } CO.busy=false; if(isSettingsView()) render(); }
+async function coActivity(){ try{ const j=await apiPost({action:'listActivity'}); CO.act=j.activity||[]; CO.actErr=''; }catch(e){ CO.actErr=e.message||'Could not load activity.'; } if(isSettingsView()) render(); }
+async function coDo(body,okMsg){ CO.cls='note'; CO.msg='Saving…'; render(); try{ await apiPost(body); CO.cls='ok'; CO.msg=okMsg; CO.edit=null; CO.list=null; CO.act=null; }catch(e){ CO.cls='err'; CO.msg=esc(e.message||'That didn’t work.'); } render(); }
+function wireAccount(){
+  const st=$('#co-setup'); if(st) st.onclick=()=>{ CO.setup=true; CO.msg=''; render(); };
+  const sc=$('#co-s-cancel'); if(sc) sc.onclick=()=>{ CO.setup=false; CO.msg=''; render(); };
+  const sg=$('#co-s-go'); if(sg) sg.onclick=async()=>{ const name=$('#co-s-name').value.trim(), pw=$('#co-s-pw').value, pin=$('#co-s-pin').value.trim();
+    CO.busy=true; CO.cls='note'; CO.msg='Turning on logins…'; render();
+    try{ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setupLogins',name,password:pw,pin})}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not turn on logins.');
+      AUTH.token=j.token; AUTH.me=j.me; store.set(AUTHKEY,j.token); AG.pin=j.token; CO.busy=false; CO.setup=false; CO.cls='ok'; CO.msg='Logins are on. Add your coaches below.'; CO.list=null; CO.act=null; await load(); }
+    catch(e){ CO.busy=false; CO.cls='err'; CO.msg=esc(e.message||'Could not turn on logins.'); render(); const a=$('#co-s-name'); if(a) a.value=name; } };
+  const out=$('#co-out'); if(out) out.onclick=signOut;
+  const chg=$('#co-chg'); if(chg) chg.onclick=async()=>{ const m=$('#co-pmsg'); m.className='note'; m.textContent='Saving…';
+    try{ await apiPost({action:'changePassword',old:$('#co-old').value,password:$('#co-new').value}); m.className='ok'; m.textContent='Password changed. Your other devices were signed out.'; $('#co-old').value=''; $('#co-new').value=''; }catch(e){ m.className='err'; m.textContent=e.message||'That didn’t work.'; } };
+  const ag=$('#co-a-go'); if(ag) ag.onclick=()=>coDo({action:'addCoach',coachName:$('#co-a-name').value.trim(),password:$('#co-a-pw').value,role:$('#co-a-role').value},'Coach added.');
+  document.querySelectorAll('[data-corole]').forEach(x=>x.onchange=()=>coDo({action:'updateCoach',id:+x.dataset.corole,role:x.value},'Role changed.'));
+  document.querySelectorAll('[data-coedit]').forEach(x=>x.onclick=()=>{ CO.edit=x.dataset.coedit?+x.dataset.coedit:null; CO.msg=''; render(); });
+  document.querySelectorAll('[data-copwsave]').forEach(x=>x.onclick=()=>{ const id=+x.dataset.copwsave; coDo({action:'updateCoach',id,password:(document.querySelector(`[data-copw="${id}"]`)||{}).value||''},'Password reset. They’ve been signed out; send them the new one.'); });
+  document.querySelectorAll('[data-coactive]').forEach(x=>x.onclick=()=>coDo({action:'updateCoach',id:+x.dataset.coactive,active:x.dataset.on==='1'},x.dataset.on==='1'?'Coach turned back on.':'Coach turned off and signed out.'));
+  document.querySelectorAll('[data-codel]').forEach(x=>x.onclick=()=>{ if(x.dataset.sure){ coDo({action:'removeCoach',id:+x.dataset.codel},'Coach removed.'); } else { x.dataset.sure='1'; x.textContent='Remove for good?'; x.style.color='#b3261e'; } });
+}
 function render(){
+  if(AUTH.need&&!signedIn()){ applyBrand(); head.innerHTML=''; app.innerHTML=viewLogin(); wireLogin(); return; }
   if(!CARDS_ON){ const h=(location.hash||'').slice(1); if(h==='cards'||h==='coachcard'){ location.replace('#align'); return; } if(h==='buntcards'){ location.replace('#playbook'); return; } }
   document.body.classList.toggle('nocards',!CARDS_ON);
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
-  applyBrand();
+  applyBrand(); document.body.classList.toggle('signedin',signedIn()); document.body.classList.toggle('role-viewer',!canEdit()); document.body.classList.toggle('role-nohead',!isHead());
   const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
-  else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins()+viewSeasons();
+  else if(isSettingsView()) html=(SETTINGS_ON&&isHead()?viewCustomize():'<div style="margin-top:24px"></div>')+(DATA&&DATA.accounts?viewAccount():viewPins()+viewLoginsSetup())+(isHead()?viewSeasons():'');
   else if(isBuntCardsView()) html=viewBuntCards();
   else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
@@ -1469,7 +1551,7 @@ function render(){
   if(isAddView()) wireAddGame();
   wireRoster();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
-  if(isSettingsView()) { wirePins(); wireSeasons(); }
+  if(isSettingsView()) { if(!(DATA&&DATA.accounts)) wirePins(); wireSeasons(); wireAccount(); }
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
   if(v==='cards'||v==='coachcard'||isBuntCardsView()) wireCards(); if(v==='coachcard') fitPocket();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
@@ -1502,7 +1584,7 @@ const PINKEY='dugoutscout.coachpin.'+API;
 const AG={pin:store.get(PINKEY,''),text:'',team:'',newTeam:'',label:'',date:'',busy:false,msg:'',msgCls:'note',list:null,listErr:'',listBusy:false,confirmDel:null,renaming:null};
 function isAddView(){ return (location.hash||'').slice(1)==='addgame'; }
 function todayMD(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate(); }
-async function apiPost(body){ if(DATA&&DATA.season&&!body.season) body=Object.assign({season:DATA.season},body); const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not save.'); return j; }
+async function apiPost(body){ if(DATA&&DATA.season&&!body.season) body=Object.assign({season:DATA.season},body); if(AUTH.token&&!body.token) body=Object.assign({token:AUTH.token},body); const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not save.'); return j; }
 function agParse(){ const t=AG.text.trim(); if(!t) return null; try{ return ENGINE.parseGame(t,'New game'); }catch(e){ return {ok:false,error:e.message}; } }
 function agTeamValue(){ return AG.team==='__new'?AG.newTeam.trim():AG.team; }
 function viewAddGame(){
@@ -1537,7 +1619,7 @@ function viewGameList(){
   else if(!AG.list) body=`<p class="note">Loading…</p>`;
   else if(!AG.list.length) body=`<p class="empty">No games yet.</p>`;
   else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> <button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
-    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
+    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}${g.addedBy?`<br><small class="note">added by ${esc(g.addedBy)}</small>`:''}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
   return `<section class="card"><h2>Games already added</h2><p class="note" style="margin:0 0 12px">Uncheck Include to leave a game out of the report for every coach without deleting it.</p>${body}
     <p class="note" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
 }
