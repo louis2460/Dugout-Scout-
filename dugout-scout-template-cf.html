@@ -1480,7 +1480,7 @@ function wireLogin(){ const go=async()=>{ const name=$('#li-name').value.trim(),
     catch(e){ AUTH.busy=false; AUTH.msg=e.message||'Could not sign in.'; render(); const n=$('#li-name'); if(n) n.value=name; } };
   const b=$('#li-go'); if(b) b.onclick=go; ['#li-name','#li-pw'].forEach(id=>{ const x=$(id); if(x) x.onkeydown=e=>{ if(e.key==='Enter') go(); }; }); }
 async function signOut(){ try{ await apiPost({action:'logout'}); }catch(e){} signOutLocal(); AUTH.need=true; location.hash=''; await load(); }
-const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false,permEdit:null};
+const CO={list:null,err:'',busy:false,msg:'',cls:'note',act:null,actErr:'',edit:null,setup:false,permEdit:null,actOpen:false};
 const ROLE_NAME={head:'Head coach',assistant:'Assistant',viewer:'View only'};
 const ROLE_HELP='<b>Head coach</b>: everything, including managing coaches. <b>Assistant</b>: only what you tick for them (new assistants start with Add & edit games and Edit rosters). <b>View only</b>: reads the reports.';
 function viewLoginsSetup(){ if(!DATA||DATA.accounts||DATA.setup) return '';
@@ -1509,8 +1509,8 @@ function viewAccount(){ if(!DATA||!DATA.accounts||!AUTH.me) return '';
       <p class="note" style="margin:6px 0 0">Send them the link, their name exactly as typed here, and the starter password. They can change it in Settings.</p><p id="co-msg" class="${CO.cls}" style="margin:8px 0 0">${CO.msg}</p></section>`;
   }
   if(AUTH.me.role!=='viewer'){
-    if(!CO.act&&!CO.actErr) coActivity();
-    h+=`<section class="card" style="margin-top:18px"><h2>Recent activity</h2>${CO.actErr?`<p class="err">${esc(CO.actErr)}</p>`:!CO.act?'<p class="note">Loading…</p>':CO.act.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Coach</th><th>What</th></tr></thead><tbody>${CO.act.slice(0,40).map(a=>`<tr><td class="note" style="white-space:nowrap">${when(a.at)}</td><td>${esc(a.coach)}</td><td>${esc(a.action)}${a.detail?` <span class="note">· ${esc(a.detail)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nothing yet.</p>'}</section>`;
+    if(CO.actOpen&&!CO.act&&!CO.actErr) coActivity();
+    h+=`<section class="card" style="margin-top:18px"><h2 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:${CO.actOpen?'10px':'0'}">Recent activity <button type="button" class="btn sm" id="co-act-toggle" aria-expanded="${CO.actOpen}">${CO.actOpen?'Hide':'Show'}</button></h2>${!CO.actOpen?'':CO.actErr?`<p class="err">${esc(CO.actErr)}</p>`:!CO.act?'<p class="note">Loading…</p>':CO.act.length?`<div class="tablewrap"><table><thead><tr><th>When</th><th>Coach</th><th>What</th></tr></thead><tbody>${CO.act.slice(0,40).map(a=>`<tr><td class="note" style="white-space:nowrap">${when(a.at)}</td><td>${esc(a.coach)}</td><td>${esc(a.action)}${a.detail?` <span class="note">· ${esc(a.detail)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Nothing yet.</p>'}${CO.actOpen?'<p style="margin:10px 0 0"><button type="button" class="btn sm" id="co-act-refresh">Refresh</button></p>':''}</section>`;
   }
   return h; }
 async function coLoad(){ CO.busy=true; try{ const j=await apiPost({action:'listCoaches'}); CO.list=j.coaches; CO.err=''; }catch(e){ CO.err=e.message||'Could not load coaches.'; } CO.busy=false; if(isSettingsView()) render(); }
@@ -1525,6 +1525,8 @@ function wireAccount(){
       AUTH.token=j.token; AUTH.me=j.me; store.set(AUTHKEY,j.token); AG.pin=j.token; CO.busy=false; CO.setup=false; CO.cls='ok'; CO.msg='Logins are on. Add your coaches below.'; CO.list=null; CO.act=null; await load(); }
     catch(e){ CO.busy=false; CO.cls='err'; CO.msg=esc(e.message||'Could not turn on logins.'); render(); const a=$('#co-s-name'); if(a) a.value=name; } };
   const out=$('#co-out'); if(out) out.onclick=signOut;
+  const at=$('#co-act-toggle'); if(at) at.onclick=()=>{ CO.actOpen=!CO.actOpen; if(CO.actOpen){ CO.act=null; CO.actErr=''; } render(); };
+  const ar2=$('#co-act-refresh'); if(ar2) ar2.onclick=()=>{ CO.act=null; CO.actErr=''; render(); };
   const chg=$('#co-chg'); if(chg) chg.onclick=async()=>{ const m=$('#co-pmsg'); m.className='note'; m.textContent='Saving…';
     try{ await apiPost({action:'changePassword',old:$('#co-old').value,password:$('#co-new').value}); m.className='ok'; m.textContent='Password changed. Your other devices were signed out.'; $('#co-old').value=''; $('#co-new').value=''; }catch(e){ m.className='err'; m.textContent=e.message||'That didn’t work.'; } };
   const ar=$('#co-a-role'), ap=$('#co-a-perms'); if(ar&&ap){ const sync=()=>{ ap.style.display=ar.value==='assistant'?'':'none'; }; ar.onchange=sync; sync(); }
