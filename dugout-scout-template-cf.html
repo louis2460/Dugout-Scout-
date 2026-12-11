@@ -1883,9 +1883,9 @@ function wireRoster(){
     catch(e){ ad.disabled=false; m.className='err'; m.textContent=e.message||'Could not add the player.'; } };
   const cx=$('#re-cancel'); if(cx) cx.onclick=()=>{ RE.on=false; RE.edits={}; RE.msg=''; render(); };
   const sv=$('#re-save'); if(sv) sv.onclick=async()=>{ const names=Object.keys(RE.edits); if(!names.length) return; const team=teamObj().name;
-    RE.busy=true; reLabel(); let done=0;
-    try{ for(const n of names){ const e=RE.edits[n]; await apiPost({action:'savePlayer',pin:AG.pin,team,name:n,num:String(e.num).trim(),pos:String(e.pos).trim(),bats:String(e.bats).trim(),notes:String(e.notes).trim(),out:!!e.out}); delete RE.edits[n]; done++; }
-      RE.busy=false; RE.on=false; RE.msg=`Saved ${done} player${done===1?'':'s'}. Everyone sees the change the next time they open the site.`; RE.cls='ok'; await load(); }
+    RE.busy=true; reLabel(); let done=0; const carriedTo=[];
+    try{ for(const n of names){ const e=RE.edits[n]; const r=await apiPost({action:'savePlayer',pin:AG.pin,team,name:n,num:String(e.num).trim(),pos:String(e.pos).trim(),bats:String(e.bats).trim(),notes:String(e.notes).trim(),out:!!e.out}); if(r&&r.carried&&r.carried.length) carriedTo.push(`${esc(n)} (${r.carried.map(esc).join(', ')})`); delete RE.edits[n]; done++; }
+      RE.busy=false; RE.on=false; RE.msg=`Saved ${done} player${done===1?'':'s'}. Everyone sees the change the next time they open the site.`+(carriedTo.length?` Also taken off the later season’s roster: ${carriedTo.join('; ')}.`:''); RE.cls='ok'; await load(); }
     catch(e){ RE.busy=false; RE.msg=(done?`Saved ${done}, then stopped: `:'')+esc(e.message||'Could not save.'); RE.cls='err'; if(/PIN/.test(e.message||'')){ AG.pin=''; store.set(PINKEY,''); RE.on=false; } render(); } };
 }
 
