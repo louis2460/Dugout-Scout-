@@ -220,6 +220,17 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 .call.of{border-color:var(--c);color:var(--c)}
 .aligntable td{vertical-align:middle}
 @media print{.call{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.setbox{padding-top:14px;padding-bottom:14px}.setbox.open{padding-bottom:20px}
+.sethead{display:flex!important;align-items:center;gap:12px;margin:0!important;cursor:pointer;user-select:none;font-size:22px!important}
+body.settingsview #app > footer{display:none}
+.sethead .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transition:transform .15s;transform:rotate(90deg)}
+.setbox.open .sethead .chev{transform:rotate(-90deg)}.setbox.open .setbody{margin-top:12px}.setwrap .layout{margin-top:0}
+body.signedin .agpinline{display:none}
+.agteam{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px!important}
+.agteam > h3.agtoggle{cursor:pointer;margin:0!important;user-select:none}.agteam > h3 .agcount{font-size:15px;font-weight:400}
+.agteam > h3 .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transform:rotate(90deg);transition:transform .15s}
+.agteam.open > h3 .chev{transform:rotate(-90deg)}
+.agteam:not(.open) > .tablewrap,.agteam:not(.open) > h3 button{display:none}.agteam.open > .tablewrap{margin-top:10px}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1209,6 +1220,50 @@ function renderHead(v,t){
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
 }
+
+/* ---------- Settings: tidy, collapsible boxes ---------- */
+const SETOPEN={};
+const SET_ORDER=['Create your PINs','Your login','Coaches','Seasons','Logo & colors','Change PINs','Coach logins','Recent activity'];
+function settingsCollapse(){
+  const app=document.getElementById('app'); if(!app) return; document.body.classList.add('settingsview');
+  // the Logo & colors editor sits in a two-column layout; give it a box like the others
+  const lay=app.querySelector(':scope > .layout'); if(lay&&!lay.closest('.setbox')){ const h=lay.querySelector('h2'); const box=document.createElement('section'); box.className='card setwrap'; const t=document.createElement('h2'); t.textContent=h?h.textContent:'Logo & colors'; if(h) h.remove(); lay.parentNode.insertBefore(box,lay); box.appendChild(t); box.appendChild(lay); }
+  const boxes=[...app.querySelectorAll(':scope > section.card')].filter(x=>x.querySelector(':scope > h2'));
+  boxes.sort((a,b)=>{ const i=x=>{ const t=x.querySelector(':scope > h2').childNodes[0].textContent.trim(); const k=SET_ORDER.indexOf(t); return k<0?99:k; }; return i(a)-i(b); });
+  const foot=app.querySelector(':scope > footer');
+  boxes.forEach(box=>{ app.insertBefore(box,foot||null); box.classList.add('setbox'); box.style.marginTop='12px';
+    const h=box.querySelector(':scope > h2'); const title=h.childNodes[0].textContent.trim();
+    const act=box.querySelector('#co-act-toggle');
+    if(!(title in SETOPEN)) SETOPEN[title]=title==='Create your PINs';
+    const open=act?act.getAttribute('aria-expanded')==='true':SETOPEN[title];
+    if(act) act.style.display='none';
+    const body=document.createElement('div'); body.className='setbody'; [...box.children].filter(x=>x!==h).forEach(x=>body.appendChild(x)); box.appendChild(body);
+    body.hidden=!open; box.classList.toggle('open',open);
+    h.classList.add('sethead'); h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded',open);
+    if(!h.querySelector('.chev')){ const c=document.createElement('span'); c.className='chev'; c.textContent='›'; h.appendChild(c); }
+    const go=()=>{ if(act){ act.click(); return; } SETOPEN[title]=!SETOPEN[title]; body.hidden=!SETOPEN[title]; box.classList.toggle('open',SETOPEN[title]); h.setAttribute('aria-expanded',SETOPEN[title]); };
+    h.onclick=e=>{ if(e.target.closest('button,a,input,select')&&!e.target.classList.contains('chev')) return; go(); };
+    h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+  });
+}
+
+/* ---------- Add game: collapsible teams in "Games already added" ---------- */
+const AGOPEN={};
+function gamesCollapse(){
+  const sec=[...app.querySelectorAll('section.card')].find(x=>{ const h=x.querySelector(':scope > h2'); return h&&h.textContent.trim().startsWith('Games already added'); }); if(!sec) return;
+  sec.querySelectorAll(':scope > div > h3, :scope > h3').forEach(h=>{
+    const blk=h.parentElement; if(blk===sec) return;
+    const name=(h.childNodes[0]&&h.childNodes[0].textContent||'').trim(); if(!name) return;
+    const t=(AG.list||[]).find(x=>x.name===name)||{games:[]};
+    const busy=AG.renaming===name||AG.confirmTeam===name||AG.confirmClear===name;
+    const open=busy||!!AGOPEN[name];
+    blk.classList.add('agteam'); blk.classList.toggle('open',open);
+    if(!h.querySelector('.agcount')){ const c=document.createElement('span'); c.className='agcount note'; c.textContent=`${t.games.length} game${t.games.length===1?'':'s'}`; h.childNodes[0].after(c); }
+    if(!h.querySelector('.chev')){ const c=document.createElement('span'); c.className='chev'; c.textContent='›'; h.appendChild(c); }
+    h.classList.add('agtoggle'); h.setAttribute('aria-expanded',open);
+    h.onclick=e=>{ if(e.target.closest('button,input,a')) return; if(busy) return; AGOPEN[name]=!AGOPEN[name]; gamesCollapse(); };
+  });
+}
 function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
@@ -1224,7 +1279,7 @@ function render(){
       html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
     catch(e){ html=`<section class="card" style="margin-top:24px"><h2>This report couldn’t be built</h2><p>${esc(e.message)}</p><p class="note">Check that each play-by-play was pasted in full.</p></section>`; } }
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
-  tip.style.display='none'; bindTips(app); wire(v);
+  tip.style.display='none'; bindTips(app); wire(v); document.body.classList.remove('settingsview'); if(isSettingsView()) settingsCollapse(); if(isAddView()) gamesCollapse();
   if(isAddView()) wireAddGame();
   wireRoster();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
@@ -1297,7 +1352,7 @@ function viewGameList(){
   else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> <button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
     <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
   return `<section class="card"><h2>Games already added</h2><p class="note" style="margin:0 0 12px">Uncheck Include to leave a game out of the report for every coach without deleting it.</p>${body}
-    <p class="note" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
+    <p class="note agpinline" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
 }
 async function agLoadList(){ if(AG.listBusy) return; AG.listBusy=true; AG.listErr='';
   try{ const j=await apiPost({action:'list',pin:AG.pin}); AG.list=j.teams||[]; }
