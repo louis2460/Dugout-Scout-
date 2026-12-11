@@ -445,7 +445,7 @@ const ENGINE = (() => {
         const P = pitchLine ? parsePitches(pitchLine) : {seq:[],runs:[],changes:[],wp:0,pb:0,scores:0};
         if (/hit by pitch/i.test(ev.title)) P.seq.push('H');
         const vm = desc.match(VERB_RE);
-        const batter = vm ? vm[1].trim() : null;
+        const batter = vm && !/^(?:half[- ]inning|inning|game)\b/i.test(vm[1].trim()) ? vm[1].trim() : null;
         const N = desc ? notation(ev, desc) : {res:ev.title, chain:[], rbi:0};
         const type = desc ? battedType(ev.title, desc) : null;
         const inPlay = P.seq[P.seq.length-1]==='X';
