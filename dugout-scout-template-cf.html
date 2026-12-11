@@ -220,6 +220,11 @@ h2 .avgb{font-size:20px;vertical-align:4px}
 .call.of{border-color:var(--c);color:var(--c)}
 .aligntable td{vertical-align:middle}
 @media print{.call{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.pastseason{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff3cd;color:#5c4400;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pastseason .btn{color:#5c4400}
+.ftag{font-size:13px;font-weight:600;color:#7a4b00;background:#fff3cd;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}a.ftag{text-decoration:underline}.fnote{margin:-4px 0 8px}.transfer{margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
+.idxcard.pocket table{line-height:1.1}.pocket thead th{font-size:.88em;text-align:left;color:#555;background:#fff;font-weight:700;border-bottom:1.5px solid #111;padding:.1em .35em}.pocket td,.pocket th{white-space:nowrap}.pocket .cn{white-space:nowrap}.idxcard.pocket td{padding:.1em .35em;border-bottom:.5px solid #ccc;vertical-align:middle}.idxcard.pocket .cb{font-size:.8em}.pocket .pc{white-space:nowrap}.pocket .pn{font-size:.88em;color:#333}.pocket .px{font-size:.97em;white-space:nowrap}.pocket .pg{color:#777}.pocket tbody tr:nth-child(even){background:#f3f3f3}
+.prevbar{margin:0 0 10px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.prevbar label{font-weight:600;display:flex;gap:6px;align-items:center;cursor:pointer}.ptag{background:#e3efff;color:#123a6b}
+.seadel{margin:14px 0 0;padding:12px 14px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05)}.btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}.btn.danger:disabled{opacity:.5}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -249,6 +254,48 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 #printbar{background:var(--dc);color:#fff}
 @media print{ header.board .brandlogo{box-shadow:none;border:1px solid #ccc} .brand{color:#111!important} }
 
+
+.idxcards{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.idxcard{width:5in;height:3in;box-sizing:border-box;padding:.13in .17in;background:#fff;color:#111;border:1px solid #bbb;overflow:hidden}
+.idxcard header{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid #111;padding-bottom:2px;margin-bottom:2px}
+.idxcard .cp{font-size:22pt;line-height:1;font-weight:800}
+.idxcard header span{font-size:9pt;color:#333}
+.idxcard table{width:100%;border-collapse:collapse;font-size:8.6pt;line-height:1.15}
+.idxcard td{padding:1.6px 3px;border-bottom:1px solid #ddd;vertical-align:top}
+.idxcard .ci{width:.34in;text-align:right;color:#111;font-weight:800;white-space:nowrap}
+.idxcard .cn{white-space:nowrap}
+.idxcard .cb{font-size:7pt;border:1px solid #888;border-radius:3px;padding:0 2px}
+.idxcard .cm{color:#444}
+.idxwrap.many .idxcard table{font-size:7.6pt}
+@media print{
+  body.cardsmode header.board,body.cardsmode #tip{display:none!important}
+  body.cardsmode #app>*:not(.idxwrap){display:none!important}
+  body.cardsmode #app{padding:0!important;margin:0!important;max-width:none!important}
+  body.cardsmode .idxcards{display:block;margin:0}
+  body.cardsmode .idxwrap.stock .idxcard{border:none;margin:0;break-after:page;page-break-after:always}
+  body.cardsmode .idxwrap.stock .idxcard:last-child{break-after:auto;page-break-after:auto}
+  body.cardsmode .idxwrap.sheet .idxcards{display:block}
+  body.cardsmode .idxwrap.sheet .idxsheet{display:grid;grid-template-columns:5in 5in;justify-content:center;break-after:page;page-break-after:always}
+  body.cardsmode .idxwrap.sheet .idxsheet:last-child{break-after:auto;page-break-after:auto}
+  body.cardsmode .idxblank{display:block!important;visibility:hidden}
+  body.cardsmode .idxwrap.sheet .idxcard{border:1px dashed #888;break-inside:avoid;page-break-inside:avoid}
+}
+
+.idxcard.v2 .mgrid{display:grid;gap:3px 5px}
+.idxcard.v2 .mc{font-size:6.6pt;line-height:1.12;min-width:0}
+.idxcard.v2 .mnum{font-weight:900}.idxcard.v2 .mn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.idxcard.v2 .mcall{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.idxcard.v2 .cb{font-size:6pt;padding:0 1px}
+.idxcard.v2 svg{display:block;width:100%;height:auto}
+
+.idxsheet{display:contents}
+.idxblank{display:none}
+.idxcard.back .bgrid{display:grid;gap:3px 6px}
+.idxcard.back .bc{font-size:6.4pt;line-height:1.12;min-width:0}
+.idxcard.back .bn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idxcard.back .bl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#333}
+.idxcard.back svg{display:block;width:100%;height:auto}
+.idxcard.back .bempty{font-size:10pt;margin:.35in 0;color:#444}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAQT0lEQVR42u2baXBVZZrHf+c959w1ublJuEsCIWyBhCQoaJcGlGkEtBEBFWVzo7VbbceunprqqpkvU+3UVM2M1V967Gm1FYeu7rGrG7FdcANB0BaFQCNLnCYSbQMhJCF77nbu2ebDzT0kuUlAtJ2pMm/VqST3vud5z/k/z/N/lveNZNu2zTd4CL7hYwKACQAmAJgAYAKACQAmAJgA4Bs7lPG+tCwLIQSffvoZBw7U09LSQlrXMUwdv8/PDx5+kPz8fGzbRpKkr/XBh665f/8HJJJJbMtClmVKJ5cya+ZMVFW96LMp4y0ghODAgYO8uuMNEokE6bSGJElYlkVeXhLDNBmrlBht4aFzLxewrIyh8t/evYd4PIFpmkiShBCCkmiUtWtvpby8fFwQxFialySJrq4uXt3xOrHYALZtkZ+Xx+TJpUyeXEIkEkWR5TEFD/3csmzns+xl2zaXU4dl7xdCXJAhBKrqwuVSEUKQTCb5vPk0z27ZSl9fXw74l+wCBw8eRtd1JEkiGo2w+b57iUTCwx4mmUzi9XpzNJ9OpwFQVRUhMmC0tbUTi8coKiyiqKhw2HzTNLEsK8ds0+k0iqIghCCdTpNOp7EsC0VR8Pl8ANy9cT2alsbGpvN8J7ve3kMikUDTNN5//wNWrlzhKPWSAMhOPH2mGU3T8Hi9LF58PSUl0Zy5217YTkVFBQvrrnUWicViPPX0M2y+7x5CoRCnmprYt+9d3C4PHq+bgYEBPB4vt6y8mYKCAABHjhyltbWVNWtWYQ36MsBvnv8tt65eTXFxEc8//1sSySQetxfDMPH7vaxatZJZs2YNeyaXy8XLr7yGpqVobDzFypUrEEJcugVkAUgmkhk/kSRCodCgKWe4IUuQy5cv45lntnDFvFq8Xi+SJLF9+4tUVs7OvPypJra9sJ2NG9YzY8Z0Z439+z/k2S3P8fBD3ycvL4+UliKZTOY8SzwWw7IsAPoHYqxcuYJZM2eSTqd5862dbNv2Ig88sPmCiUsSs2bNxLYtDMNgINZPOp3G5XKNygVifMKRhvgdjikDDgilJSUsWrSQ3/3+BYQQnGhooLOrh5U334xlWbzyyg5uXbOGGTOmY1mWcy1aVMf0adN47fU3HZCHys8OWVzQkZBlXC7V0fKiRQvp7ulBCIEsy5mfg3yQBc0wrHG55kvlAdmIsHzZUmIDMT766Bh7977LHWtvQwhBe3s7pmUxd26VE1WEEM59dXXX8NlnfxkCaO6DWlgX1sOmo6OT3t4+2tra2f7CS1RWznGIe7QIdLFgo3xZALJj06YNbHluKwvmX8G0aeUADAzE8Hg9SBKMVIIQAp/P52jnUsKibdscPnSIgwfqOd/ZxbKlS1i0qC7n/i8SYr90JpgNaaHQJAKBADW1Nc5LFQQLSA36tW0Pj+GWZdHfP4AQshMqZUUZNiejdbCxHRmrVq3iwQcfwONxccUV85z1Lzev+EpS4ezisiI7yYhlWUTCYTweN/X1hxBCcuZlXWHfe+8xtypjwj6/j77eniGmm5GRTKbweX2D98kkkglUVWXx9dfxX1t//f+rFkhrmuOLWQ3esfZ2dr+zlxMnGpzvNE1j56636enuZsWKm7Btm6rKOZzv7Kah4WMnBL7x5k5Ck0Lk5fkHCU13AFq4sA7DSHOw/pBjBV95LfBFRzQawe12O1q2bZvJkyfzwHfvY+eutzl48BCKomAYaYqLQzz00IO4XBnGdrvd3H3XRl5+ZQeHDh1GN3RcLg8bNtzpmHgkGsHjdjt/33HH7eze/Q5XLZiPLMuX5QpfGoCsVoUQrLvzjhxuME2TSCTCvffcTW9fH6lUioJAYFj2mA2pZWVT+OGjP6Cj4zyyLCguLnasybZtNq5f57ykZdmUT53KA/dvvviLj2MdyqW83Lg+JMS43JA1Z4BgQQEUFAyrNEeTEw6Hxow2F3hkbNa/4A4StmVhfxELyN6c1nV6+3oy6a0QeAZNe+Tco0ePI0lw5ZVXjBqHjx07TkPD/9DV3U2wsIDqqioWLJjvuIgkSei6zp+OfMTJk40M9A9QVFRIxewKamuqHUsxDIMjR45y8mQjvX09hMMhaqprqKmpzk2eZOHkAGnDIJ1O4/F4Lg5A1mQVRaGxsRHDyDC6bZqEQqEctG3bZvuLL6EbugPA0OLmN7/5bz459alT1Jw7p9J48hMOHT7Cdzffg6qqJBIJnt2ylY6ODizLwjB0WtvaONPSiqEbLFx4LYlEkq2/+hWtre1Ylomu67S1dXDixJ+pnnuCjZvWM1TNfr8fv89HMplESBLNp09TW1MzrMYYFQBJklAUhb6+Pl5//U1SKQ2Px0NtbQ0ejyfHbLOhz+VScrT/3h/f51TTXygqLGLdurWEI2G6u7r4w0uvcvr0aXbt2s2qVSt5+eVXaWtrZ1bFDNasuoVgMMjZ1lZON5+mru4aAHa8/hqtre2Ul5exetVKgsEg5861sW3bC/z5ZCMHDtRTd+01jssqikLFnNkM/OkIiUSCd/bspbamBlmWc11v6Mt0dXVx5MhH/Pw/n+TcuTaEkAgEAtx883fGJBrbsrBMK8eX6+sPYVkmGzfeydSpZXjcbkpLS7lr03pM0+TYsWPE43E+OnoMl0vh3rvvIhQKIYSgbMoUFi6sQ9M0dF3n+LEGJMnmrk0biEajeDwepk+fxrp1d2KaFocPH86xzmU3LMHr9WLbNqfPtLD1V7+mt7cvR4HDLOCXv9xCT28fmpbC4/Ewc9YMVt+S0coXCTG6rtPT3YMkBOFwaJDFAWwKCwvx+7zEEwnaOzpIpZKUlU1xwuGHH9aze88e4vE45eVT2bghw/yBQAF+v98puW3bJhqNkEjE6ersHqZZy7KIRiPcftsaXnjxD8RjcY4fb6CxsZHZFRXcf//m0S0gHo+TSMRRFIXQpEnctHw5JSVRJ7sbJxQMR1VR8Po8CEkilcq20UyEEOi6QUpLo6ouAvn5yLJCf3+/Yz3BYAFTy8owTZOBWAyPx4tlWaRSyWEhM9v58Xg8eLzenIhiWRZXXbWAH//931E9twohJGKxOH8+2Th2JlhbW0tRcTFCCD5vbmbLc1t5e/cex3fGbFGRSVuzOb4kSVTPrcZG4o03dzrEalkWb+3ciWVZTJ82jUmTJjF9ejkDA3H27nsXgJqaudx//30ECgowdR2/38fUsjKSyRRvvrVrkOVldF1nx+tvZNaqrhwWtrOVZ29vLzt37eZMSwvpdBqv1zss/wCQRh6QSKVSvPHWW3z4wUE0LUVBQZBNm9ZTVVmZQyCmafKTx/6FWCw22NmR8Pl83H77GkqiJfzsP54gFkvg9bgpLS2h/fx5YgMxXC4XjzzyENFIhObm0zz9y2czxVNBgOKiQjq7uuju7sXr8/LPP/knWlrO8syzz5FOpyksLKC4qJiWs61omkYwGODRR/+WPL9/mJvqus4TP3+KtrZzpFIpAvn53HjTcqoq5xAOX2jryY899thjQxMfVVWpqqykva2d8+c70TSN8x3nqau7dtQw2NTUhCwESBKyrKAoKpVzZlNSEqW6uppkKkVLy1nOtLSAbVNTXcPGjeuIRCJYlk1hYZDZsyvo6+unubmZ1tY2DMOkfOpUvv03i5kyZQoFBQHmzJ5Nf2yA5uYznG09h8vt5qoF89mwYT35eXnDCihJkti37z2OnziBpqUJBoM89OD3mDevFr/fP74FZLXc1t7Oz372c/r7BwgE8vnHf/jxFyLDkdpIpTRUVXESkiyv2LbtxOZEIomuZ9pXWVMd2S9IJpPouo7b48Htco2aVQI8/vhPaTnbis/nY+nSJdy4fBmGYSCP6GQro6W2tm0TCYfx+33EYnFkWaarq/sLATB0jqqqqKo6IluTc8Dy+byAd1Q52Tmj+XH25bNzYrEYXd09DjDzr7zSAXrks4/bFM3z+zkvOrEsC9MyR9VwQ8PHpHWdBfOvdMxPkiQ0TWPv3ndZvPh6fD4vbW3t1NfX09/fj42UydykzBqrV69CliX27HmH9vYOTNNCVgUl0RK+dfVV5OXlIUkSx4+f4FTTpyTiiQzRyQJFFkybNo1rBxOhDEEaw54lL88/Zsl8SU3R8QqOk598wvHjDbm9gXSaDz484ISv1tZWjhw5RjRaQjgcIhoNE42EmTSpyOnbvb//QxCCktIIxUXFnDzZyBNP/ILu7u5M6/zoUc61nqW0tIRIJEQkHCYcjhAIBMZ8xuyewl+tHHa7XBhuPWenx7ZtXC51mKmHw5NYtuyGMWX5fF6+vfg6SktLnc9+8eRT/PH991mzejUCQVVVFUuXLrmo2319/QDbQgg5p/T1+33DLCVT6IxfXpumjaalhxFbsCBIMqFlvrdNTNP8+naHL0mArHCuu52Gho8xLRMJydkyM3TD0YqiKGhakhMnGjL8ISRkIRMMFjgalySb3t5euru7kSSJk42f0PTpp9x916bMXoCi0t7RkVnLNJ39gLKyKeTn5/8fAaAonO/qZN++P2KYhpMZ62kTwzAc/1MUhXhCY+++9zJkJQSK6qKmutIBQAiJHa+9gaIq9PX2MX16OWtvv42ZM2dk3M3t5pOmJvp6BzBMAyEkXC4PN6+48bK36b80AClNY05FBevWrc0hwX9//KeOyWqaRnFRkB/+8JGxSdeyWXfnWqZPn8YvnnyaebXzqKmpRtd1VFUlmUxy9YL53Hjj8q+MAy65K2yP01jKvmR2hzf7wrkttowPG4aBaZrOdYFPJBRVwe12s3btbezes4fe3j4UJaMnSWSSKtM0nZ8jZfzVAJAY44CBJCEJadjeffb37DbY0IRIlmUURUGWZecamtBIZOJ1+dSpVM6Zw++3bb8gwxZ4vR5kWXZkjZTxlXKALAunljcGk4ushi3LRpJstHTaifUjY7BuGMO6xufOtfPiH17CNK1BQG3cbjc3LF1Cnt9PIj7gJDCWZXHrrav51397nP37P2DRooWYpsHhP31EX/8Auq5n+MW2KS4uZsmSbw+JOOaQFPoyAMiSSTAYRFEUdD3NycZGqqoqHVLL5hZXL5iPrhs5PujxeLhl5QrnEEN5eTnfWXETAwP9Tv/OHgQgK3P16lXDDmC4XC7uu/duunt6Abj++kWcPnMWLZXC9toZa8F2CpysnO7uHlRVRdM03G63s1cxGkdIo/2/QDYG1x86zEsvvUIiHsfldrP0hiVES6JgZ/bxKivnoCpf6d7KZQ9d1zNNnUSC3z7/O041NSFJEvNqq9m8+b4xI4QyXq9//pVXsHfve2iaRiqV4u3de1BVFcuy8Pv9/OhHj1IQCDgNiLHOGl3sTNDQVtZIOUOrwdG2wG3b5smnnqZn0EpisRi6niHGQCDAouuuG/PQ1rgkaNs2qqry/e99l9kVFY6ZZc/p6LruCB3zBNYQEsyS4mjXeJssQ+WPdm+2Uu3s7KKjo4NkMoVtW/j9eSysu5aKWTPHVNC4JJhFt6iokIcf/j6fffYXPv+8eTBVtVFdqlOWft1nBEeOUCiEJInBUywyJdEo11zzLWpqqi+6aSpN/M/QN3xMADABwAQAEwBMADABwAQAEwBMAPBNHf8LLZ4Ax9sO8PcAAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
@@ -611,21 +658,28 @@ const $=s=>document.querySelector(s), app=$('#app'), head=$('#head'), tip=$('#ti
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SW=c=>c==='S'||c==='F'||c==='X';
 let DATA=store.get(CACHE,null);
+const SEASONKEY='dugoutscout.season.'+API;
+let viewSeason=store.get(SEASONKEY,'');
+if(DATA&&viewSeason&&DATA.season!==viewSeason) DATA=null;
+function setViewSeason(v){ viewSeason=(DATA&&v===DATA.current)?'':v; store.set(SEASONKEY,viewSeason); DATA=null; model=null; render(); load(); }
+// 2026 lineups and game choices were saved before seasons existed, so 2026 keeps the plain team name
+function tkey(t){ return (DATA&&DATA.season&&DATA.season!=='2026'?DATA.season+'|':'')+norm(t.name); }
 let loadState={busy:false,err:'',fresh:false};
-let state={game:'all',hitter:'all',runner:'all'};
+const SHOWP=(new URLSearchParams(location.search).get('hitter')||'').trim();
+let state={game:'all',hitter:SHOWP||'all',runner:'all'};
 let model=null, modelKey=null;
 const teamName=(new URLSearchParams(location.search).get('team')||'').trim();
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function teamObj(){ if(!DATA||!teamName) return null; return DATA.teams.find(t=>norm(t.name)===norm(teamName))||null; }
 function teamLink(name){ return location.origin+location.pathname+'?team='+encodeURIComponent(name); }
 function ours(){ return (DATA&&DATA.ours||[]).map(n=>String(n).replace(/\s+/g,' ').trim()); }
-function roster(){ const t=teamObj(); const R={info:{},removed:[],added:[],deleted:[]}; if(!t) return R; const our=new Set(ours().map(n=>n.toLowerCase())); (t.roster||[]).filter(p=>!our.has(p.name.toLowerCase())).forEach(p=>{ R.info[p.name]={num:p.num,pos:p.pos,bats:p.bats,notes:p.notes}; if(p.out) R.removed.push(p.name); else R.added.push(p.name); }); return R; }
+function roster(){ const t=teamObj(); const R={info:{},removed:[],added:[],deleted:[]}; if(!t) return R; const our=new Set(ours().map(n=>n.toLowerCase())); (t.roster||[]).filter(p=>!our.has(p.name.toLowerCase())).map(p=>p.out&&SHOWP&&p.name===SHOWP&&/transferred\s+to/i.test(p.notes||'')?Object.assign({},p,{out:false}):p).forEach(p=>{ R.info[p.name]={num:p.num,pos:p.pos,bats:p.bats,notes:p.notes,from:''}; if(p.out) R.removed.push(p.name); else R.added.push(p.name); }); transfersInto(t).forEach(x=>{ if(our.has(x.name.toLowerCase())) return; const cur=R.info[x.name]; if(cur){ cur.from=cur.from||x.from; return; } R.info[x.name]={num:x.num||'',pos:x.pos||'',bats:x.bats||'',notes:'',from:x.from}; R.added.push(x.name); }); return R; }
 function pinfo(n){ return roster().info[n]||{}; }
 function label(n){ const i=pinfo(n); return (i.num?'#'+i.num+' ':'')+n; }
 function stubHitter(n){ return {name:n,line:'No plate appearances yet',read:'No plate appearances yet.',shade:'No balls in play yet.',pa:[],swings:0,pitches:0,fps:0,fp:0,bip:0}; }
 const LINEKEY='dugoutscout.lineup.v1';
-function lineupOf(t){ const all=store.get(LINEKEY,{}); const v=t?all[norm(t.name)]:null; return Array.isArray(v)&&v.length?v:null; }
-function setLineup(t,list){ const all=store.get(LINEKEY,{}); if(list&&list.length) all[norm(t.name)]=list; else delete all[norm(t.name)]; store.set(LINEKEY,all); model=null; }
+function lineupOf(t){ const all=store.get(LINEKEY,{}); const v=t?all[tkey(t)]:null; return Array.isArray(v)&&v.length?v:null; }
+function setLineup(t,list){ const all=store.get(LINEKEY,{}); if(list&&list.length) all[tkey(t)]=list; else delete all[tkey(t)]; store.set(LINEKEY,all); model=null; }
 function hitterNames(M){ const R=roster(), L=lineupOf(teamObj()); const names=Object.keys(M.hitters); R.added.forEach(n=>{ if(!names.includes(n)&&!R.removed.includes(n)) names.push(n); }); return L?names.filter(n=>L.includes(n)):names; }
 /* everyone available for the lineup picker, in batting order */
 function lineupPool(){ const F=model&&model.full?model.full:model; if(!F) return []; const R=roster(); const names=Object.keys(F.hitters); R.added.forEach(n=>{ if(!names.includes(n)&&!R.removed.includes(n)) names.push(n); }); return names; }
@@ -651,12 +705,64 @@ function matchTeam(teams,want){ const w=norm(want); if(!w||!teams.length) return
   const ranked=teams.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s);
   return ranked[0].s>=2&&(ranked.length<2||ranked[0].s>ranked[1].s)?ranked[0].x:null; }
 const SELKEY='dugoutscout.gamesoff.v1';
-function offList(t){ const all=store.get(SELKEY,{}); return (all[norm(t.name)]||[]); }
-function setOff(t,list){ const all=store.get(SELKEY,{}); all[norm(t.name)]=list; store.set(SELKEY,all); model=null; }
+function offList(t){ const all=store.get(SELKEY,{}); return (all[tkey(t)]||[]); }
+function setOff(t,list){ const all=store.get(SELKEY,{}); all[tkey(t)]=list; store.set(SELKEY,all); model=null; }
 function gameKey(g){ return [g.label||'',g.date||'',String(g.text||'').length].join('|'); }
 function selectedIdx(t){ const off=new Set(offList(t)); return t.games.map((g,i)=>off.has(gameKey(g))?-1:i).filter(i=>i>=0); }
+
+/* ---------- Transfers: a player who moved here from another team this season ---------- */
+const TRANSFER_MODE='count'; // 'count' = his old team's at-bats count here (labeled); 'separate' = link to his old report
+let TPA={};
+const TRANSFER_RE=/transferred\s+to\s+([^.;,\n]+)/i;
+function findTeam(text){ const w=norm(text); if(!w||!DATA) return null; const T=DATA.teams;
+  return T.find(x=>norm(x.name)===w)||(c=>c.length===1?c[0]:null)(T.filter(x=>norm(x.name).startsWith(w)))||(c=>c.length===1?c[0]:null)(T.filter(x=>norm(x.name).includes(w))); }
+function transfersInto(t){ const out=[]; if(!DATA) return out;
+  DATA.teams.forEach(o=>{ if(o===t||norm(o.name)===norm(t.name)) return; (o.roster||[]).forEach(r=>{ const m=TRANSFER_RE.exec(String(r.notes||'')); if(!m) return; const to=findTeam(m[1]); if(to&&norm(to.name)===norm(t.name)) out.push({name:r.name,num:r.num,pos:r.pos,bats:r.bats,from:o.name}); }); });
+  return out; }
+function teamHitters(name){ const t=DATA&&DATA.teams.find(x=>norm(x.name)===norm(name)); if(!t) return [];
+  const set=new Set(); t.games.forEach(g=>{ try{ const p=ENGINE.parseGame(g.text,g.label||'Game'); if(!p.ok) return; const m=matchTeam(p.teams,t.name); if(!m) return;
+    p.halves.forEach(h=>{ if(h.bat===m) h.events.forEach(e=>{ if(e.batter) set.add(e.batter); }); }); }catch(e){} });
+  (t.roster||[]).forEach(r=>set.add(r.name));
+  const our=new Set(ours().map(n=>n.toLowerCase())); return [...set].filter(n=>!our.has(n.toLowerCase())).sort((a,b)=>a.localeCompare(b)); }
+function transferGames(t){ TPA={}; const out=[]; if(TRANSFER_MODE!=='count') return out; const R=roster();
+  Object.entries(R.info).filter(([n,i])=>i.from&&!R.removed.includes(n)).forEach(([n,i])=>{ const F=DATA.teams.find(x=>norm(x.name)===norm(i.from)); if(!F) return;
+    gameLabels(F).forEach((lab,k)=>{ const g=F.games[k]; let p; try{ p=ENGINE.parseGame(g.text,i.from+': '+lab); }catch(e){ return; } if(!p.ok) return; const m=matchTeam(p.teams,F.name); if(!m) return;
+      let pa=0; p.halves=p.halves.filter(h=>h.bat===m).map(h=>{ h.bat=t.name; h.events=h.events.filter(e=>e.batter===n); pa+=h.events.length; return h; }).filter(h=>h.events.length);
+      if(pa){ TPA[n]=TPA[n]||{team:F.name,pa:0}; TPA[n].pa+=pa; out.push(p); } }); });
+  return out; }
+function fromNote(n){ const i=pinfo(n); if(!i.from) return '';
+  if(TRANSFER_MODE==='count'){ const x=TPA[n]; return x?`includes ${x.pa} PA at ${x.team}`:`came from ${i.from}`; }
+  return `came from ${i.from}`; }
+function fromTag(n){ return fromTag1(n)+prevTag(n); }
+function fromTag1(n){ const i=pinfo(n); if(!i.from) return '';
+  if(TRANSFER_MODE==='count') return ` <span class="ftag">${esc(fromNote(n))}</span>`;
+  return ` <a class="ftag" href="${esc(teamLink(i.from))}&hitter=${encodeURIComponent(n)}#spray">from ${esc(i.from)}: see his ${esc(i.from)} report</a>`; }
+
+/* ---------- Last season's at-bats for returning hitters (a switch per team, saved on this device) ---------- */
+const PREV={}, PREVKEY='dugoutscout.prevon';
+let PPA={};
+function prevSeasonOf(){ if(!DATA||!DATA.season||!DATA.seasons) return ''; const older=DATA.seasons.filter(x=>x<DATA.season).sort(); return older.length?older[older.length-1]:''; }
+function prevTeam(t){ const ps=prevSeasonOf(), P=ps&&PREV[ps]; return P&&P!=='loading'&&P.teams?P.teams.find(x=>norm(x.name)===norm(t.name))||null:null; }
+function prevOn(t){ return !!(t&&store.get(PREVKEY,{})[tkey(t)]); }
+function usePrev(t){ return prevOn(t)&&!!prevTeam(t); }
+function ensurePrev(){ const ps=prevSeasonOf(); if(!ps||PREV[ps]) return; PREV[ps]='loading';
+  fetch(API+(API.indexOf('?')>=0?'&':'?')+'season='+encodeURIComponent(ps)+'&t='+Date.now()).then(r=>r.json()).then(j=>{ PREV[ps]=j&&j.ok?{teams:j.teams||[]}:{teams:[]}; model=null; render(); }).catch(()=>{ PREV[ps]={teams:[]}; render(); }); }
+function prevGames(t,current){ PPA={}; const out=[]; if(!usePrev(t)) return out; const ps=prevSeasonOf(), F=prevTeam(t), R=roster();
+  const back=new Set(Object.keys(R.info).filter(n=>!R.removed.includes(n)));
+  current.forEach(p=>p.halves.forEach(h=>{ if(h.bat===t.name) h.events.forEach(e=>{ if(e.batter) back.add(e.batter); }); }));
+  ours().forEach(n=>back.delete(n));
+  F.games.forEach((g,k)=>{ let p; try{ p=ENGINE.parseGame(g.text,ps+': '+(g.label||('Game '+(k+1)))); }catch(e){ return; } if(!p.ok) return; const m=matchTeam(p.teams,F.name); if(!m) return;
+    let pa=0; p.halves=p.halves.filter(h=>h.bat===m).map(h=>{ h.bat=t.name; h.events=h.events.filter(e=>back.has(e.batter)); h.events.forEach(e=>{ PPA[e.batter]=(PPA[e.batter]||0)+1; }); pa+=h.events.length; return h; }).filter(h=>h.events.length);
+    if(pa) out.push(p); });
+  return out; }
+function prevTag(n){ return PPA[n]?` <span class="ftag ptag">includes ${PPA[n]} PA from ${esc(prevSeasonOf())}</span>`:''; }
+function prevBar(t){ const ps=prevSeasonOf(); if(!ps||!t) return ''; ensurePrev(); const P=PREV[ps];
+  if(P==='loading') return `<p class="prevbar note">Checking the ${esc(ps)} season…</p>`;
+  const F=prevTeam(t); if(!F||!F.games.length) return '';
+  const on=prevOn(t), n=Object.keys(PPA).length;
+  return `<p class="prevbar"><label><input type="checkbox" id="prev-on" ${on?'checked':''}> Include <b>${esc(ps)}</b> at-bats for returning hitters</label> <span class="note">${F.games.length} game${F.games.length===1?'':'s'} from ${esc(ps)}.${on?` ${n} returning hitter${n===1?'':'s'} found; their rows say how many PA came from ${esc(ps)}.`:''} Saved on this device.</span></p>`; }
 function getModel(){
-  const t=teamObj(); const sel=selectedIdx(t); const L=lineupOf(t); const key=JSON.stringify([t.name,t.games.map(g=>[g.label,g.date,g.text.length]),t.roster,sel,L]);
+  const t=teamObj(); const sel=selectedIdx(t); const L=lineupOf(t); const key=JSON.stringify([t.name,t.games.map(g=>[g.label,g.date,g.text.length]),t.roster,sel,L,TRANSFER_MODE,usePrev(t)]);
   if(model&&modelKey===key) return model;
   const labels=gameLabels(t), warn=[], parsed=[];
   t.games.forEach((g,i)=>{ if(!sel.includes(i)) return; const p=ENGINE.parseGame(g.text,labels[i]);
@@ -664,6 +770,8 @@ function getModel(){
     const m=matchTeam(p.teams,t.name);
     if(!m){ warn.push(`<b>${esc(labels[i])}</b>: couldn’t find “${esc(t.name)}” in this play-by-play. It has ${p.teams.map(esc).join(' and ')}. Rename the team on the Add game page to match GameChanger.`); return; }
     p.halves.forEach(h=>{ if(h.bat===m) h.bat=t.name; }); parsed.push(p); });
+  prevGames(t,parsed.slice()).forEach(p=>parsed.push(p));
+  transferGames(t).forEach(p=>parsed.push(p));
   const base=roster().removed.concat(ours());
   const full=ENGINE.build(parsed,t.name,{exclude:base});
   if(L){
@@ -679,8 +787,10 @@ const gOk=g=>state.game==='all'||state.game===g;
 async function load(){
   if(!/^https:/.test(API)){ loadState={busy:false,err:'setup',fresh:false}; render(); return; }
   loadState={busy:true,err:'',fresh:false}; paintStatus();
-  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+'t='+Date.now()); const j=await res.json(); if(!j.ok) throw new Error(j.error||'error');
-    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup}; store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
+  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+(viewSeason?'season='+encodeURIComponent(viewSeason)+'&':'')+'t='+Date.now()); const j=await res.json(); if(!j.ok) throw new Error(j.error||'error');
+    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[]};
+    if(viewSeason&&DATA.season===DATA.current){ viewSeason=''; store.set(SEASONKEY,''); }
+    if(!viewSeason) store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
   catch(e){ loadState={busy:false,err:DATA?'offline':'nodata',fresh:false}; }
   render();
 }
@@ -730,7 +840,7 @@ function applyBrand(){
   if(logo&&logo!==lastIconFor&&b.logo){ lastIconFor=logo; const img=new Image(); img.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,180,180); const s=Math.min(152/img.width,152/img.height); x.drawImage(img,(180-img.width*s)/2,(180-img.height*s)/2,img.width*s,img.height*s); const url=c.toDataURL('image/png');
       document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.href=url); }catch(e){} }; img.src=logo; }
 }
-function paintStatus(){ const el=document.getElementById('status'); if(el){ el.innerHTML=statusText(); const b=document.getElementById('reload'); if(b) b.onclick=()=>load(); } const sw=document.getElementById('teamswitch'); if(sw) sw.onchange=()=>{ if(sw.value) location.href=teamLink(sw.value)+(location.hash&&teamObj()?location.hash:''); }; }
+function paintStatus(){ const el=document.getElementById('status'); if(el){ el.innerHTML=statusText(); const b=document.getElementById('reload'); if(b) b.onclick=()=>load(); } const ssw=document.getElementById('seasonswitch'); if(ssw) ssw.onchange=()=>setViewSeason(ssw.value); const sn=document.getElementById('season-now'); if(sn) sn.onclick=()=>setViewSeason(DATA.current); const sw=document.getElementById('teamswitch'); if(sw) sw.onchange=()=>{ if(sw.value) location.href=teamLink(sw.value)+(location.hash&&teamObj()?location.hash:''); }; }
 
 /* ---------- field ---------- */
 const HX=300,HY=470,R=410;
@@ -810,15 +920,16 @@ function viewPlan(M){
   <section class="card"><h3>At a glance</h3><div class="stats"><div><b>${free} of ${bf}</b><span>batters walked or hit by their pitchers</span></div><div><b>${f1t?f1s+' of '+f1t:'—'}</b><span>first-pitch strikes by their pitchers${f1t?' ('+Math.round(100*f1s/f1t)+'%)':''}</span></div><div><b>${att?D.sbAgainst+' of '+att:'—'}</b><span>steals allowed</span></div><div><b>${fps} of ${fp.length}</b><span>first pitches their hitters swung at</span></div></div></section></div></div>`;
 }
 function viewSpray(M){
-  const names=hitterNames(M); if(state.hitter!=='all'&&!names.includes(state.hitter)) state.hitter='all'; const h=state.hitter, H=h==='all'?null:hitterOf(M,h);
+  const names=hitterNames(M); if(state.hitter!=='all'&&!names.includes(state.hitter)) state.hitter='all';
+  if(state.hitter!=='all'&&!M.hitters[state.hitter]){ const n=state.hitter; return `<section class="stage" style="margin-top:16px"><h2>${esc(label(n))}</h2>${pinfo(n).from?`<p class="fnote">${fromTag(n)}</p>`:''}<p>No plate appearances for him in these games yet.</p><div class="filters">${pick('hitter',names,'All hitters','Hitter')}<button type="button" class="btn" data-allhitters>Show all hitters</button></div></section>`; } const h=state.hitter, H=h==='all'?null:hitterOf(M,h);
   const list=M.bip.filter(b=>gOk(b.g)&&(h==='all'||b.h===h));
   const L=list.filter(b=>b.a<35).length, Mi=list.filter(b=>b.a>=35&&b.a<=55).length, Rt=list.length-L-Mi, on=list.filter(b=>b.on).length;
   const pas=M.pas.filter(p=>gOk(p.g)&&(h==='all'||p.h===h));
   const ALH=h!=='all'&&M.hitters[h]?alignFor(h,M):null;
   const plan=h==='all'?planBox('Defending '+esc(M.opp),'All hitters',M.plan.field):planBox('Defending '+esc(label(h)),[pinfo(h).pos,pinfo(h).bats?'bats '+pinfo(h).bats:''].filter(Boolean).map(esc).join(', '),[`<b>Alignment:</b> ${callBadges(ALH)}<br><small>${esc(ALH.why.join('; '))}</small>`,`<b>Where to play him:</b> ${esc(H.shade)}`,`<b>His approach:</b> ${esc(H.read)}`].concat(pinfo(h).notes?[`<b>Coach’s notes:</b> ${esc(pinfo(h).notes)}`]:[]));
   const rows=pas.map(p=>`<tr><td>${esc(p.h)}</td><td>${esc(p.g)}</td><td>${esc(p.inn)}</td><td><span class="tag ${/^(1B|2B|3B|HR|E|BB|IBB|HBP)/.test(p.res)?'on':''}">${esc(p.res)}</span></td><td>${[...p.seq].map(c=>`<span class="tag sm ${SW(c)?'on':''}">${c}</span>`).join(' ')}</td></tr>`).join('');
-  const lines=names.map(n=>{const x=hitterOf(M,n), i=pinfo(n);return `<tr class="pick" data-hitter="${esc(n)}" tabindex="0"><td class="num">${esc(i.num||'')}</td><td>${esc(n)}</td><td>${esc(i.pos||'')}</td><td>${esc(i.bats||'')}</td><td>${esc(x.line)}</td><td class="num"><b>${x.ab?esc(x.avgTxt):'—'}</b></td><td class="num">${x.pa.length}</td><td class="num">${x.pitches?pct(x.swings,x.pitches)+'%':'—'}</td><td class="num">${x.fp?x.fps+' of '+x.fp:'—'}</td><td>${esc(i.notes?x.read+' Notes: '+i.notes:x.read)}</td></tr>`}).join('');
-  return `<div class="layout"><section class="stage"><h2>${h==='all'?esc(M.opp)+' spray chart':esc(label(h))+avgBadge(M.hitters[h])}</h2><p class="note">${list.length} balls in play: ${L} left side, ${Mi} middle, ${Rt} right side. ${on} reached base. Hover or tap a dot for the play.</p>
+  const lines=names.map(n=>{const x=hitterOf(M,n), i=pinfo(n);return `<tr class="pick" data-hitter="${esc(n)}" tabindex="0"><td class="num">${esc(i.num||'')}</td><td>${esc(n)}${fromTag(n)}</td><td>${esc(i.pos||'')}</td><td>${esc(i.bats||'')}</td><td>${esc(x.line)}</td><td class="num"><b>${x.ab?esc(x.avgTxt):'—'}</b></td><td class="num">${x.pa.length}</td><td class="num">${x.pitches?pct(x.swings,x.pitches)+'%':'—'}</td><td class="num">${x.fp?x.fps+' of '+x.fp:'—'}</td><td>${esc(i.notes?x.read+' Notes: '+i.notes:x.read)}</td></tr>`}).join('');
+  return `<div class="layout"><section class="stage"><h2>${h==='all'?esc(M.opp)+' spray chart':esc(label(h))+avgBadge(M.hitters[h])}</h2>${h!=='all'&&(pinfo(h).from||PPA[h])?`<p class="fnote">${fromTag(h)}</p>`:''}<p class="note">${list.length} balls in play: ${L} left side, ${Mi} middle, ${Rt} right side. ${on} reached base. Hover or tap a dot for the play.</p>
   <div class="filters">${pick('hitter',names,'All hitters','Hitter')}${h!=='all'?'<button type="button" class="btn" data-allhitters>Show all hitters</button>':''}${gameSeg(M)}</div>${sprayField(list,ALH)}${legend()}<p class="note" style="margin:8px 0 0">${ALH?'Fielder circles show his alignment. ':''}Tap or hover over a mark to see the play.</p></section>
   <div class="side">${plan}${h==='all'?'':`<section class="card"><h3>Line</h3><p style="margin:0;font:700 22px/1.2 'Barlow Condensed',sans-serif">${esc(H.line)}</p></section>`}</div></div>
   <section class="below"><h2>Hitters</h2>${(()=>{ const hs=names.map(n=>M.hitters[n]).filter(Boolean), H=hs.reduce((a,x)=>a+x.h,0), AB=hs.reduce((a,x)=>a+x.ab,0); return AB?`<p class="note">Team batting average: <b>${(H/AB).toFixed(3).replace(/^0\./,'.')}</b> (${H}-for-${AB}) in the games and lineup selected.</p>`:''; })()}<div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Hitter</th><th>Pos.</th><th>Bats</th><th>Line</th><th class="num">AVG</th><th class="num">PA</th><th class="num">Swing %</th><th class="num">1st-pitch swings</th><th>Read</th></tr></thead><tbody>${lines}</tbody></table></div><p class="note" style="margin:8px 0 0">Tap a hitter to see his spray chart.</p></section>
@@ -1024,7 +1135,7 @@ function viewAlign(M){
       <td>${al.bunt?`<span class="call">VERTICAL LINE</span><br><small style="color:var(--muted)">bunted ${al.bunts}x · corners in</small>`:'<small style="color:var(--muted)">—</small>'}</td>
       <td style="font-size:14px">${al.small?'<b>Small sample.</b> ':''}${esc(al.why.join('; ')||'Not enough data')}</td></tr>`; }).join('');
   const missing=names.filter(n=>!batsOf(n));
-  return `<section class="below"><h2>Alignment card</h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
+  return `<section class="below"><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">Alignment card<a class="btn sm" href="#cards" style="font-size:15px">Print 3×5 cards</a><a class="btn sm" href="#buntcards" style="font-size:15px">Print bunt cards</a><a class="btn sm" href="#coachcard" style="font-size:15px">Print coach card</a></h2><p class="note">Infield and outfield calls for each hitter, from his spray chart (the games and lineup you’ve selected). Tap a hitter to see the positions drawn on his chart.</p>
   <div class="filters">${gameSeg(M)}</div>
   ${missing.length?`<p class="note" style="border-left:3px solid var(--hit);padding-left:8px"><b>No Bats yet for ${missing.length} hitter${missing.length===1?'':'s'}:</b> ${missing.map(esc).join(', ')}. Their calls use the side of the field he hits to. Add R / L / S in the Bats column of the Google Sheet to see pull and opposite-field calls.</p>`:''}
   <div class="tablewrap"><table class="aligntable"><thead><tr><th class="num">#</th><th>Hitter</th><th>Bats</th><th>Infield</th><th>Outfield</th><th>Bunt</th><th>Why</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No hitters for this selection.</td></tr>'}</tbody></table></div></section>
@@ -1032,6 +1143,16 @@ function viewAlign(M){
 }
 /* ---------- Customize: logo, colors, team name ---------- */
 let custLogo=null;   // undefined = keep, '' = remove, data URL = new
+const BUNT_POS=['P','C','1B','2B','SS','3B','LF','CF','RF'];
+function isBuntCardsView(){ return (location.hash||'').slice(1)==='buntcards'; }
+function viewBuntCards(){
+  const cards=BUNT_POS.map(pos=>backCard(pos,null));
+  let out=''; if(cardLayout==='sheet'){ for(let i=0;i<cards.length;i+=4){ const a=cards.slice(i,i+4); while(a.length<4) a.push('<article class="idxcard idxblank"></article>'); out+=`<div class="idxsheet">${a.join('')}</div>`; } } else out=cards.join('');
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Bunt coverage cards</h2><p class="note">One card per fielder with every bunt play in your playbook: where that player starts (dashed), where they go (black) and their assignment. Print these once and keep them. Reprint after you change the bunt plays.</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><button type="button" class="btn" id="cards-back">Back</button></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along. In the print window choose Landscape and scale 100%.'}</p></section>
+    <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${out}</div></div>`;
+}
 function isPlaybookView(){ const h=(location.hash||'').slice(1); return PLAYBOOK_HEADER&&(h==='playbook'||h==='defense'); }
 function isSettingsView(){ const h=(location.hash||'').slice(1); return h==='settings'||h==='customize'; }
 function viewCustomize(){
@@ -1105,7 +1226,7 @@ function viewDefense(){
       <input type="password" id="def-pin" placeholder="Playbook PIN" autocomplete="off" style="width:120px">
       <button type="button" class="btn primary" id="def-save">Save for everyone</button><button type="button" class="btn" id="def-cancel">Cancel</button><button type="button" class="btn" id="def-reset">Reset to defaults</button><span id="def-msg"></span></div>
       <p class="note" style="margin:8px 0 0">${defMode==='start'?'Drag any player to his starting spot.':'Drag from a player to draw an arrow to where he goes. Drag him back onto himself to remove the arrow.'} Text changes are kept as you type. Nothing changes for other coaches until you tap Save.</p>`
-    :`<p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="def-edit">Edit playbook</button><span class="note" style="margin:0">Saving changes needs the Playbook PIN.</span></p>`;
+    :`<p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="def-edit">Edit playbook</button><a class="btn" href="#buntcards">Print bunt coverage cards</a><span class="note" style="margin:0">Saving changes needs the Playbook PIN.</span></p>`;
   const sections=DEF_GROUPS.map(([g,title,hint])=>{ const list=pb[g]||[];
     const cards=list.map((it,i)=>{
       const notes=String(it.notes||'').split('\n').filter(Boolean);
@@ -1154,7 +1275,120 @@ function wireDefense(){
       const m2=document.querySelector('#app .below .note'); if(m2){ m2.className='ok'; m2.textContent='Saved. Every coach sees this playbook the next time they open the site.'; } }
     catch(e){ msg.className='err'; msg.textContent=(e.message||'Could not save.')+(/PIN|_Settings/.test(e.message||'')?'':' Make sure the newest Apps Script is deployed for this sheet.'); q('#def-save').disabled=false; } };
 }
-const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint};
+/* ---------- 3x5 alignment cards: one card per fielder ---------- */
+let cardLayout=store.get('dugoutscout.cardlayout2','sheet');
+const CARD_POS=['1B','2B','SS','3B','LF','CF','RF'];
+function moveWords(pos,al){
+  const base={inf:'SQUARE',infSide:'',bunt:false,of:'GREEN',ofSide:'',bats:''};
+  const find=a=>{ const z=fielderSpots(a).find(q=>q[0]===pos); return z?[z[1],z[2]]:null; };
+  const a=find(al), b=find(base); if(!a||!b) return '';
+  const geo=([x,y])=>({d:Math.hypot(x-HX,y-HY), ang:Math.atan2(x-HX,HY-y)*180/Math.PI});
+  const A=geo(a), B=geo(b), dd=A.d-B.d, da=A.ang-B.ang, out=[], OF=pos==='LF'||pos==='CF'||pos==='RF';
+  if(Math.abs(da)>=3) out.push((Math.abs(da)>=10?'well ':'')+'toward '+(da<0?(OF?'LF line':'3B'):(OF?'RF line':'1B')));
+  if(dd>=12) out.push(dd>=30?'deep':'a step back'); else if(dd<=-12) out.push(dd<=-30?'way in':'a step in');
+  return out.length?out.join(', '):'normal spot';
+}
+let cardStyle=store.get('dugoutscout.cardstyle','1');
+function miniField(pos,al){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF';
+  const base={inf:'SQUARE',infSide:'',bunt:false,of:'GREEN',ofSide:'',bats:''};
+  const spots=fielderSpots(al), me=spots.find(z=>z[0]===pos), b=fielderSpots(base).find(z=>z[0]===pos);
+  const P=(a,d)=>pt(a,d).map(v=>v.toFixed(1)).join(' ');
+  const vb=OF?'60 45 480 425':'150 215 300 235';
+  let g=`<path d="M${HX} ${HY} L${P(0,1)} A${R} ${R} 0 0 1 ${P(90,1)} Z" fill="#dcebdd" stroke="#9bb59e" stroke-width="3"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.44)} A${R*.44} ${R*.44} 0 0 1 ${P(90,.44)} Z" fill="#efdfc6"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.225)} L${P(45,.318)} L${P(90,.225)} Z" fill="none" stroke="#b39a78" stroke-width="3"/>`;
+  spots.filter(z=>z[0]!==pos).forEach(([k,x,y])=>{ g+=`<circle cx="${x}" cy="${y}" r="${OF?13:10}" fill="#b9b9b9"/>`; });
+  if(b&&me&&Math.hypot(me[1]-b[1],me[2]-b[2])>8){
+    const dx=me[1]-b[1], dy=me[2]-b[2], L=Math.hypot(dx,dy), r=OF?30:23, ex=me[1]-dx/L*(r+4), ey=me[2]-dy/L*(r+4);
+    g+=`<circle cx="${b[1]}" cy="${b[2]}" r="${r-3}" fill="none" stroke="#444" stroke-width="3.5" stroke-dasharray="7 6"/>`
+      +`<line x1="${b[1]}" y1="${b[2]}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#111" stroke-width="6" marker-end="url(#mfa)"/>`;
+  }
+  if(me){ const r=OF?30:23; g+=`<circle cx="${me[1]}" cy="${me[2]}" r="${r}" fill="#111"/><text x="${me[1]}" y="${me[2]+(OF?10:8)}" text-anchor="middle" font-size="${OF?28:22}" font-weight="800" fill="#fff" font-family="sans-serif">${pos}</text>`; }
+  return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+}
+function cardTwo(pos,als,t){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF', n=als.length, cols=n<=8?4:n<=10?5:6;
+  const cells=als.map(({n:nm,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
+    const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · in':'');
+    return `<div class="mc"><div class="mn">${i.num?'<span class="mnum">#'+esc(i.num)+'</span> ':''}${esc(nm)}${al.bats?' <span class="cb">'+esc(al.bats)+'</span>':''}</div>${miniField(pos,al)}<div class="mcall">${esc(call)}</div></div>`; }).join('');
+  return `<article class="idxcard v2"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)} · dashed = normal spot</span></header><div class="mgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
+}
+let cardSides='front';
+function buntMini(pos,pl){
+  const OF=pos==='LF'||pos==='CF'||pos==='RF', P=(a,d)=>pt(a,d).map(v=>v.toFixed(1)).join(' ');
+  const vb=OF?'70 130 460 360':'120 240 360 270', st=(pl.pos||{})[pos], to=(pl.to||{})[pos], r=OF?26:22;
+  let g=`<path d="M${HX} ${HY} L${P(0,1)} A${R} ${R} 0 0 1 ${P(90,1)} Z" fill="#dcebdd" stroke="#9bb59e" stroke-width="3"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.44)} A${R*.44} ${R*.44} 0 0 1 ${P(90,.44)} Z" fill="#efdfc6"/>`
+   +`<path d="M${HX} ${HY} L${P(0,.225)} L${P(45,.318)} L${P(90,.225)} Z" fill="none" stroke="#b39a78" stroke-width="3"/>`;
+  Object.entries(pl.pos||{}).filter(([k])=>k!==pos).forEach(([k,[x,y]])=>{ g+=`<circle cx="${x}" cy="${y}" r="${OF?12:10}" fill="#b9b9b9"/>`; });
+  if(!st) return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+  let end=st;
+  if(to&&Math.hypot(to[0]-st[0],to[1]-st[1])>8){ end=to; const dx=to[0]-st[0], dy=to[1]-st[1], L=Math.hypot(dx,dy), ex=to[0]-dx/L*(r+4), ey=to[1]-dy/L*(r+4);
+    g+=`<circle cx="${st[0]}" cy="${st[1]}" r="${r-3}" fill="none" stroke="#444" stroke-width="3.5" stroke-dasharray="7 6"/><line x1="${st[0]}" y1="${st[1]}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#111" stroke-width="6" marker-end="url(#mfa)"/>`; }
+  g+=`<circle cx="${end[0]}" cy="${end[1]}" r="${r}" fill="#111"/><text x="${end[0]}" y="${end[1]+(OF?9:8)}" text-anchor="middle" font-size="${OF?24:22}" font-weight="800" fill="#fff" font-family="sans-serif">${pos}</text>`;
+  return `<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+}
+function backCard(pos,t){
+  const plays=(PB().bunts||[]);
+  if(!plays.length) return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages</span></header><p class="bempty">No bunt coverages in the playbook yet. Add them in the Playbook with Edit.</p></article>`;
+  const n=plays.length, cols=n<=3?Math.max(n,2):n<=8?4:5, re=new RegExp('(^|[^A-Za-z0-9])'+pos+'([^A-Za-z0-9]|$)');
+  const cells=plays.map(pl=>{ const lines=String(pl.notes||'').split('\n').map(x=>x.trim()).filter(x=>re.test(x)).slice(0,2);
+    return `<div class="bc"><div class="bn">${esc(pl.name)}</div>${buntMini(pos,pl)}<div class="bl">${lines.map(esc).join(' ')||'&nbsp;'}</div></div>`; }).join('');
+  return `<article class="idxcard back"><header><b class="cp">${pos}</b><span>Bunt coverages · dashed = start, black = where you go</span></header><div class="bgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${cells}</div></article>`;
+}
+function arrangeCards(fronts,t){
+  if(!fronts.length) return '';
+  const backs=CARD_POS.map(pos=>backCard(pos,t)), blank='<article class="idxcard idxblank"></article>';
+  const list=cardSides==='front'?[fronts]:cardSides==='back'?[backs]:[fronts,backs];
+  if(cardLayout!=='sheet'){ if(cardSides==='both') return fronts.map((f,i)=>f+backs[i]).join(''); return list[0].join(''); }
+  const pad=a=>{ a=a.slice(); while(a.length<4) a.push(blank); return a; }, mirror=a=>[a[1],a[0],a[3],a[2]];
+  let out=''; for(let i=0;i<fronts.length;i+=4){
+    if(cardSides!=='back') out+=`<div class="idxsheet">${pad(fronts.slice(i,i+4)).join('')}</div>`;
+    if(cardSides!=='front') out+=`<div class="idxsheet">${mirror(pad(backs.slice(i,i+4))).join('')}</div>`; }
+  return out;
+}
+function viewCards(M){
+  const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
+  const als=names.map(n=>({n,i:pinfo(n),al:alignFor(n,M)}));
+  const fronts=als.length&&cardStyle==='2'?CARD_POS.map(pos=>cardTwo(pos,als,t)):als.length?CARD_POS.map(pos=>{ const OF=pos==='LF'||pos==='CF'||pos==='RF';
+    const rows=als.map(({n,i,al})=>{ const c=OF?ofCall(al.of):ifCall(al.inf);
+      const call=OF?c.name+ofLabel(al):c.name+(al.side?' · '+al.side:'')+(al.bunt&&(pos==='1B'||pos==='3B')?' · bunter, play in':'');
+      return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="cc"><b>${esc(call)}</b> <span class="cm">${esc(moveWords(pos,al))}</span></td></tr>`; }).join('');
+    return `<article class="idxcard"><header><b class="cp">${pos}</b><span>vs ${esc(t.name)}</span></header><table>${rows}</table></article>`; }):[];
+  const cards=arrangeCards(fronts,t);
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'} ${als.length>10?'many':''}"><section class="card print-hide" style="margin-top:16px"><h2>3×5 alignment cards</h2><p style="margin:0 0 10px"><span class="seg" role="group" aria-label="Card style"><button type="button" data-cstyle="1" aria-pressed="${cardStyle==='1'}">Alignment card 1 · list</button><button type="button" data-cstyle="2" aria-pressed="${cardStyle==='2'}">Alignment card 2 · drawn</button></span></p><p class="note">One card per fielder: each hitter’s call in batting order, plus how that fielder moves from the normal spot. Uses the games and lineup you’ve selected (Choose players).${als.length>12?' <b>More than 12 hitters:</b> pick your lineup with Choose players so every row fits on the card.':''}</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On 3×5 index cards</button><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">4 per letter sheet</button></span><button type="button" class="btn primary" id="cards-print">Print cards</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%. Load the cards in the printer’s manual or rear feed.':'Prints sideways on regular letter paper, 4 cards per sheet, with dashed lines to cut along.'} ${cardSides==='both'?'<b>Front and back:</b> turn on two-sided printing and choose <b>Flip on short edge</b>. Print one test first to check the backs line up.':cardSides==='back'?'<b>Backs only:</b> after printing the fronts, put the same cards (or sheets) back in face-down, then print the backs. Test with one first.':''}${cardSides!=='front'?' The back of each card shows your playbook’s bunt coverages, with that fielder’s route and assignment.':''}</p></section>
+    <svg width="0" height="0" style="position:absolute"><defs><marker id="mfa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs></svg><div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
+}
+function wireCards(){ app.querySelectorAll('[data-csides]').forEach(b=>b.onclick=()=>{ cardSides=b.dataset.csides; store.set('dugoutscout.cardsides2',cardSides); render(); }); const cbk=document.getElementById('cards-backs'); if(cbk) cbk.onchange=()=>{ cardSides=cbk.checked?'both':'front'; store.set('dugoutscout.cardsides2',cardSides); render(); }; app.querySelectorAll('[data-cstyle]').forEach(b=>b.onclick=()=>{ cardStyle=b.dataset.cstyle; store.set('dugoutscout.cardstyle',cardStyle); render(); }); app.querySelectorAll('[data-clay]').forEach(b=>b.onclick=()=>{ cardLayout=b.dataset.clay; store.set('dugoutscout.cardlayout2',cardLayout); render(); }); const p=document.getElementById('cards-print'); if(p) p.onclick=()=>window.print(); const bk=document.getElementById('cards-back'); if(bk) bk.onclick=()=>{ if(history.length>1) history.back(); else location.hash='playbook'; }; }
+function setCardsMode(on){ document.body.classList.toggle('cardsmode',on); let st=document.getElementById('idxpage');
+  if(on){ if(!st){ st=document.createElement('style'); st.id='idxpage'; document.head.appendChild(st); } st.textContent=cardLayout==='sheet'?'@page{size:letter landscape;margin:.25in}':'@page{size:5in 3in;margin:0}'; } else if(st) st.remove(); }
+
+/* ---------- coach's pocket card: every hitter's calls, spray and average on one 3×5 ---------- */
+function coachSpray(n,M,bats){ const L=M.bip.filter(z=>z.h===n), k=L.length; if(!k) return '';
+  const l=L.filter(z=>z.a<35).length, r=L.filter(z=>z.a>55).length, m=k-l-r, pc=v=>Math.round(100*v/k), pull=bats==='R'?pc(l):bats==='L'?pc(r):null;
+  return `${pc(l)}·${pc(m)}·${pc(r)}%${pull!=null?` <b>pull ${pull}%</b>`:''} <span class="pg">(${k})</span>`; }
+function fitPocket(){ document.querySelectorAll('.idxcard.pocket').forEach(c=>{ const tb=c.querySelector('table'); let fs=8.6; tb.style.fontSize=fs+'pt';
+  while(c.scrollHeight>c.clientHeight+1&&fs>5.4){ fs=Math.round((fs-0.2)*10)/10; tb.style.fontSize=fs+'pt'; } }); }
+function viewCoachCard(M){
+  const t=teamObj(), names=hitterNames(M).filter(n=>M.hitters[n]);
+  const rows=names.map(n=>{ const i=pinfo(n), al=alignFor(n,M), ic=ifCall(al.inf), oc=ofCall(al.of), H=M.hitters[n];
+    const note=[al.side||'', al.bunt?'Bunts':''].filter(Boolean).join(' · ');
+    return `<tr><td class="ci">${i.num?'#'+esc(i.num):''}</td><td class="cn">${esc(n)}${al.bats?` <span class="cb">${esc(al.bats)}</span>`:''}</td><td class="pc"><b>${esc(ic.name)}</b></td><td class="pc"><b>${esc(oc.name)}</b>${esc(ofLabel(al))}</td><td class="px">${H&&H.ab?`<b>${esc(H.avgTxt)}</b> <span class="pg">${H.h}-${H.ab}</span>`:''}</td><td class="px">${coachSpray(n,M,al.bats)}</td><td class="pn">${esc(note)}</td></tr>`; });
+  // up to 15 hitters per card; the type shrinks to fit (fitPocket), and a longer lineup goes onto a second card
+  const per=names.length>15?Math.ceil(names.length/Math.ceil(names.length/15)):15, chunks=[];
+  for(let k=0;k<rows.length;k+=per) chunks.push(rows.slice(k,k+per));
+  const list=chunks.map((r,k)=>`<article class="idxcard pocket"><header><b class="cp">COACH</b><span>Alignments vs ${esc(t.name)}${chunks.length>1?` · card ${k+1} of ${chunks.length}`:''}</span></header><table><thead><tr><th></th><th>Hitter</th><th>Infield</th><th>Outfield</th><th>Avg</th><th>Spray L·M·R</th><th>Notes</th></tr></thead><tbody>${r.join('')}</tbody></table></article>`);
+  const blank='<article class="idxcard idxblank"></article>';
+  const cards=!list.length?'':cardLayout==='sheet'?`<div class="idxsheet">${list.concat([blank,blank,blank,blank]).slice(0,4).join('')}</div>`:list.join('');
+  return `<div class="idxwrap ${cardLayout==='sheet'?'sheet':'stock'}"><section class="card print-hide" style="margin-top:16px"><h2>Coach’s pocket card</h2><p class="note">Every hitter on one 3×5 card in batting order: infield and outfield call, batting average (hits-at-bats) and where his balls in play went (left · middle · right, with how many in brackets). <b>Pull %</b> shows when Bats is filled in on the Roster tab. Uses the games and lineup you’ve selected (Choose players). The type gets smaller to fit everyone; more than 15 hitters goes onto a second card.</p>
+    <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0"><span class="seg" role="group" aria-label="Paper"><button type="button" data-clay="sheet" aria-pressed="${cardLayout==='sheet'}">On letter paper</button><button type="button" data-clay="card" aria-pressed="${cardLayout==='card'}">On a 3×5 index card</button></span><button type="button" class="btn primary" id="cards-print">Print card</button><a class="btn" href="#align">Back to Alignment</a></p>
+    <p class="note" style="margin:8px 0 0">${cardLayout==='card'?'In the print window: paper size 3 × 5 in (or Index card 3×5), landscape, margins None, scale 100%.':'Prints sideways on regular letter paper in the top-left corner, with dashed lines to cut along. In the print window choose Landscape and scale 100%.'}</p></section>
+    <div class="idxcards">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></div>`;
+}
+const REPORT_VIEWS={plan:viewPlan,spray:viewSpray,sprays:viewSprayGrid,align:viewAlign,defense:viewDefense,counts:viewCounts,running:viewRunning,pitchers:viewPitchers,roster:viewRoster,print:viewPrint,cards:viewCards,coachcard:viewCoachCard};
 /* ---------- all spray charts at once ---------- */
 function viewSprayGrid(M){
   const names=hitterNames(M), L=lineupOf(teamObj());
@@ -1202,9 +1436,10 @@ let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
-  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a></div></div>
-  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
+  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${DATA&&DATA.seasons&&DATA.seasons.length>1?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Season <select id="seasonswitch" class="teamswitch" style="background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)">${DATA.seasons.slice().reverse().map(x=>`<option value="${esc(x)}" ${x===DATA.season?'selected':''}>${esc(x)}${x===DATA.current?'':' (past)'}</option>`).join('')}</select></label>`:''}${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a></div></div>
+  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isBuntCardsView()?`<h1>Bunt coverage cards</h1><p class="sub">Print once and keep: each fielder’s bunt coverage routes.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
+  ${DATA&&DATA.season&&DATA.current&&DATA.season!==DATA.current?`<div class="pastseason"><span>You’re looking at the <b>${esc(DATA.season)} season</b>.</span><button type="button" class="btn sm" id="season-now">Back to ${esc(DATA.current)}</button></div>`:''}
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
   paintStatus();
 }
@@ -1212,23 +1447,25 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
-  const t=(isSettingsView()||isPlaybookView()||isAddView())?null:teamObj(); renderHead(v,t);
+  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
-  else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins();
+  else if(isSettingsView()) html=(SETTINGS_ON?viewCustomize():'<div style="margin-top:24px"></div>')+viewPins()+viewSeasons();
+  else if(isBuntCardsView()) html=viewBuntCards();
   else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
-  else if(!t.games.length) html=`<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.</p></section>`;
+  else if(!t.games.length&&v!=='roster'&&!usePrev(t)) html=`${prevBar(t)?`<div style="margin-top:16px">${prevBar(t)}</div>`:''}<section class="card" style="margin-top:24px"><h2>No games yet</h2><p>Add a game for ${esc(t.name)} with <a href="#addgame">Add game</a> at the top of the page.${(t.roster||[]).length?` Its roster (${t.roster.length} players) is on the <a href="#roster">Roster</a> tab.`:''}</p></section>`;
   else { try{ const M=getModel(); if(state.game!=='all'&&!M.games.includes(state.game)) state.game='all';
-      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'?'':`<div style="margin-top:16px">${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
+      html=(M.warnings.length?`<section class="card" style="margin-top:24px;border-left:4px solid var(--cs)"><h3>Some games couldn’t be read</h3><ul style="margin:0;padding-left:18px">${M.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:'')+(v==='roster'||v==='defense'||v==='cards'||v==='coachcard'?'':`<div style="margin-top:16px">${prevBar(t)}${lineupBar()}</div>`)+REPORT_VIEWS[v](M); }
     catch(e){ html=`<section class="card" style="margin-top:24px"><h2>This report couldn’t be built</h2><p>${esc(e.message)}</p><p class="note">Check that each play-by-play was pasted in full.</p></section>`; } }
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
   tip.style.display='none'; bindTips(app); wire(v);
   if(isAddView()) wireAddGame();
   wireRoster();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
-  if(isSettingsView()) wirePins();
+  if(isSettingsView()) { wirePins(); wireSeasons(); }
   if((v==='defense'||isPlaybookView())&&!isSettingsView()) wireDefense();
+  if(v==='cards'||v==='coachcard'||isBuntCardsView()) wireCards(); if(v==='coachcard') fitPocket();
   const lb=app.querySelector('details.lineup'); if(lb) lb.ontoggle=()=>{ lineupOpen=lb.open; const e=lb.querySelector('.ledit'); if(e) e.textContent=lb.open?'Done':'Choose players'; };
   app.querySelectorAll('[data-ltoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(), pool=lineupPool(); let L=lineupOf(t)||pool.slice(); const n=c.dataset.ltoggle;
     if(c.checked){ if(!L.includes(n)) L.push(n); } else { if(L.filter(x=>pool.includes(x)).length<=1){ c.checked=true; return; } L=L.filter(x=>x!==n); }
@@ -1238,7 +1475,7 @@ function render(){
   if(v==='print'&&t&&t.games.length){ const pb=$('#printnow'); if(pb) pb.onclick=()=>window.print(); const key=t.name; if(printedFor!==key){ printedFor=key; setTimeout(()=>{ try{ window.print(); }catch(e){} },700); } }
   else printedFor='';
 }
-function wire(v){
+function wire(v){ const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
   app.querySelectorAll('[data-gtoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(); if(!t) return; const g=t.games[+c.dataset.gtoggle]; const k=gameKey(g); let off=offList(t).filter(x=>t.games.some(y=>gameKey(y)===x));
       if(c.checked) off=off.filter(x=>x!==k); else { if(selectedIdx(t).length<=1){ c.checked=true; return; } off.push(k); } setOff(t,off); render(); });
   app.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{ const t=teamObj(); setOff(t,[]); render(); });
@@ -1259,7 +1496,7 @@ const PINKEY='dugoutscout.coachpin.'+API;
 const AG={pin:store.get(PINKEY,''),text:'',team:'',newTeam:'',label:'',date:'',busy:false,msg:'',msgCls:'note',list:null,listErr:'',listBusy:false,confirmDel:null,renaming:null};
 function isAddView(){ return (location.hash||'').slice(1)==='addgame'; }
 function todayMD(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate(); }
-async function apiPost(body){ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not save.'); return j; }
+async function apiPost(body){ if(DATA&&DATA.season&&!body.season) body=Object.assign({season:DATA.season},body); const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not save.'); return j; }
 function agParse(){ const t=AG.text.trim(); if(!t) return null; try{ return ENGINE.parseGame(t,'New game'); }catch(e){ return {ok:false,error:e.message}; } }
 function agTeamValue(){ return AG.team==='__new'?AG.newTeam.trim():AG.team; }
 function viewAddGame(){
@@ -1370,6 +1607,70 @@ function wirePinsSetup(){ const b=$('#ps-save'); if(!b) return false;
     try{ await apiPost(body); AG.pin=body.coach; store.set(PINKEY,body.coach); m.className='ok'; m.textContent='PINs created. Write them down somewhere safe.'; setTimeout(()=>load(),1500); }
     catch(e){ m.className='err'; m.textContent=e.message||'Could not save.'; b.disabled=false; } };
   return true; }
+
+/* ---------- Seasons (Settings) ---------- */
+const LEFT_RE=/graduat|left team|transfer|quit|moved up/i;
+const SEA={open:false,busy:false,msg:'',cls:'note',plan:null,del:false,delPick:''};
+function seasonPlan(){
+  const our=new Set(ours().map(n=>n.toLowerCase()));
+  return DATA.teams.map(t=>{
+    const rows=new Map(); (t.roster||[]).forEach(p=>rows.set(p.name,p));
+    const names=new Set((t.roster||[]).map(p=>p.name));
+    t.games.forEach(g=>{ try{ const p=ENGINE.parseGame(g.text,g.label||'Game'); if(!p.ok) return; const m=matchTeam(p.teams,t.name); if(!m) return;
+      p.halves.forEach(h=>{ if(h.bat===m) h.bat=t.name; }); const M=ENGINE.build([p],t.name,{exclude:[]}); Object.keys(M.hitters).forEach(n=>names.add(n)); }catch(e){} });
+    const keep=[], left=[];
+    [...names].filter(n=>!our.has(n.toLowerCase())).forEach(n=>{ const r=rows.get(n)||{name:n};
+      if(LEFT_RE.test(String(r.notes||''))) left.push(n); else keep.push({name:n,num:r.num||'',pos:r.pos||'',bats:r.bats||'',notes:r.notes||'',out:!!r.out}); });
+    return {name:t.name,roster:keep,left};
+  });
+}
+function viewSeasons(){
+  if(!DATA||!DATA.season) return '';
+  const next=String(+DATA.current+1), inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)';
+  const past=DATA.seasons.filter(x=>x!==DATA.current);
+  let body;
+  if(DATA.season!==DATA.current) body=`<p class="note" style="margin:0">You’re looking at a past season. Switch back to ${esc(DATA.current)} with the Season picker at the top to start a new season.</p>`;
+  else if(!SEA.open) body=`<p class="note" style="margin:0 0 12px">When a new season starts, every team and its roster are copied into it with no games. Players marked <b>Graduated</b>, <b>Left team</b>, <b>Transferred</b>, <b>Quit</b> or <b>Moved up</b> on a Roster tab are left behind. ${esc(DATA.current)} stays saved: pick it any time with the Season picker at the top.</p>
+    <p style="margin:0"><button type="button" class="btn primary" id="sea-open">Start the ${esc(next)} season</button></p>`;
+  else { const P=SEA.plan||[], nk=P.reduce((a,t)=>a+t.roster.length,0), nl=P.reduce((a,t)=>a+t.left.length,0);
+    body=`<p style="margin:0 0 10px"><b>${P.length} team${P.length===1?'':'s'}</b> and <b>${nk} player${nk===1?'':'s'}</b> move to the new season. ${nl?`<b>${nl}</b> marked Graduated or gone stay behind.`:'Nobody is marked Graduated yet. Mark seniors on each Roster tab first if you want them left out.'}</p>
+    <details style="margin:0 0 12px"><summary>See every team</summary><ul style="margin:8px 0 0;padding-left:18px">${P.map(t=>`<li><b>${esc(t.name)}</b>: ${t.roster.length} moving${t.left.length?`, leaving: ${t.left.map(esc).join(', ')}`:''}</li>`).join('')}</ul></details>
+    <p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="font-weight:600">New season <input id="sea-to" value="${esc(next)}" inputmode="numeric" style="${inp};width:90px"></label>${AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="sea-pin" type="password" autocomplete="off" style="${inp};width:130px"></label>`}<button type="button" class="btn primary" id="sea-go" ${SEA.busy?'disabled':''}>Start season</button><button type="button" class="btn" id="sea-cancel">Cancel</button></p>`; }
+  let delBox='';
+  if(DATA.seasons.length>1){
+    if(!SEA.del) delBox=`<p style="margin:14px 0 0"><button type="button" class="btn" id="sea-del-open">Delete a season…</button></p>`;
+    else { const pick=SEA.delPick||'';
+      delBox=`<div class="seadel"><b>Delete a season</b><p class="note" style="margin:4px 0 8px">This permanently deletes every game, roster and coach’s note in that season. Your other seasons aren’t touched.${pick&&pick===DATA.current?` ${esc(pick)} is your current season, so ${esc(DATA.seasons.filter(x=>x!==pick).slice(-1)[0])} becomes current.`:''}</p>
+      <p style="margin:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="sea-del-pick" style="${inp}"><option value="">Season…</option>${DATA.seasons.slice().reverse().map(x=>`<option ${x===pick?'selected':''}>${esc(x)}</option>`).join('')}</select>
+      <label style="font-weight:600">Type the year to confirm <input id="sea-del-confirm" inputmode="numeric" autocomplete="off" style="${inp};width:90px"></label>${AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="sea-del-pin" type="password" autocomplete="off" style="${inp};width:130px"></label>`}
+      <button type="button" class="btn danger" id="sea-del-go" ${SEA.busy||!pick?'disabled':''}>Delete season</button><button type="button" class="btn" id="sea-del-cancel">Cancel</button></p></div>`; }
+  }
+  return `<section class="card" style="margin-top:18px"><h2>Seasons</h2><p style="margin:0 0 10px">Current season: <b>${esc(DATA.current)}</b>${past.length?` · Past: ${past.map(esc).join(', ')}`:''}</p>${body}${delBox}<p id="sea-msg" class="${SEA.cls}" style="margin:10px 0 0">${SEA.msg}</p></section>`;
+}
+function wireSeasons(){
+  const dop=$('#sea-del-open'); if(dop) dop.onclick=()=>{ SEA.del=true; SEA.delPick=''; SEA.msg=''; render(); };
+  const dca=$('#sea-del-cancel'); if(dca) dca.onclick=()=>{ SEA.del=false; SEA.msg=''; render(); };
+  const dpk=$('#sea-del-pick'); if(dpk) dpk.onchange=()=>{ SEA.delPick=dpk.value; render(); };
+  const dgo=$('#sea-del-go'); if(dgo) dgo.onclick=async()=>{ const del=SEA.delPick, conf=$('#sea-del-confirm').value.trim(), pin=AG.pin||($('#sea-del-pin')?$('#sea-del-pin').value.trim():'');
+    if(conf!==del){ SEA.cls='err'; SEA.msg='Type '+esc(del)+' in the box to confirm.'; render(); return; }
+    if(!pin){ SEA.cls='err'; SEA.msg='Enter the Coach PIN.'; render(); return; }
+    SEA.busy=true; SEA.cls='note'; SEA.msg='Deleting the '+esc(del)+' season…'; render();
+    try{ const j=await apiPost({action:'deleteSeason',pin,del,confirm:conf,season:DATA.current});
+      if(!AG.pin){ AG.pin=pin; store.set(PINKEY,pin); }
+      SEA.busy=false; SEA.del=false; SEA.cls='ok'; SEA.msg=`The ${esc(j.deleted)} season was deleted. Current season: ${esc(j.current)}.`;
+      viewSeason=''; store.set(SEASONKEY,''); DATA=null; model=null; await load(); }
+    catch(e){ SEA.busy=false; SEA.cls='err'; SEA.msg=esc(e.message||'Could not delete the season.'); render(); } };
+  const o=$('#sea-open'); if(o) o.onclick=()=>{ SEA.open=true; SEA.msg=''; SEA.plan=seasonPlan(); render(); };
+  const c=$('#sea-cancel'); if(c) c.onclick=()=>{ SEA.open=false; SEA.msg=''; render(); };
+  const g=$('#sea-go'); if(g) g.onclick=async()=>{ const to=$('#sea-to').value.trim(), pin=AG.pin||($('#sea-pin')?$('#sea-pin').value.trim():'');
+    if(!pin){ SEA.cls='err'; SEA.msg='Enter the Coach PIN.'; render(); return; }
+    SEA.busy=true; SEA.cls='note'; SEA.msg='Starting the '+esc(to)+' season…'; render();
+    try{ const j=await apiPost({action:'startSeason',pin,to,season:DATA.current,teams:(SEA.plan||[]).map(t=>({name:t.name,roster:t.roster}))});
+      if(!AG.pin){ AG.pin=pin; store.set(PINKEY,pin); }
+      SEA.open=false; SEA.busy=false; SEA.cls='ok'; SEA.msg=`The ${esc(j.season)} season has started with ${j.teams} teams and ${j.players} players. ${esc(DATA.current)} is under the Season picker.`;
+      viewSeason=''; store.set(SEASONKEY,''); DATA=null; model=null; await load(); }
+    catch(e){ SEA.busy=false; SEA.cls='err'; SEA.msg=esc(e.message||'Could not start the season.'); render(); } };
+}
 function viewPins(){ if(DATA&&DATA.setup) return viewPinsSetup();
   const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:170px';
   const f=(id,label,help)=>`<label style="font-weight:600">${label}<br><input id="${id}" type="password" autocomplete="new-password" style="${inp};font-weight:400" placeholder="Leave blank to keep"><br><span class="note" style="font-weight:400;font-size:13px">${help}</span></label>`;
@@ -1388,7 +1689,7 @@ function wirePins(){ if(wirePinsSetup()) return; const b=$('#pin-save'); if(!b) 
   b.disabled=false; }; }
 
 /* ---------- Roster tab with editing (Coach PIN) ---------- */
-const RE={on:false,edits:{},busy:false,msg:'',cls:'note',newName:''};
+const RE={on:false,edits:{},busy:false,msg:'',cls:'note',newName:'',tTeam:'',tName:''};
 const GONE_RE=/\b(graduat\w*|left team|transferr\w*|quit|moved up)\b/i;
 function viewRoster(M){
   const t=teamObj(), R=roster();
@@ -1398,9 +1699,9 @@ function viewRoster(M){
   const inp='font:inherit;font-size:15px;padding:7px 8px;min-height:38px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);box-sizing:border-box';
   const rows=all.map(n=>{ const base=R.info[n]||{}, e=RE.edits[n]||{}, i={num:base.num||'',pos:base.pos||'',bats:base.bats||'',notes:base.notes||'',out:R.removed.includes(n),...e}, H=M.hitters[n];
     const what=[H?`${H.pa.length} PA, ${H.line}`:'', pit[n]?'Pitched '+pit[n].join(', '):''].filter(Boolean).join(' · ')||(i.out?'Left out of the report':'No plays yet');
-    if(!RE.on) return `<tr style="${i.out?'opacity:.55':''}"><td class="num">${esc(i.num)}</td><td><b>${esc(n)}</b></td><td>${esc(i.pos)}</td><td>${esc(i.bats)}</td><td>${esc(i.notes)}</td><td>${i.out?'No':'Yes'}</td><td style="font-size:14px;color:var(--muted)">${esc(what)}</td></tr>`;
+    if(!RE.on) return `<tr style="${i.out?'opacity:.55':''}"><td class="num">${esc(i.num)}</td><td><b>${esc(n)}</b>${fromTag(n)}</td><td>${esc(i.pos)}</td><td>${esc(i.bats)}</td><td>${esc(i.notes)}</td><td>${i.out?'No':'Yes'}</td><td style="font-size:14px;color:var(--muted)">${esc(what)}</td></tr>`;
     const a=esc(n);
-    return `<tr style="${i.out?'opacity:.7':''}"><td><input data-re="${a}" data-f="num" value="${esc(i.num)}" style="${inp};width:58px" inputmode="numeric" aria-label="Number for ${a}"></td><td style="white-space:nowrap"><b>${a}</b></td>
+    return `<tr style="${i.out?'opacity:.7':''}"><td><input data-re="${a}" data-f="num" value="${esc(i.num)}" style="${inp};width:58px" inputmode="numeric" aria-label="Number for ${a}"></td><td style="white-space:nowrap"><b>${a}</b>${base.from?`<br><small>from ${esc(base.from)}</small>`:''}</td>
       <td><input data-re="${a}" data-f="pos" value="${esc(i.pos)}" style="${inp};width:78px" aria-label="Position for ${a}"></td>
       <td><select data-re="${a}" data-f="bats" style="${inp};width:70px;max-width:70px;min-width:0" aria-label="Bats for ${a}">${['','R','L','S'].map(b=>`<option value="${b}" ${String(i.bats).toUpperCase().slice(0,1)===b?'selected':''}>${b||'–'}</option>`).join('')}</select></td>
       <td><input data-re="${a}" data-f="notes" value="${esc(i.notes)}" style="${inp};width:100%;min-width:220px" placeholder="Notes, or Graduated / Left team" aria-label="Coach notes for ${a}"></td>
@@ -1410,7 +1711,13 @@ function viewRoster(M){
   const bar=!RE.on
     ? `<p style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="re-edit">Edit roster</button>${AG.pin?'':`<input id="re-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Coach PIN" style="${inp};width:140px">`}<span id="re-msg" class="${RE.cls}">${RE.msg}</span></p>`
     : `<p style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="re-save" ${RE.busy||!changed?'disabled':''}>${RE.busy?'Saving…':changed?`Save ${changed} change${changed===1?'':'s'}`:'Save changes'}</button><button type="button" class="btn" id="re-cancel">${changed?'Cancel':'Done'}</button><span id="re-msg" class="${RE.cls}">${RE.msg}</span></p>`;
-  const addRow=RE.on?`<p style="margin:14px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="re-new" value="${esc(RE.newName)}" placeholder="Add a player (spelled like GameChanger)" style="${inp};min-width:260px"><button type="button" class="btn" id="re-add">Add player</button></p>`:'';
+  const others=DATA.teams.filter(x=>x.name!==t.name).map(x=>x.name).sort((a,b)=>a.localeCompare(b)), tp=RE.tTeam?teamHitters(RE.tTeam):[];
+  const addRow=RE.on?`<p style="margin:14px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="re-new" value="${esc(RE.newName)}" placeholder="Add a player (spelled like GameChanger)" style="${inp};min-width:260px"><button type="button" class="btn" id="re-add">Add player</button></p>
+    <div class="transfer"><b>Add a transfer</b> <span class="note">A player who moved here from another team you’ve scouted this season. This is the same as typing <b>Transferred to ${esc(t.name)}</b> in his coach’s notes on his old team’s roster.</span>
+    <p style="margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="re-tteam" style="${inp};min-width:200px"><option value="">Came from…</option>${others.map(x=>`<option ${x===RE.tTeam?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    <select id="re-tname" style="${inp};min-width:200px" ${RE.tTeam?'':'disabled'}><option value="">Player…</option>${tp.map(x=>`<option ${x===RE.tName?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    <button type="button" class="btn" id="re-tadd" ${RE.tTeam&&RE.tName?'':'disabled'}>Add transfer</button></p>
+    <p class="note" style="margin:6px 0 0">${TRANSFER_MODE==='count'?'His at-bats from his old team count toward his spray chart, alignment and cards here, labeled with how many came from there.':'His report here starts fresh. His row links to his report from his old team.'}</p></div>`:'';
   return `<section class="below"><h2>Roster</h2><p class="note">${RE.on?'Change numbers, positions, bats and notes, or uncheck <b>In report</b> to take a player off the report. Typing <b>Graduated</b>, <b>Left team</b>, <b>Transferred</b>, <b>Quit</b> or <b>Moved up</b> in the notes unchecks it for you.':'Numbers, positions, bats, coach notes and who’s in the report. Tap <b>Edit roster</b> to change them (needs the Coach PIN).'}</p>${bar}
   <div class="tablewrap"><table><thead><tr><th class="num">#</th><th>Player</th><th>Pos.</th><th>Bats</th><th>Coach’s notes</th><th>In report</th><th>From the games</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No players yet.</td></tr>'}</tbody></table></div>${addRow}</section>`;
 }
@@ -1433,6 +1740,13 @@ function wireRoster(){
       const b=reBase(n); const same=['num','pos','notes'].every(k=>String(cur[k]).trim()===String(b[k]).trim())&&String(cur.bats).toUpperCase().slice(0,1)===String(b.bats).toUpperCase().slice(0,1)&&cur.out===b.out;
       if(same) delete RE.edits[n]; else RE.edits[n]=cur; reLabel(); }; });
   const nn=$('#re-new'); if(nn) nn.oninput=()=>{ RE.newName=nn.value; };
+  const tt=$('#re-tteam'); if(tt) tt.onchange=()=>{ RE.tTeam=tt.value; RE.tName=''; render(); };
+  const tn=$('#re-tname'); if(tn) tn.onchange=()=>{ RE.tName=tn.value; render(); };
+  const ta=$('#re-tadd'); if(ta) ta.onclick=async()=>{ const F=DATA.teams.find(x=>x.name===RE.tTeam), n=RE.tName, m=$('#re-msg'); if(!F||!n) return;
+    const src=(F.roster||[]).find(r=>r.name===n)||{}; ta.disabled=true;
+    try{ await apiPost({action:'savePlayer',pin:AG.pin,team:F.name,name:n,num:src.num||'',pos:src.pos||'',bats:src.bats||'',notes:('Transferred to '+teamObj().name+'. '+String(src.notes||'').replace(TRANSFER_RE,'').replace(/^[.\s]+/,'')).trim(),out:true});
+      RE.msg=`Added ${esc(n)} from ${esc(F.name)}.`; RE.cls='ok'; RE.tTeam=''; RE.tName=''; await load(); }
+    catch(e){ ta.disabled=false; m.className='err'; m.textContent=e.message||'Could not add the transfer.'; } };
   const ad=$('#re-add'); if(ad) ad.onclick=async()=>{ const name=(RE.newName||'').trim(), m=$('#re-msg'); if(!name) return;
     ad.disabled=true; try{ await apiPost({action:'savePlayer',pin:AG.pin,team:teamObj().name,name,num:'',pos:'',bats:'',notes:'',out:false}); RE.newName=''; RE.msg=`Added ${esc(name)}.`; RE.cls='ok'; await load(); }
     catch(e){ ad.disabled=false; m.className='err'; m.textContent=e.message||'Could not add the player.'; } };
