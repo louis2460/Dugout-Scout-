@@ -231,6 +231,7 @@ body.signedin .agpinline{display:none}
 .agteam > h3 .chev{margin-left:auto;font-size:1.3em;line-height:1;color:var(--muted,#888);transform:rotate(90deg);transition:transform .15s}
 .agteam.open > h3 .chev{transform:rotate(-90deg)}
 .agteam:not(.open) > .tablewrap,.agteam:not(.open) > h3 button{display:none}.agteam.open > .tablewrap{margin-top:10px}
+.glast{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.glast select{font:inherit;width:auto!important;min-width:0!important;max-width:70px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .gpick .gchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
@@ -801,12 +802,21 @@ function bindTips(root){
   });
 }
 let GPOPEN=false;
+function lastNKeep(t,n){ const idx=t.games.map((g,i)=>i).sort((a,b)=>{ const d=gameDateVal(t.games[b])-gameDateVal(t.games[a]); return d||b-a; });
+  const keep=new Set(idx.slice(0,n)); if(n<idx.length){ const cut=gameDateVal(t.games[idx[n-1]]); if(cut>=0) idx.slice(n).forEach(i=>{ if(gameDateVal(t.games[i])===cut) keep.add(i); }); }
+  return keep; }
+const LASTN={};
+function lastNPicker(t,sel){ const max=Math.min(10,t.games.length); let cur='';
+  const same=n=>{ const k=lastNKeep(t,n); return k.size===sel.length&&sel.every(i=>k.has(i)); };
+  const want=LASTN[norm(t.name)]; if(want&&want<=max&&same(want)) cur=want;
+  else for(let n=1;n<=max;n++){ if(same(n)&&lastNKeep(t,n).size<t.games.length){ cur=n; break; } }
+  return `<label class="glast">Last <select data-glast aria-label="Use the last games">${cur===''?'<option value="" selected>–</option>':''}${Array.from({length:max},(_,i)=>i+1).map(n=>`<option value="${n}" ${n===cur?'selected':''}>${n}</option>`).join('')}</select> game${cur===1?'':'s'}</label>`; }
 function gameSeg(M){
   const t=teamObj(); if(!t) return '';
   const labels=gameLabels(t), sel=selectedIdx(t);
   const chips=t.games.map((g,i)=>`<label class="gchip ${sel.includes(i)?'on':''}"><input type="checkbox" data-gtoggle="${i}" ${sel.includes(i)?'checked':''}> ${esc(labels[i])}${g.date&&labels[i].indexOf(g.date)<0?` <small>${esc(g.date)}</small>`:''}</label>`).join('');
   const many=t.games.length>1;
-  return `<div class="gpick" role="group" aria-label="Games to include"><span class="gcount">Using ${sel.length} of ${t.games.length} game${t.games.length===1?'':'s'}</span>${many?`<button type="button" class="btn sm" data-gopen aria-expanded="${GPOPEN}">${GPOPEN?'Hide games':'Choose games'}</button><button type="button" class="btn sm" data-gall>All games</button><button type="button" class="btn sm" data-glatest>Latest only</button>`:''}${!many||GPOPEN?`<div class="gchips">${chips}</div>`:''}</div>`;
+  return `<div class="gpick" role="group" aria-label="Games to include"><span class="gcount">Using ${sel.length} of ${t.games.length} game${t.games.length===1?'':'s'}</span>${many?`<button type="button" class="btn sm" data-gopen aria-expanded="${GPOPEN}">${GPOPEN?'Hide games':'Choose games'}</button><button type="button" class="btn sm" data-gall>All games</button>${lastNPicker(t,sel)}`:''}${!many||GPOPEN?`<div class="gchips">${chips}</div>`:''}</div>`;
 }
 function pick(key,list,allLabel,labelText){
   return `<label>${labelText} <select data-pick="${key}"><option value="all">${allLabel}</option>${list.map(n=>`<option value="${esc(n)}" ${state[key]===n?'selected':''}>${esc(label(n))}</option>`).join('')}</select></label>`;
@@ -1303,6 +1313,7 @@ function wire(v){ document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick
   app.querySelectorAll('[data-gtoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(); if(!t) return; const g=t.games[+c.dataset.gtoggle]; const k=gameKey(g); let off=offList(t).filter(x=>t.games.some(y=>gameKey(y)===x));
       if(c.checked) off=off.filter(x=>x!==k); else { if(selectedIdx(t).length<=1){ c.checked=true; return; } off.push(k); } setOff(t,off); render(); });
   app.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{ const t=teamObj(); setOff(t,[]); render(); });
+  app.querySelectorAll('[data-glast]').forEach(x=>x.onchange=()=>{ const n=+x.value; if(!n) return; const t=teamObj(), k=lastNKeep(t,n); LASTN[norm(t.name)]=n; setOff(t,t.games.filter((g,i)=>!k.has(i)).map(gameKey)); render(); });
   app.querySelectorAll('[data-glatest]').forEach(b=>b.onclick=()=>{ const t=teamObj(); const vals=t.games.map(gameDateVal), top=Math.max(-1,...vals);
     const keep=top>=0?vals.map(v=>v===top):t.games.map((g,i)=>i===t.games.length-1);
     setOff(t,t.games.filter((g,i)=>!keep[i]).map(gameKey)); render(); });
