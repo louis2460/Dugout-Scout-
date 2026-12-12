@@ -1588,7 +1588,7 @@ function viewAddGame(){
   let found='';
   if(p&&!p.ok) found=`<p class="err" style="margin:6px 0 0">${esc(p.error)}</p>`;
   else if(p&&p.ok){ const ours=new Set(ours_lc());
-    found=`<p class="note" style="margin:8px 0 4px">Read ${p.halves.length} half-inning${p.halves.length===1?'':'s'}. Which team are you scouting?</p><p style="display:flex;gap:8px;flex-wrap:wrap;margin:0">${p.teams.map(n=>`<button type="button" class="btn${agTeamValue()&&norm(agTeamValue())===norm(n)?' primary':''}" data-agpick="${esc(n)}">${esc(n)}${ours.has(n.toLowerCase())?' (us)':''}</button>`).join('')}</p>`; }
+    found=`<p class="note" style="margin:8px 0 4px">Read ${p.halves.length} half-inning${p.halves.length===1?'':'s'}. Which team are you scouting?</p><p style="display:flex;gap:8px;flex-wrap:wrap;margin:0">${p.teams.map(n=>`<button type="button" class="btn${!AG.both&&agTeamValue()&&norm(agTeamValue())===norm(n)?' primary':''}" data-agpick="${esc(n)}">${esc(n)}${ours.has(n.toLowerCase())?' (us)':''}</button>`).join('')}${p.teams.length===2&&!p.teams.some(n=>ours.has(n.toLowerCase()))?`<button type="button" class="btn${AG.both?' primary':''}" id="ag-both">Both teams</button>`:''}</p>${AG.both?`<p class="note" style="margin:6px 0 0">This game will be added to <b>${esc(p.teams[0])}</b>’s report and to <b>${esc(p.teams[1])}</b>’s report.</p>`:''}`; }
   const teamOpts=`<option value="">Choose a team…</option>${existing.map(n=>`<option value="${esc(n)}" ${AG.team===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new" ${AG.team==='__new'?'selected':''}>New team…</option>`;
   const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)';
   const form=`<section class="card" style="margin-top:24px"><h2>Add a game</h2>
@@ -1596,12 +1596,12 @@ function viewAddGame(){
     <p class="note" style="margin:0 0 6px">In GameChanger, open the game’s Plays, select all and copy. It should start with a line like “Top 1st - Team Name”.</p>
     <textarea id="ag-text" rows="9" style="${inp};width:100%;font-size:14px;line-height:1.4" placeholder="Top 1st - Team Name&#10;Single&#10;…">${esc(AG.text)}</textarea>
     ${found}
-    <label style="display:block;font-weight:600;margin:16px 0 4px">2. Team</label>
-    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><select id="ag-team" style="${inp};min-width:220px">${teamOpts}</select>${AG.team==='__new'?`<input id="ag-newteam" style="${inp};min-width:220px" placeholder="Team name, spelled like GameChanger" value="${esc(AG.newTeam)}">`:''}</p>
+    ${AG.both?'':`<label style="display:block;font-weight:600;margin:16px 0 4px">2. Team</label>`}
+    <p style="display:${AG.both?'none':'flex'};gap:8px;flex-wrap:wrap;margin:0"><select id="ag-team" style="${inp};min-width:220px">${teamOpts}</select>${AG.team==='__new'?`<input id="ag-newteam" style="${inp};min-width:220px" placeholder="Team name, spelled like GameChanger" value="${esc(AG.newTeam)}">`:''}</p>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px">
-      <label style="font-weight:600">3. Label<br><input id="ag-label" style="${inp};min-width:220px;font-weight:400" placeholder="vs Opponent" value="${esc(AG.label)}"></label>
+      <label style="font-weight:600;${AG.both?'display:none':''}">3. Label<br><input id="ag-label" style="${inp};min-width:220px;font-weight:400" placeholder="vs Opponent" value="${esc(AG.label)}"></label>
       <label style="font-weight:600">Date<br><input id="ag-date" style="${inp};width:110px;font-weight:400" placeholder="3/11" value="${esc(AG.date||todayMD())}"></label></div>
-    <p style="margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="ag-save" ${AG.busy?'disabled':''}>${AG.busy?'Saving…':'Add game'}</button><span id="ag-msg" class="${AG.msgCls}">${AG.msg}</span></p></section>`;
+    <p style="margin:18px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn primary" id="ag-save" ${AG.busy?'disabled':''}>${AG.busy?'Saving…':AG.both?'Add to both teams':'Add game'}</button><span id="ag-msg" class="${AG.msgCls}">${AG.msg}</span></p></section>`;
   return viewImport()+form+viewGameList();
 }
 function ours_lc(){ return ours().map(n=>n.toLowerCase()); }
@@ -1630,8 +1630,9 @@ function wireAddGame(){
   wireImport();
   const ta=$('#ag-text'); let tmr=null;
   if(ta) ta.oninput=()=>{ AG.text=ta.value; clearTimeout(tmr); tmr=setTimeout(()=>{ const p=agParse(); if(p&&p.ok&&!agTeamValue()){ const ex=(DATA&&DATA.teams||[]).map(t=>t.name); const hit=p.teams.find(n=>ex.some(x=>norm(x)===norm(n)))||p.teams.find(n=>!ours_lc().includes(n.toLowerCase())&&p.teams.length===2&&ours_lc().includes(p.teams.find(m=>m!==n).toLowerCase())); if(hit) agPick(hit,p); }
-      const pos=ta.selectionStart; render(); const t2=$('#ag-text'); if(t2){ t2.focus(); try{ t2.setSelectionRange(pos,pos); }catch(e){} } },400); };
-  app.querySelectorAll('[data-agpick]').forEach(b=>b.onclick=()=>{ agPick(b.dataset.agpick,agParse()); render(); });
+      AG.both=false; const pos=ta.selectionStart; render(); const t2=$('#ag-text'); if(t2){ t2.focus(); try{ t2.setSelectionRange(pos,pos); }catch(e){} } },400); };
+  app.querySelectorAll('[data-agpick]').forEach(b=>b.onclick=()=>{ AG.both=false; AG.label=''; agPick(b.dataset.agpick,agParse()); render(); });
+  const bo=$('#ag-both'); if(bo) bo.onclick=()=>{ AG.both=!AG.both; if(!AG.both){ AG.team=''; } render(); };
   const sel=$('#ag-team'); if(sel) sel.onchange=()=>{ AG.team=sel.value; render(); const n=$('#ag-newteam'); if(n) n.focus(); };
   const nt=$('#ag-newteam'); if(nt) nt.oninput=()=>{ AG.newTeam=nt.value; };
   const lb=$('#ag-label'); if(lb) lb.oninput=()=>{ AG.label=lb.value; };
@@ -1640,6 +1641,14 @@ function wireAddGame(){
     const team=agTeamValue(), p=agParse(), say=(t,c)=>{ AG.msg=t; AG.msgCls=c; render(); };
     if(!AG.text.trim()) return say('Paste the play-by-play first.','err');
     if(p&&!p.ok) return say('This play-by-play couldn’t be read. Check that you copied the whole game.','err');
+    if(AG.both&&p&&p.ok&&p.teams.length===2){
+      const ex=(DATA&&DATA.teams||[]).map(t=>t.name), names=p.teams.map(n=>ex.find(x=>norm(x)===norm(n))||n);
+      AG.busy=true; AG.date=AG.date||todayMD(); say('','note'); const saved=[];
+      try{ for(let k=0;k<2;k++){ await apiPost({action:'addGame',pin:AG.pin,team:names[k],label:'vs '+p.teams[1-k],date:AG.date.trim(),text:AG.text}); saved.push(names[k]); }
+        AG.text=''; AG.label=''; AG.date=''; AG.team=''; AG.newTeam=''; AG.both=false; AG.busy=false;
+        say(`Saved to both teams. Open the <a href="${esc(teamLink(names[0]))}">${esc(names[0])}</a> or <a href="${esc(teamLink(names[1]))}">${esc(names[1])}</a> report.`,'ok'); agRefreshAll(); }
+      catch(e){ AG.busy=false; say((saved.length?`Saved to ${esc(saved[0])}, then stopped: `:'')+esc(e.message||'Could not save.'),'err'); }
+      return; }
     if(!team) return say('Pick the team you’re scouting.','err');
     if(p&&p.ok&&!p.teams.some(n=>norm(n)===norm(team))&&!matchTeam(p.teams,team)) return say(`“${esc(team)}” isn’t in this play-by-play. It has ${p.teams.map(esc).join(' and ')}.`,'err');
     AG.busy=true; AG.date=AG.date||todayMD(); say('','note');
