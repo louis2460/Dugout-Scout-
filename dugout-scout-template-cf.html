@@ -283,7 +283,8 @@ body.signedin .agpinline{display:none}
 .lu-in{font:inherit;padding:7px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-sizing:border-box}
 .lu-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.lu-top label{font-weight:600}.lu-top .lu-in{font-weight:400;margin-top:3px}
 .lu-et,.lu-rt,.lu-list{border-collapse:collapse}.lu-et td,.lu-rt td,.lu-list td{padding:4px 6px;border-bottom:1px solid var(--line)}.lu-et th,.lu-rt th{text-align:left;font-size:13px;padding:2px 6px;color:var(--muted)}
-.lu-et .lu-in{width:auto}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
+.lu-et .lu-in{width:auto}.lu-et .lu-in.bad{border-color:#b3261e;background:#fdecea;color:#8a1c14;font-weight:700}
+.lu-warn{margin:12px 0 0;padding:10px 14px;border-left:4px solid #c98a00;background:#fff6dd;color:#4a3800}.lu-warn ul{margin:4px 0 0;padding-left:18px}.lu-good{margin:10px 0 0;color:#1b6b2a;font-weight:600}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
 .btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
 .lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;width:max-content;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
 .lu-sheet{position:relative;background:#fff;color:#111;font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
@@ -1798,6 +1799,18 @@ function luColor(){ const hb=document.querySelector('header.board'); const c=hb?
 function luPinBox(){ return (DATA&&DATA.accounts)||AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="lu-pin" type="password" autocomplete="off" class="lu-in" style="width:120px"></label>`; }
 function luPin(){ return AG.pin||($('#lu-pin')?$('#lu-pin').value.trim():''); }
 function luSay(m,c){ LU.msg=m; LU.cls=c||'note'; }
+const LU_FIELD=['P','C','1B','2B','3B','SS','LF','CF','RF'];
+function luCheck(L){ const msgs=[], dup=new Set(), by={};
+  L.spots.forEach((s,i)=>{ const p=String(s.pos||'').toUpperCase().trim(); if(!p||p==='EH') return; (by[p]=by[p]||[]).push(s.name||('spot '+(i<9?i+1:'F'))); });
+  Object.keys(by).forEach(p=>{ if(by[p].length>1){ dup.add(p); msgs.push(`<b>${esc(p)}</b> is listed ${by[p].length} times (${by[p].map(esc).join(', ')}).`); } });
+  const filled=L.spots.some(s=>s.name);
+  if(filled){ const miss=LU_FIELD.filter(p=>!by[p]); if(miss.length) msgs.push(`No one is at: <b>${miss.join(', ')}</b>.`);
+    const dh=L.spots.slice(0,9).some(s=>String(s.pos).toUpperCase()==='DH'), f=L.spots[9]&&L.spots[9].name;
+    if(dh&&!f) msgs.push('You have a DH, so put your pitcher in the <b>F</b> spot.');
+    if(f&&!dh) msgs.push('The <b>F</b> spot is filled, but no one in 1–9 is the DH.');
+    L.spots.forEach((s,i)=>{ if(s.name&&!s.pos) msgs.push(`${esc(s.name)} (${i<9?i+1:'F'}) has no position.`); }); }
+  return {dup,msgs,key:JSON.stringify(L.spots)}; }
+function luOk(go){ const c=luCheck(LU.draft); if(!c.msgs.length||LU.ack===c.key){ LU.ack=''; go(); return; } LU.ack=c.key; luSay('Check the lineup notes above. Click again to go ahead anyway.','err'); render(); }
 function luFocus(sel){ setTimeout(()=>{ const el=app.querySelector(sel); if(el){ el.focus(); if(el.select) el.select(); } },0); }
 
 function luList(R){
@@ -1820,10 +1833,10 @@ function luRosterEditor(){
 }
 function luEditor(R){
   const L=LU.draft, teams=(DATA.teams||[]).map(t=>t.name), opts=luSorted(R.players);
-  const used=new Set(L.spots.map(s=>s.name).filter(Boolean));
+  const used=new Set(L.spots.map(s=>s.name).filter(Boolean)), dupPos=luCheck(L).dup;
   const rows=L.spots.map((s,i)=>{ const lab=i<9?String(i+1):'F';
     const pl=`<input class="lu-in" data-lupl="${i}" list="lu-players" autocomplete="off" value="${s.name?esc((s.num?'#'+s.num+' ':'')+s.name):''}" placeholder="Type a name or number" style="width:230px">`;
-    const ps=`<input class="lu-in" data-lups="${i}" list="lu-pos" autocomplete="off" maxlength="3" value="${esc(s.pos)}" placeholder="Pos" style="width:70px;text-transform:uppercase">`;
+    const ps=`<input class="lu-in${dupPos.has(String(s.pos).toUpperCase())?' bad':''}" data-lups="${i}" list="lu-pos" autocomplete="off" maxlength="3" value="${esc(s.pos)}" placeholder="Pos" style="width:70px;text-transform:uppercase">`;
     const bt=`<select class="lu-in" data-lubt="${i}" tabindex="-1"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
     return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" tabindex="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" tabindex="-1" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
   const bench=luBench(L,R);
@@ -1833,6 +1846,7 @@ function luEditor(R){
   <span><span style="font-weight:600">We are</span><br><span class="seg" role="group" aria-label="Home or away"><button type="button" data-luside="home" aria-pressed="${L.side!=='away'}">Home</button><button type="button" data-luside="away" aria-pressed="${L.side==='away'}">Away</button></span></span></div>
   <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), press Tab, type the position, press Tab for the next hitter. You can also pick from the lists. Someone not on the roster can be typed in too. F is the 10th spot (your pitcher when you use a DH); leave it blank if you don’t need it.</p>
+  ${(()=>{ const c=luCheck(L); return c.msgs.length?`<div class="lu-warn"><b>Check the lineup</b><ul>${c.msgs.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:(L.spots.some(s=>s.name)?'<p class="lu-good">✓ Every position is filled once.</p>':''); })()}
   <p style="margin:10px 0 0"><b>Bench (${bench.length}):</b> ${bench.length?bench.map(p=>(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)).join(', '):'<span class="note">nobody</span>'}</p>
   <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('lineup')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><span class="lu-per"><b>Umpire cards per page:</b> <span class="seg" role="group" aria-label="Cards per page">${[2,3,4].map(n=>`<button type="button" data-luper="${n}" aria-pressed="${luPer()===n}">${n}</button>`).join('')}</span></span><button type="button" class="btn" id="lu-back">Back</button></p>
   <p class="note" style="margin:6px 0 0">You can print without saving. Save to keep it for every coach. Umpire cards: 2 or 3 per sheet print sideways, 4 per sheet print upright in a 2×2 grid. Cut along the gaps.</p>`;
@@ -1935,9 +1949,9 @@ function wireLineup(){
   app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lups; L.spots[i].pos=sl.value.toUpperCase().trim().slice(0,3); render(); luFocus(i<9?`[data-lupl="${i+1}"]`:'#lu-save'); });
   app.querySelectorAll('[data-lubt]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lubt].bats=sl.value; render(); });
   app.querySelectorAll('[data-luup],[data-ludn]').forEach(b=>b.onclick=()=>{ const i=+(b.dataset.luup||b.dataset.ludn), j=b.dataset.luup!=null?i-1:i+1; if(j<0||j>9) return; const t=L.spots[i]; L.spots[i]=L.spots[j]; L.spots[j]=t; render(); });
-  on('lu-save',()=>{ luSend({action:'saveLineup',lineup:L},j=>{ L.id=j.lineup.id; DATA.lineups=j.lineups||[]; luSay('Lineup saved. Every coach can open it now.','ok'); }); });
-  on('lu-pchart',()=>luPrint('chart'));
-  on('lu-pcard',()=>luPrint('card'));
+  on('lu-save',()=>luOk(()=>{ luSend({action:'saveLineup',lineup:L},j=>{ L.id=j.lineup.id; DATA.lineups=j.lineups||[]; luSay('Lineup saved. Every coach can open it now.','ok'); }); }));
+  on('lu-pchart',()=>luOk(()=>luPrint('chart')));
+  on('lu-pcard',()=>luOk(()=>luPrint('card')));
 }
 function render(){
   if(AUTH.need&&!signedIn()){ applyBrand(); head.innerHTML=''; app.innerHTML=viewLogin(); wireLogin(); return; }
