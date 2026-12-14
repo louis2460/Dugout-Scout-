@@ -283,7 +283,7 @@ body.signedin .agpinline{display:none}
 .lu-in{font:inherit;padding:7px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-sizing:border-box}
 .lu-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.lu-top label{font-weight:600}.lu-top .lu-in{font-weight:400;margin-top:3px}
 .lu-et,.lu-rt,.lu-list{border-collapse:collapse}.lu-et td,.lu-rt td,.lu-list td{padding:4px 6px;border-bottom:1px solid var(--line)}.lu-et th,.lu-rt th{text-align:left;font-size:13px;padding:2px 6px;color:var(--muted)}
-.lu-et .lu-in{width:auto}.lu-et .lu-in.bad{border-color:#b3261e;background:#fdecea;color:#8a1c14;font-weight:700}
+.lu-et .lu-in{width:auto}.lu-grip{cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-size:18px;padding:0 8px 0 2px;vertical-align:middle}.lu-grip:active{cursor:grabbing}.lu-et tr.lu-dragging{opacity:.45}.lu-et tr.lu-over-up td{box-shadow:inset 0 3px 0 var(--ink)}.lu-et tr.lu-over-dn td{box-shadow:inset 0 -3px 0 var(--ink)}.lu-et .lu-o{white-space:nowrap}.lu-et .lu-in.bad{border-color:#b3261e;background:#fdecea;color:#8a1c14;font-weight:700}
 .lu-warn{margin:12px 0 0;padding:10px 14px;border-left:4px solid #c98a00;background:#fff6dd;color:#4a3800}.lu-warn ul{margin:4px 0 0;padding-left:18px}.lu-good{margin:10px 0 0;color:#1b6b2a;font-weight:600}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
 .btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
 .lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;width:max-content;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
@@ -292,8 +292,8 @@ body.signedin .agpinline{display:none}
 .lu-chart{width:7.8in;height:10.25in;box-sizing:border-box;border:1.5px solid #222;padding:.12in .12in .06in;display:flex;flex-direction:column}
 .lu-title{display:flex;align-items:center;justify-content:space-between;gap:10px;height:.72in;border-bottom:1.5px solid #222}.lu-title img{height:.6in;width:auto;max-width:1in;object-fit:contain}.lu-title b{flex:1;text-align:center;font-size:40pt;line-height:1;color:var(--luc);letter-spacing:.5px}
 .lu-chart table{width:100%;border-collapse:collapse;table-layout:fixed;position:relative}.lu-chart td,.lu-chart th{border:1px solid #444;padding:0 3px;white-space:nowrap;overflow:hidden}
-.lu-chart th{font-size:11pt;color:var(--luc);height:.22in;text-align:center;background:#fff}.lu-ct .n{width:.32in;text-align:center}.lu-ct .ps{width:.42in;text-align:center}.lu-ct .lr{width:.36in;text-align:center}.lu-ct .ord,.lu-ct tr.st td.ord{width:.55in;line-height:1;text-align:center;font-size:36pt;color:var(--luc);font-weight:700;border-top:2px solid #444;border-bottom:2px solid #444}
-.lu-ct tr.st td{height:.33in;font-size:13pt;font-weight:700}.lu-ct tr.st td.big{font-size:22pt;line-height:1}.lu-ct tr.st .n,.lu-ct tr.st .ps,.lu-ct tr.st .lr{font-size:16pt}.lu-ct tr.sb td{height:.14in;line-height:1;font-size:8pt;font-weight:700}.lu-ct .sub{color:#222}
+.lu-chart th{font-size:11pt;color:var(--luc);height:.22in;text-align:center;background:#fff}.lu-ct .n{width:.32in;text-align:center}.lu-ct .ps{width:.42in;text-align:center}.lu-ct .lr{width:.36in;text-align:center}.lu-ct .ord,.lu-ct tr.st td.ord{width:.55in;line-height:1;text-align:center;font-size:calc(36pt*var(--lur,1));color:var(--luc);font-weight:700;border-top:2px solid #444;border-bottom:2px solid #444}
+.lu-ct tr.st td{height:calc(.33in*var(--lur,1));font-size:13pt;font-weight:700}.lu-ct tr.st td.big{font-size:calc(22pt*min(1,var(--lur,1)*1.15));line-height:1}.lu-ct tr.st .n,.lu-ct tr.st .ps,.lu-ct tr.st .lr{font-size:16pt}.lu-ct tr.sb td{height:calc(.14in*var(--lur,1));line-height:1;font-size:calc(8pt*min(1,var(--lur,1)*1.1));font-weight:700}.lu-ct .sub{color:#222}
 .lu-bt{margin-top:0}.lu-bt td{height:.15in;line-height:1;font-size:8.5pt;font-weight:700}.lu-bt .n{width:.32in;text-align:center}.lu-bt .bl{width:.55in;text-align:center;color:var(--luc);font-weight:700;font-size:13pt;vertical-align:middle}.lu-bt .bl span{display:inline-block;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-2px}
 .lu-coach{text-align:center;font-size:15pt;line-height:1.1;font-weight:700;padding:.03in 0;border-bottom:1px solid #444;border-left:1px solid #444;border-right:1px solid #444}
 .lu-all{display:grid;grid-template-columns:repeat(4,1fr);gap:0 .1in;padding:.04in .1in;font-size:11pt;line-height:1.2;font-weight:700;text-align:center;flex:1;align-content:start;border-left:1px solid #444;border-right:1px solid #444}.lu-all span{white-space:nowrap;overflow:hidden}
@@ -301,7 +301,7 @@ body.signedin .agpinline{display:none}
 .lu-foot{text-align:center;font-size:8pt;line-height:1.1;color:#444;padding-top:.02in;text-transform:none}
 .lu-cards{width:10.4in;height:7.85in;display:flex;gap:.4in;justify-content:center}
 .lu-cards.p3{gap:.12in}.lu-cards.p3 .lu-card{width:3.38in}.lu-cards.p3 .lu-ctitle b{font-size:17pt}.lu-cards.p3 .lu-ctitle img{height:.3in}.lu-cards.p3 .lu-odt td{font-size:10pt}.lu-cards.p3 .lu-odt th:nth-child(2),.lu-cards.p3 .lu-odt td:nth-child(2){width:1.2in}.lu-cards.p3 .lu-odt th:nth-child(3),.lu-cards.p3 .lu-odt td:nth-child(3){width:.65in}
-.lu-cards.p3 .lu-lt td{font-size:11.5pt}.lu-cards.p3 .lu-lt th:nth-child(3){width:1.3in}.lu-cards.p3 .lu-lt .o{width:.22in}.lu-cards.p3 .lu-lt .n{width:.3in}.lu-cards.p3 .lu-lt .ps{width:.34in}.lu-cards.p3 .lu-cbt td{font-size:10pt}.lu-cards.p3 .lu-cbt .n{width:.3in}.lu-cards.p3 .lu-band{font-size:16pt}.lu-cards.p3 .lu-lt th,.lu-cards.p3 .lu-cbt th{font-size:8.5pt}
+.lu-cards.p3 .lu-lt td{font-size:calc(11.5pt*min(1,var(--lur,1)*1.15))}.lu-cards.p3 .lu-lt th:nth-child(3){width:1.3in}.lu-cards.p3 .lu-lt .o{width:.22in}.lu-cards.p3 .lu-lt .n{width:.3in}.lu-cards.p3 .lu-lt .ps{width:.34in}.lu-cards.p3 .lu-cbt td{font-size:10pt}.lu-cards.p3 .lu-cbt .n{width:.3in}.lu-cards.p3 .lu-band{font-size:16pt}.lu-cards.p3 .lu-lt th,.lu-cards.p3 .lu-cbt th{font-size:8.5pt}
 .lu-cards.p4{width:7.9in;height:10.35in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;place-items:center}.lu-cards.p4 .lu-card{zoom:.655}
 .lu-per{display:inline-flex;gap:8px;align-items:center}
 .lu-card{position:relative;width:5in;height:7.85in;box-sizing:border-box;border:1.5px solid #222;display:flex;flex-direction:column}
@@ -309,7 +309,7 @@ body.signedin .agpinline{display:none}
 .lu-ctitle{display:flex;align-items:center;justify-content:space-between;height:.5in;padding:0 .08in;border-bottom:1px solid #444}.lu-ctitle img{height:.38in;width:auto;max-width:.7in;object-fit:contain}.lu-ctitle b{flex:1;text-align:center;font-size:24pt;color:var(--luc)}
 .lu-odt th{font-size:9pt;height:.18in}.lu-odt td{font-size:13pt;font-weight:700;text-align:center;height:.3in}.lu-odt th:nth-child(2),.lu-odt td:nth-child(2){width:1.6in}.lu-odt th:nth-child(3),.lu-odt td:nth-child(3){width:.9in}
 .lu-band{text-align:center;font-size:20pt;font-weight:700;line-height:1.1;border-left:1px solid #444;border-right:1px solid #444;color:var(--luc)}
-.lu-card th{text-align:center;background:#fff;color:var(--luc)}.lu-lt th,.lu-cbt th{font-size:10pt;height:.2in}.lu-lt td{height:.31in;font-size:14pt;font-weight:700}.lu-lt .o{width:.3in;text-align:center}.lu-lt .n{width:.36in;text-align:center}.lu-lt .ps{width:.42in;text-align:center}.lu-lt th:nth-child(3){width:1.75in}
+.lu-card th{text-align:center;background:#fff;color:var(--luc)}.lu-lt th,.lu-cbt th{font-size:10pt;height:.2in}.lu-lt td{height:calc(.31in*var(--lur,1));font-size:calc(14pt*min(1,var(--lur,1)*1.15));font-weight:700}.lu-lt .o{width:.3in;text-align:center}.lu-lt .n{width:.36in;text-align:center}.lu-lt .ps{width:.42in;text-align:center}.lu-lt th:nth-child(3){width:1.75in}
 .lu-lt .subs{padding:0;background:#ededed}.lu-lt .subs i{display:block;height:50%;border-bottom:1px solid #999}
 .lu-cbt td{height:.27in;font-size:13pt;font-weight:700}.lu-cbt .n{width:.36in;text-align:center}
 .lu-sign{margin-top:auto;padding:0 .3in .12in;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px;font-weight:700;font-size:13pt}.lu-sign i{border-bottom:1px solid #111;height:.3in}.lu-sign b{grid-column:1/3;text-align:center;font-size:10pt}
@@ -1790,7 +1790,8 @@ function luCan(k){ return typeof canDo==='function'?canDo(k):true; }
 function ourRoster(){ const r=(DATA&&DATA.ourRoster)||{}; return {players:Array.isArray(r.players)?r.players:[],coaches:r.coaches||''}; }
 function luSorted(list){ return list.slice().sort((a,b)=>(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999)||String(a.name).localeCompare(String(b.name))); }
 function luToday(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function luSpots(x){ const a=(x||[]).slice(0,10).map(s=>({num:s.num||'',name:s.name||'',pos:s.pos||'',bats:s.bats||''})); while(a.length<10) a.push({num:'',name:'',pos:'',bats:''}); return a; }
+function luSpots(x){ const a=(x||[]).slice(0,16).map(s=>({num:s.num||'',name:s.name||'',pos:s.pos||'',bats:s.bats||''})); while(a.length<10) a.push({num:'',name:'',pos:'',bats:''}); return a; }
+function luResize(L,n){ const F=L.spots[L.spots.length-1]; let bat=L.spots.slice(0,-1); while(bat.length<n) bat.push({num:'',name:'',pos:'',bats:''}); L.spots=bat.slice(0,n).concat([F]); }
 function luBlank(){ return {id:'',opp:'',date:luToday(),time:'',side:'home',spots:luSpots([])}; }
 function luDate(d){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):(d||''); }
 function luTime(t){ const m=/^(\d{1,2}):(\d{2})/.exec(t||''); if(!m) return t||''; let h=+m[1]; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m[2]+' '+ap; }
@@ -1801,14 +1802,14 @@ function luPin(){ return AG.pin||($('#lu-pin')?$('#lu-pin').value.trim():''); }
 function luSay(m,c){ LU.msg=m; LU.cls=c||'note'; }
 const LU_FIELD=['P','C','1B','2B','3B','SS','LF','CF','RF'];
 function luCheck(L){ const msgs=[], dup=new Set(), by={};
-  L.spots.forEach((s,i)=>{ const p=String(s.pos||'').toUpperCase().trim(); if(!p||p==='EH') return; (by[p]=by[p]||[]).push(s.name||('spot '+(i<9?i+1:'F'))); });
+  L.spots.forEach((s,i)=>{ const p=String(s.pos||'').toUpperCase().trim(); if(!p||p==='EH') return; (by[p]=by[p]||[]).push(s.name||('spot '+(i<L.spots.length-1?i+1:'F'))); });
   Object.keys(by).forEach(p=>{ if(by[p].length>1){ dup.add(p); msgs.push(`<b>${esc(p)}</b> is listed ${by[p].length} times (${by[p].map(esc).join(', ')}).`); } });
   const filled=L.spots.some(s=>s.name);
   if(filled){ const miss=LU_FIELD.filter(p=>!by[p]); if(miss.length) msgs.push(`No one is at: <b>${miss.join(', ')}</b>.`);
-    const dh=L.spots.slice(0,9).some(s=>String(s.pos).toUpperCase()==='DH'), f=L.spots[9]&&L.spots[9].name;
+    const dh=L.spots.slice(0,-1).some(s=>String(s.pos).toUpperCase()==='DH'), f=L.spots[L.spots.length-1].name;
     if(dh&&!f) msgs.push('You have a DH, so put your pitcher in the <b>F</b> spot.');
-    if(f&&!dh) msgs.push('The <b>F</b> spot is filled, but no one in 1–9 is the DH.');
-    L.spots.forEach((s,i)=>{ if(s.name&&!s.pos) msgs.push(`${esc(s.name)} (${i<9?i+1:'F'}) has no position.`); }); }
+    if(f&&!dh) msgs.push('The <b>F</b> spot is filled, but no one in the batting order is the DH.');
+    L.spots.forEach((s,i)=>{ if(s.name&&!s.pos) msgs.push(`${esc(s.name)} (${i<L.spots.length-1?i+1:'F'}) has no position.`); }); }
   return {dup,msgs,key:JSON.stringify(L.spots)}; }
 function luOk(go){ const c=luCheck(LU.draft); if(!c.msgs.length||LU.ack===c.key){ LU.ack=''; go(); return; } LU.ack=c.key; luSay('Check the lineup notes above. Click again to go ahead anyway.','err'); render(); }
 function luFocus(sel){ setTimeout(()=>{ const el=app.querySelector(sel); if(el){ el.focus(); if(el.select) el.select(); } },0); }
@@ -1834,18 +1835,19 @@ function luRosterEditor(){
 function luEditor(R){
   const L=LU.draft, teams=(DATA.teams||[]).map(t=>t.name), opts=luSorted(R.players);
   const used=new Set(L.spots.map(s=>s.name).filter(Boolean)), dupPos=luCheck(L).dup;
-  const rows=L.spots.map((s,i)=>{ const lab=i<9?String(i+1):'F';
+  const rows=L.spots.map((s,i)=>{ const lab=i<L.spots.length-1?String(i+1):'F';
     const pl=`<input class="lu-in" data-lupl="${i}" list="lu-players" autocomplete="off" value="${s.name?esc((s.num?'#'+s.num+' ':'')+s.name):''}" placeholder="Type a name or number" style="width:230px">`;
     const ps=`<input class="lu-in${dupPos.has(String(s.pos).toUpperCase())?' bad':''}" data-lups="${i}" list="lu-pos" autocomplete="off" maxlength="3" value="${esc(s.pos)}" placeholder="Pos" style="width:70px;text-transform:uppercase">`;
     const bt=`<select class="lu-in" data-lubt="${i}" tabindex="-1"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
-    return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" tabindex="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" tabindex="-1" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
+    return `<tr data-lurow="${i}"><td class="lu-o"><span class="lu-grip" data-lugrip="${i}" title="Drag to move" aria-label="Drag to move">⠿</span>${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td></tr>`; }).join('');
   const bench=luBench(L,R);
   const free=opts.filter(p=>!used.has(p.name));
   return `<datalist id="lu-players">${free.map(p=>`<option value="${esc((p.num?'#'+p.num+' ':'')+p.name)}">`).join('')}</datalist><datalist id="lu-pos">${LU_POS.map(x=>`<option value="${x}">`).join('')}</datalist><datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="lu-top"><label>Opponent<br><input id="lu-opp" class="lu-in" list="lu-teams" value="${esc(L.opp)}" placeholder="Yukon"></label><label>Date<br><input id="lu-date" class="lu-in" type="date" value="${esc(L.date)}"></label><label>Time<br><input id="lu-time" class="lu-in" type="time" value="${esc(L.time)}"></label>
+  <label>Hitters in the order<br><select id="lu-n" class="lu-in">${[9,10,11,12,13,14,15].map(n=>`<option value="${n}" ${L.spots.length-1===n?'selected':''}>${n}${n===9?'':' (scrimmage)'}</option>`).join('')}</select></label>
   <span><span style="font-weight:600">We are</span><br><span class="seg" role="group" aria-label="Home or away"><button type="button" data-luside="home" aria-pressed="${L.side!=='away'}">Home</button><button type="button" data-luside="away" aria-pressed="${L.side==='away'}">Away</button></span></span></div>
-  <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), press Tab, type the position, press Tab for the next hitter. You can also pick from the lists. Someone not on the roster can be typed in too. F is the 10th spot (your pitcher when you use a DH); leave it blank if you don’t need it.</p>
+  <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), press Tab, type the position, press Tab for the next hitter. You can also pick from the lists. Drag the ⠿ handle to move a hitter up or down. Someone not on the roster can be typed in too. F is the spot after the batting order (your pitcher when you use a DH). For a scrimmage, raise Hitters in the order and list the extras as EH; leave it blank if you don’t need it.</p>
   ${(()=>{ const c=luCheck(L); return c.msgs.length?`<div class="lu-warn"><b>Check the lineup</b><ul>${c.msgs.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:(L.spots.some(s=>s.name)?'<p class="lu-good">✓ Every position is filled once.</p>':''); })()}
   <p style="margin:10px 0 0"><b>Bench (${bench.length}):</b> ${bench.length?bench.map(p=>(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)).join(', '):'<span class="note">nobody</span>'}</p>
   <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('lineup')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><span class="lu-per"><b>Umpire cards per page:</b> <span class="seg" role="group" aria-label="Cards per page">${[2,3,4].map(n=>`<button type="button" data-luper="${n}" aria-pressed="${luPer()===n}">${n}</button>`).join('')}</span></span><button type="button" class="btn" id="lu-back">Back</button></p>
@@ -1859,13 +1861,13 @@ function viewLineup(){
 }
 function luSheets(L,R){
   const logo=brandLogo(), team=brandName(), home=L.side!=='away', opp=L.opp||'', bench=luBench(L,R);
-  const sty=`--luc:${luColor()};${logo?'--lulogo:url(&quot;'+esc(logo)+'&quot;)':''}`;
+  const sty=`--lur:${(10/L.spots.length).toFixed(3)};--luc:${luColor()};${logo?'--lulogo:url(&quot;'+esc(logo)+'&quot;)':''}`;
   const lg=logo?`<img src="${esc(logo)}" alt="">`:'';
   // ---- dugout chart
   const mine=s=>`<td class="n">${esc(s.num)}</td><td class="nm big">${esc(s.name)}</td><td class="ps">${esc(s.pos)}</td><td class="lr">${esc(s.bats)}</td>`;
   const blank='<td class="n"></td><td class="nm"></td><td class="ps"></td><td class="lr"></td>', sub='<td class="n"></td><td class="nm sub">SUB</td><td class="ps"></td><td class="lr"></td>';
-  const rows=L.spots.map((s,i)=>`<tr class="st">${home?blank:mine(s)}<td class="ord" rowspan="2">${i<9?i+1:'F'}</td>${home?mine(s):blank}</tr><tr class="sb">${sub}${sub}</tr>`).join('');
-  const bn=Math.max(6,Math.ceil(bench.length/2)), half=Math.ceil(bench.length/2);
+  const rows=L.spots.map((s,i)=>`<tr class="st">${home?blank:mine(s)}<td class="ord" rowspan="2">${i<L.spots.length-1?i+1:'F'}</td>${home?mine(s):blank}</tr><tr class="sb">${sub}${sub}</tr>`).join('');
+  const bn=Math.max(L.spots.length>10?Math.max(2,16-L.spots.length):6,Math.ceil(bench.length/2)), half=Math.ceil(bench.length/2);
   const bcell=p=>p?`<td class="n">${esc(p.num)}</td><td class="bnm">${esc(p.name)}</td>`:'<td class="n"></td><td class="bnm"></td>';
   const bmine=k=>bcell(k<half?bench[k]:null)+bcell(bench[half+k]), bblank=()=>bcell(null)+bcell(null);
   const brows=Array.from({length:bn},(_,k)=>`<tr>${home?bblank():bmine(k)}${k===0?`<td class="bl" rowspan="${bn}"><span>BENCH</span></td>`:''}${home?bmine(k):bblank()}</tr>`).join('');
@@ -1880,8 +1882,8 @@ function luSheets(L,R){
    <table class="lu-ls"><thead><tr><th></th>${[1,2,3,4,5,6,7,8,9].map(i=>`<th>${i}</th>`).join('')}<th>F</th></tr></thead><tbody><tr><td>${esc(awayName)}</td>${'<td></td>'.repeat(10)}</tr><tr><td>${esc(homeName)}</td>${'<td></td>'.repeat(10)}</tr></tbody></table>
    ${L.date||opp?`<div class="lu-foot">${opp?'vs '+esc(opp):''}${L.date?' · '+esc(luDate(L.date)):''}${L.time?' · '+esc(luTime(L.time)):''}</div>`:''}</div>`;
   // ---- umpire card (2 per landscape sheet)
-  const crow=(s,i)=>`<tr><td class="o">${i<9?i+1:'F'}</td><td class="n">${esc(s.num)}</td><td class="nm">${esc(s.name)}</td><td class="ps">${esc(s.pos)}</td><td class="subs"><i></i><i></i></td></tr>`;
-  const cb=Math.max(7,half), cbr=Array.from({length:cb},(_,k)=>`<tr>${bcell(k<half?bench[k]:null)}${bcell(bench[half+k])}</tr>`).join('');
+  const crow=(s,i)=>`<tr><td class="o">${i<L.spots.length-1?i+1:'F'}</td><td class="n">${esc(s.num)}</td><td class="nm">${esc(s.name)}</td><td class="ps">${esc(s.pos)}</td><td class="subs"><i></i><i></i></td></tr>`;
+  const cb=Math.max(L.spots.length>10?Math.max(2,17-L.spots.length):7,half), cbr=Array.from({length:cb},(_,k)=>`<tr>${bcell(k<half?bench[k]:null)}${bcell(bench[half+k])}</tr>`).join('');
   const card=`<div class="lu-card"><div class="lu-wm"></div><div class="lu-ctitle">${lg}<b>${esc(team)}</b>${lg}</div>
    <table class="lu-odt"><thead><tr><th>OPPONENT</th><th>DATE</th><th>TIME</th></tr></thead><tbody><tr><td>${esc(opp)}</td><td>${esc(luDate(L.date))}</td><td>${esc(luTime(L.time))}</td></tr></tbody></table>
    <div class="lu-band">LINEUP</div><table class="lu-lt"><thead><tr><th class="o"></th><th class="n">#</th><th>NAME</th><th class="ps">POS</th><th>SUBSTITUTIONS</th></tr></thead><tbody>${L.spots.map(crow).join('')}</tbody></table>
@@ -1929,6 +1931,7 @@ function wireLineup(){
   const oi=$('#lu-opp'); if(oi) oi.onchange=()=>{ L.opp=oi.value.trim(); render(); };
   const di=$('#lu-date'); if(di) di.onchange=()=>{ L.date=di.value; render(); };
   const ti=$('#lu-time'); if(ti) ti.onchange=()=>{ L.time=ti.value; render(); };
+  const nn=$('#lu-n'); if(nn) nn.onchange=()=>{ const n=+nn.value, drop=L.spots.slice(n,-1).filter(x=>x.name).length; luResize(L,n); luSay(drop?`Took ${drop} hitter${drop===1?'':'s'} off the end of the order.`:''); render(); };
   app.querySelectorAll('[data-luside]').forEach(b=>b.onclick=()=>{ L.side=b.dataset.luside; render(); });
   app.querySelectorAll('[data-lupl]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lupl, s=L.spots[i], v=sl.value.trim();
     if(!v){ Object.assign(s,{num:'',name:'',pos:'',bats:''}); luSay(''); render(); return; }
@@ -1941,14 +1944,19 @@ function wireLineup(){
     if(!p&&many){ luSay(many+' players match “'+esc(name)+'”. Type more of the name or the number.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
     if(!p&&m&&!name){ luSay('No player wears #'+esc(num)+' on your roster.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
     const nm=p?p.name:name, other=L.spots.findIndex((x,k)=>k!==i&&x.name&&low(x.name)===low(nm));
-    if(other>=0){ luSay(esc(nm)+' is already batting '+(other<9?other+1:'F')+'.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
+    if(other>=0){ luSay(esc(nm)+' is already batting '+(other<L.spots.length-1?other+1:'F')+'.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
     s.name=nm; s.num=p?p.num:(num||''); s.bats=p?p.bats:s.bats; if(!s.pos&&p&&LU_POS.includes((p.pos||'').split(/[\/,\s]/)[0])) s.pos=(p.pos||'').split(/[\/,\s]/)[0];
     luSay(''); render(); luFocus(`[data-lups="${i}"]`); });
   app.querySelectorAll('[data-lupl],[data-lups]').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); if(el.value===el.defaultValue) luFocus(el.dataset.lupl!=null?`[data-lups="${el.dataset.lupl}"]`:`[data-lupl="${+el.dataset.lups+1}"]`); } }));
   app.querySelectorAll('[data-luper]').forEach(b=>b.onclick=()=>{ store.set('dugoutscout.luper',+b.dataset.luper); render(); });
-  app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lups; L.spots[i].pos=sl.value.toUpperCase().trim().slice(0,3); render(); luFocus(i<9?`[data-lupl="${i+1}"]`:'#lu-save'); });
+  app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lups; L.spots[i].pos=sl.value.toUpperCase().trim().slice(0,3); render(); luFocus(i<L.spots.length-1?`[data-lupl="${i+1}"]`:'#lu-save'); });
   app.querySelectorAll('[data-lubt]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lubt].bats=sl.value; render(); });
-  app.querySelectorAll('[data-luup],[data-ludn]').forEach(b=>b.onclick=()=>{ const i=+(b.dataset.luup||b.dataset.ludn), j=b.dataset.luup!=null?i-1:i+1; if(j<0||j>9) return; const t=L.spots[i]; L.spots[i]=L.spots[j]; L.spots[j]=t; render(); });
+  app.querySelectorAll('[data-lugrip]').forEach(g=>g.onpointerdown=e=>{ e.preventDefault(); const from=+g.dataset.lugrip, rows=[...app.querySelectorAll('tr[data-lurow]')], src=rows[from]; let to=from;
+    src.classList.add('lu-dragging'); try{ g.setPointerCapture(e.pointerId); }catch(x){}
+    const mv=ev=>{ const el=document.elementFromPoint(ev.clientX,ev.clientY), tr=el&&el.closest('tr[data-lurow]'); rows.forEach(x=>x.classList.remove('lu-over-up','lu-over-dn')); if(!tr) return; to=+tr.dataset.lurow; if(to!==from) tr.classList.add(to<from?'lu-over-up':'lu-over-dn'); };
+    const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); rows.forEach(x=>x.classList.remove('lu-over-up','lu-over-dn','lu-dragging'));
+      if(to!==from){ const [m]=L.spots.splice(from,1); L.spots.splice(to,0,m); luSay(''); render(); } };
+    g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); });
   on('lu-save',()=>luOk(()=>{ luSend({action:'saveLineup',lineup:L},j=>{ L.id=j.lineup.id; DATA.lineups=j.lineups||[]; luSay('Lineup saved. Every coach can open it now.','ok'); }); }));
   on('lu-pchart',()=>luOk(()=>luPrint('chart')));
   on('lu-pcard',()=>luOk(()=>luPrint('card')));
