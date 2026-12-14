@@ -1,0 +1,14 @@
+{
+  "id": "scout-demo.html",
+  "name": "Dugout Scout Demo",
+  "short_name": "DS Demo",
+  "start_url": "scout-demo.html",
+  "scope": "scout-demo.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f5155",
+  "icons": [
+    { "src": "ds-demo-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ds-demo-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
