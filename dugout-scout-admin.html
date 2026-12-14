@@ -107,6 +107,7 @@ function render(){
     <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, and how many teams and games each school has. It can’t open scouting reports, rosters, notes or playbooks. Everything you change here shows up in that school’s Recent activity.</p>
     ${S.schools ? S.schools.map(viewSchool).join('') : '<p class="note">Loading schools…</p>'}
     ${viewAdd()}
+    ${viewAdmins()}
     ${viewPw()}
   </div></main>`;
   wireMain();
@@ -190,6 +191,32 @@ function viewAdd(){
     ${a ? `<p class="note" style="margin:6px 0 0">Next: ask Claude to “make the Cloudflare page for school id <b>${esc(a)}</b>”, upload it to GitHub as scout-${esc(a)}.html, then send the link to their coach. The first person to open Settings creates the PINs.</p>` : ''}
   </details></section>`;
 }
+function viewAdmins(){
+  const A = S.admins;
+  let list = '';
+  if (S.admOpen) {
+    if (!A) list = '<p class="note">Loading…</p>';
+    else list = `<table style="margin-top:6px"><thead><tr><th>Name</th><th class="hide-sm">Last signed in</th><th></th></tr></thead><tbody>` +
+      A.list.map(x => `<tr><td>${esc(x.name)}${x.id === A.meId ? ' <span class="note">(you)</span>' : ''}${x.locked ? ' <span class="tag lock">Locked out</span>' : ''}</td><td class="hide-sm">${when(x.seen)}</td>
+        <td class="act">${x.id === A.meId ? '' : S.admConfirm === x.id
+          ? `<span class="note">Remove ${esc(x.name)}?</span> <button class="btn sm danger" data-admdel="${x.id}">Remove</button> <button class="btn sm" data-admcancel="1">Cancel</button>`
+          : `<button class="btn sm" data-admask="${x.id}">Remove</button>`}</td></tr>`).join('') + '</tbody></table>';
+  }
+  return `<section class="card"><details ${S.admOpen ? 'open' : ''} id="adm-d"><summary>Admins</summary>
+    <p class="note" style="margin:8px 0 6px">Every admin can do everything on this page, including adding and removing admins. Each admin’s changes show in a school’s Recent activity under their own name. Let your schools know who the admins are.</p>
+    ${list}
+    <h3>Add an admin</h3>
+    <div class="grid2"><label>Their name<input id="adm-name" autocomplete="off"></label><label>Temporary password<input id="adm-pw" type="text" autocomplete="off" spellcheck="false"></label></div>
+    <p class="note" style="margin:-4px 0 10px">At least 10 characters. Give it to them yourself, in person or by text, and have them change it right away under <b>Change your admin password</b>.</p>
+    <button class="btn primary" id="adm-go">Add admin</button>
+    <p class="${S.admCls || 'note'}" style="margin:10px 0 0">${S.admMsg || ''}</p>
+  </details></section>`;
+}
+async function loadAdmins(){
+  try { const j = await call({ action: 'adminListAdmins' }); S.admins = { meId: j.meId, list: j.admins }; }
+  catch (e) { S.admins = { meId: 0, list: [] }; S.admCls = 'err'; S.admMsg = esc(e.message); }
+  render();
+}
 function viewPw(){
   return `<section class="card"><details ${S.pwOpen ? 'open' : ''} id="pw-d"><summary>Change your admin password</summary>
     <div style="margin-top:10px"><label>Current password<input id="pw-old" type="password" autocomplete="current-password"></label>
@@ -233,6 +260,21 @@ function wireMain(){
   });
   const ad = $('#add-d'); if (ad) ad.ontoggle = () => { S.addOpen = ad.open; };
   const pd = $('#pw-d'); if (pd) pd.ontoggle = () => { S.pwOpen = pd.open; };
+  const md = $('#adm-d'); if (md) md.ontoggle = () => { if (S.admOpen === md.open) return; S.admOpen = md.open; if (md.open) { S.admins = null; render(); loadAdmins(); } };
+  document.querySelectorAll('[data-admask]').forEach(b => b.onclick = () => { S.admConfirm = +b.dataset.admask; S.admMsg = ''; render(); });
+  document.querySelectorAll('[data-admcancel]').forEach(b => b.onclick = () => { S.admConfirm = null; render(); });
+  document.querySelectorAll('[data-admdel]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await call({ action: 'adminRemoveAdmin', id: +b.dataset.admdel }); S.admConfirm = null; S.admCls = 'okmsg'; S.admMsg = 'Removed. Their admin sign-in stopped working right away.'; }
+    catch (e) { S.admCls = 'err'; S.admMsg = esc(e.message); }
+    loadAdmins();
+  });
+  const mg = $('#adm-go'); if (mg) mg.onclick = async () => {
+    const name = $('#adm-name').value.trim(), pw = $('#adm-pw').value;
+    mg.disabled = true;
+    try { await call({ action: 'adminAddAdmin', name, password: pw }); S.admCls = 'okmsg'; S.admMsg = 'Added <b>' + esc(name) + '</b>. They sign in on this same page with their name and the temporary password.'; loadAdmins(); }
+    catch (e) { S.admCls = 'err'; S.admMsg = esc(e.message); render(); $('#adm-name').value = name; $('#adm-pw').value = pw; }
+  };
   const ag = $('#add-go'); if (ag) ag.onclick = async () => {
     const id = $('#add-id').value.trim().toLowerCase(), name = $('#add-name').value.trim();
     ag.disabled = true;
