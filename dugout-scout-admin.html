@@ -120,13 +120,13 @@ function viewSignIn(){
 }
 function wireSignIn(){
   const go = async () => {
-    const setup = S.screen === 'setup', name = $('#si-name').value.trim(), pw = $('#si-pw').value;
+    const setup = S.screen === 'setup', name = $('#si-name').value.trim(), pw = $('#si-pw').value, code = $('#su-code') ? $('#su-code').value.trim() : '';
     S.lastName = name;
     if (!name || !pw) { S.msg = 'Type your name and password.'; render(); return; }
     if (setup && pw !== $('#si-pw2').value) { S.msg = 'The two passwords don’t match.'; render(); return; }
     S.busy = true; S.msg = ''; render();
     try {
-      const j = await call(setup ? { action: 'adminSetup', setupCode: $('#su-code') ? $('#su-code').value : '', name, password: pw } : { action: 'adminLogin', name, password: pw });
+      const j = await call(setup ? { action: 'adminSetup', setupCode: code, name, password: pw } : { action: 'adminLogin', name, password: pw });
       S.token = j.token; store.set(j.token); S.name = j.name; S.busy = false; S.screen = 'main'; render(); loadSchools();
     } catch (e) { S.busy = false; S.msg = e.message; render(); }
   };
