@@ -1534,7 +1534,6 @@ function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.
   <p class="psel-row"><span class="psel-lab">Quick picks</span>${Object.keys(PRINT_PRESETS).map(k=>`<button type="button" class="btn${preset===k?' primary':''}" data-ppreset="${k}">${esc(PRINT_PRESETS[k].label)}</button>`).join('')}</p>
   ${customRow(PS,on)}
   <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
-  <p class="psel-row"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-phead ${PS.head?'checked':''}> Team name at the top of every page</label></p>
   ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
   ${on.has('cards')||on.has('sprayone')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts page and hitter cards)</span></summary>
     <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" data-phall>All</button><button type="button" class="btn" data-phnone>None</button></p>
@@ -1544,7 +1543,6 @@ function wirePrintSel(){ const t=teamObj(); if(!t) return;
   app.querySelectorAll('[data-ppreset]').forEach(b=>b.onclick=()=>setPrintSel({parts:PRINT_PRESETS[b.dataset.ppreset].parts.slice()}));
   app.querySelectorAll('[data-ppart]').forEach(c=>c.onchange=()=>{ const on=new Set(printSel().parts); if(c.checked) on.add(c.dataset.ppart); else on.delete(c.dataset.ppart); setPrintSel({parts:PRINT_PARTS.map(x=>x[0]).filter(k=>on.has(k))}); });
   app.querySelectorAll('[data-pper]').forEach(b=>b.onclick=()=>setPrintSel({per:+b.dataset.pper}));
-  const ph=app.querySelector('[data-phead]'); if(ph) ph.onchange=()=>setPrintSel({head:ph.checked});
   const d=document.getElementById('psel-hit'); if(d) d.ontoggle=()=>{ PSOPEN=d.open; };
   app.querySelectorAll('[data-phit]').forEach(c=>c.onchange=()=>{ const sk=new Set(printSkip(t)); if(c.checked) sk.delete(c.dataset.phit); else sk.add(c.dataset.phit); PSOPEN=true; setPrintSkip(t,[...sk]); });
   const a=app.querySelector('[data-phall]'); if(a) a.onclick=()=>{ PSOPEN=true; setPrintSkip(t,[]); };
@@ -1584,7 +1582,7 @@ function viewPrint(M){
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
   ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
   state=keep; let res=ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
-  if(PS.head){ const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+  { const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
     const PH=`<div class="phead">${lg?`<img src="${esc(lg)}" alt="">`:''}<b>${esc(brandName())}</b><span>Scouting report: <b>${esc(t.name)}</b></span><span class="phd">Printed ${esc(dt)}</span></div>`;
     res=res.replace(/<div class="print-page(?! first| lead)([^"]*)"([^>]*)>/g,(m,c,rest)=>`<div class="print-page withhead${c}"${rest}>${PH}`); }
   return res;
