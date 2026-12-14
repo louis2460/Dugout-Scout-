@@ -249,7 +249,7 @@ body.signedin .agpinline{display:none}
 .gpick .gchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
 .psel{margin-top:12px}.psel-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.psel-lab{font-weight:600;min-width:160px}
 .psel-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin:0 0 14px}.psel-parts label,.psel-hits label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.psel summary{cursor:pointer}.psel-hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:8px}
+.psel summary{cursor:pointer}.pcpick{display:inline-flex}.pcpick .btn{border-radius:0}.pcpick .pcdel{padding-left:9px;padding-right:9px;margin-left:-1px}.pcsave{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.pcsave input{font:inherit;padding:7px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:200px}.pcsave input.bad{border-color:#b3261e}.btn.ghostlink{background:none;border-style:dashed}.psel-hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:8px}
 .hc-chart{margin:6px 0 0}.hc-chart svg{width:100%;max-height:220px}.hc1 .hc-chart svg{max-height:420px}
 @media print{
   .hc4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
@@ -1496,11 +1496,31 @@ function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArra
 function setPrintSel(o){ store.set(PSKEY,Object.assign(printSel(),o)); render(); }
 function printSkip(t){ return ((store.get(PHKEY,{})||{})[pskey(t)])||[]; }
 function setPrintSkip(t,list){ const all=store.get(PHKEY,{})||{}; if(list.length) all[pskey(t)]=list; else delete all[pskey(t)]; store.set(PHKEY,all); render(); }
+
+const PCKEY='dugoutscout.printcustom'; let PCSAVE=false, PCNAME='';
+function printCustom(){ const v=store.get(PCKEY,[]); return Array.isArray(v)?v.filter(x=>x&&x.name&&Array.isArray(x.parts)):[]; }
+function setPrintCustom(list){ store.set(PCKEY,list.slice(0,8)); render(); }
+function customRow(PS,on){ const C=printCustom();
+  const same=x=>x.parts.length===on.size&&x.parts.every(k=>on.has(k))&&(+x.per||9)===PS.per;
+  const btns=C.map((x,i)=>`<span class="pcpick"><button type="button" class="btn${same(x)?' primary':''}" data-pcustom="${i}">${esc(x.name)}</button><button type="button" class="btn pcdel" data-pcdel="${i}" title="Remove ${esc(x.name)}" aria-label="Remove ${esc(x.name)}">×</button></span>`).join('');
+  const save=!PS.parts.length?'':PCSAVE?`<span class="pcsave"><input id="pc-name" maxlength="30" placeholder="Name it, e.g. Bench coach" value="${esc(PCNAME)}"><button type="button" class="btn primary" id="pc-go">Save</button><button type="button" class="btn" id="pc-cancel">Cancel</button></span>`
+    :(C.some(same)?'':`<button type="button" class="btn ghostlink" id="pc-open">+ Save these choices as my quick pick</button>`);
+  return (btns||save)?`<p class="psel-row"><span class="psel-lab">My quick picks</span>${btns}${save}</p>`:''; }
+function wirePrintCustom(){
+  app.querySelectorAll('[data-pcustom]').forEach(b=>b.onclick=()=>{ const x=printCustom()[+b.dataset.pcustom]; if(x) setPrintSel({parts:x.parts.slice(),per:+x.per||9}); });
+  app.querySelectorAll('[data-pcdel]').forEach(b=>b.onclick=()=>{ const C=printCustom(); C.splice(+b.dataset.pcdel,1); setPrintCustom(C); });
+  const o=document.getElementById('pc-open'); if(o) o.onclick=()=>{ PCSAVE=true; PCNAME=''; render(); setTimeout(()=>{ const i=document.getElementById('pc-name'); if(i) i.focus(); },0); };
+  const c=document.getElementById('pc-cancel'); if(c) c.onclick=()=>{ PCSAVE=false; render(); };
+  const n=document.getElementById('pc-name'); if(n){ n.oninput=()=>{ PCNAME=n.value; }; n.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const g=document.getElementById('pc-go'); if(g) g.click(); } }; }
+  const g=document.getElementById('pc-go'); if(g) g.onclick=()=>{ const name=(PCNAME||'').trim().slice(0,30); if(!name){ n.focus(); n.classList.add('bad'); return; }
+    const PS=printSel(), C=printCustom().filter(x=>x.name.toLowerCase()!==name.toLowerCase()); C.push({name,parts:PS.parts.slice(),per:PS.per}); PCSAVE=false; setPrintCustom(C); };
+}
 function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.parts), skip=new Set(printSkip(t));
   const preset=Object.keys(PRINT_PRESETS).find(k=>{ const P=PRINT_PRESETS[k].parts; return P.length===on.size&&P.every(x=>on.has(x)); });
   const nh=names.filter(n=>!skip.has(n)).length;
   return `<section class="card print-hide psel"><h2 style="margin:0 0 10px">What to print</h2>
   <p class="psel-row"><span class="psel-lab">Quick picks</span>${Object.keys(PRINT_PRESETS).map(k=>`<button type="button" class="btn${preset===k?' primary':''}" data-ppreset="${k}">${esc(PRINT_PRESETS[k].label)}</button>`).join('')}</p>
+  ${customRow(PS,on)}
   <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
   ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
   ${on.has('cards')||on.has('sprayone')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts page and hitter cards)</span></summary>
@@ -1515,6 +1535,7 @@ function wirePrintSel(){ const t=teamObj(); if(!t) return;
   app.querySelectorAll('[data-phit]').forEach(c=>c.onchange=()=>{ const sk=new Set(printSkip(t)); if(c.checked) sk.delete(c.dataset.phit); else sk.add(c.dataset.phit); PSOPEN=true; setPrintSkip(t,[...sk]); });
   const a=app.querySelector('[data-phall]'); if(a) a.onclick=()=>{ PSOPEN=true; setPrintSkip(t,[]); };
   const no=app.querySelector('[data-phnone]'); if(no) no.onclick=()=>{ PSOPEN=true; setPrintSkip(t,PSNAMES.slice()); };
+  wirePrintCustom();
   const pb=document.getElementById('printnow'); if(pb&&!printSel().parts.length) pb.disabled=true; }
 function viewPrint(M){
   const keep=Object.assign({},state); state={game:'all',hitter:'all',runner:'all'};
