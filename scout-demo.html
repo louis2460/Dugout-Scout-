@@ -2027,9 +2027,33 @@ function demoTidy(){
   const h=(location.hash||'').slice(1); if(h==='addgame'||h==='settings'){ location.replace('#'); return; }
   document.querySelectorAll('a[href="#addgame"],a[href="#settings"]').forEach(a=>{ const box=a.closest('section.card'); if(box&&/Adding games/.test(box.textContent)) box.style.display='none'; else a.style.display='none'; });
   document.querySelectorAll('button').forEach(b=>{ if(DEMO_HIDE_BTN.test((b.textContent||'').trim())) b.style.display='none'; });
-  const app=document.getElementById('app'); if(app&&!document.getElementById('demo-bar')){ const d=document.createElement('div'); d.id='demo-bar'; d.className='pastseason'; d.style.margin='0 0 14px';
-    d.innerHTML='<b>Demo.</b>&nbsp;Sample teams with made-up players. Look around every tab and printout. Adding and editing are turned off. Want this for your team? Contact us to set it up.';
-    app.prepend(d); }
+  const app=document.getElementById('app'); if(app&&!document.getElementById('demo-bar')){ const d=document.createElement('div'); d.id='demo-bar'; d.style.margin='0 0 14px';
+    d.innerHTML=demoBarHTML(); app.prepend(d); wireDemoBar(); }
+}
+const DC={open:false,sent:false,busy:false,msg:''};
+const dIn='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box;margin-top:4px';
+function demoBarHTML(){
+  let h='<div class="pastseason" style="margin:0"><span><b>Demo.</b>&nbsp;Sample teams with made-up players. Look around every tab and printout. Adding and editing are turned off.</span>'
+    +(DC.sent?'<span><b>Thanks! We got your message and will be in touch.</b></span>':'<span>Want this for your team?</span> <button type="button" class="btn sm" id="dc-open">'+(DC.open?'Close':'Contact us')+'</button>')+'</div>';
+  if(DC.open&&!DC.sent) h+='<section class="card" style="margin:10px 0 0;max-width:560px"><h2 style="margin:0 0 4px">Contact us</h2><p class="note" style="margin:0 0 12px">Tell us a little about your team and we’ll get back to you by email.</p>'
+    +'<label style="font-weight:600;display:block;margin-bottom:10px">Your name<input id="dc-name" autocomplete="name" style="'+dIn+'"></label>'
+    +'<label style="font-weight:600;display:block;margin-bottom:10px">School or team<input id="dc-school" autocomplete="organization" style="'+dIn+'"></label>'
+    +'<label style="font-weight:600;display:block;margin-bottom:10px">Email<input id="dc-email" type="email" autocomplete="email" style="'+dIn+'"></label>'
+    +'<label style="font-weight:600;display:block;margin-bottom:10px">Message (optional)<textarea id="dc-msg" rows="3" style="'+dIn+'"></textarea></label>'
+    +'<input id="dc-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">'
+    +'<button type="button" class="btn primary" id="dc-send" '+(DC.busy?'disabled':'')+'>'+(DC.busy?'Sending…':'Send')+'</button>'
+    +'<p id="dc-note" class="'+(DC.msg?'err':'note')+'" style="margin:10px 0 0">'+(DC.msg?esc(DC.msg):'We only use your email to reply to you.')+'</p></section>';
+  return h;
+}
+function redrawDemoBar(keep){ const d=document.getElementById('demo-bar'); if(!d) return; d.innerHTML=demoBarHTML(); wireDemoBar(); if(keep) Object.keys(keep).forEach(k=>{ const e=document.getElementById(k); if(e) e.value=keep[k]; }); }
+function wireDemoBar(){
+  const o=document.getElementById('dc-open'); if(o) o.onclick=()=>{ DC.open=!DC.open; DC.msg=''; redrawDemoBar(); };
+  const s=document.getElementById('dc-send'); if(s) s.onclick=async()=>{
+    const v=id=>(document.getElementById(id)||{}).value||''; const keep={'dc-name':v('dc-name'),'dc-school':v('dc-school'),'dc-email':v('dc-email'),'dc-msg':v('dc-msg')};
+    DC.busy=true; DC.msg=''; redrawDemoBar(keep);
+    try{ const res=await fetch(API.split('?')[0]+'?contact',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:keep['dc-name'],school:keep['dc-school'],email:keep['dc-email'],message:keep['dc-msg'],website:v('dc-web')})});
+      const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not send. Try again.'); DC.sent=true; DC.open=false; DC.busy=false; redrawDemoBar(); }
+    catch(e){ DC.busy=false; DC.msg=e.message||'Could not send. Try again.'; redrawDemoBar(keep); } };
 }
 try{ const _demoRender=render; render=function(){ const r=_demoRender.apply(this,arguments); try{ demoTidy(); }catch(e){} return r; }; }catch(e){}
 try{ demoTidy(); new MutationObserver(()=>{ try{ demoTidy(); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){}

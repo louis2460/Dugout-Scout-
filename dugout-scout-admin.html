@@ -104,7 +104,8 @@ function render(){
   if (S.screen === 'loading') { app.innerHTML = head + '<main><p class="note wrap">Loading…</p></main>'; return; }
   if (S.screen === 'setup' || S.screen === 'login') { app.innerHTML = head + `<main>${viewSignIn()}</main>`; wireSignIn(); return; }
   app.innerHTML = head + `<main><div class="wrap">
-    <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, and how many teams and games each school has. It can’t open scouting reports, rosters, notes or playbooks. Everything you change here shows up in that school’s Recent activity.</p>
+    <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, and how many teams and games each school has. It can’t open scouting reports, rosters, notes or playbooks. Contact requests from the demo show up here too. Everything you change here shows up in that school’s Recent activity.</p>
+    ${viewRequests()}
     ${S.schools ? S.schools.map(viewSchool).join('') : '<p class="note">Loading schools…</p>'}
     ${viewAdd()}
     ${viewAdmins()}
@@ -191,6 +192,26 @@ function viewAdd(){
     ${a ? `<p class="note" style="margin:6px 0 0">Next: ask Claude to “make the Cloudflare page for school id <b>${esc(a)}</b>”, upload it to GitHub as scout-${esc(a)}.html, then send the link to their coach. The first person to open Settings creates the PINs.</p>` : ''}
   </details></section>`;
 }
+function viewRequests(){
+  const n = S.newRequests || 0, R = S.requests;
+  let list = '';
+  if (S.reqOpen) {
+    if (!R) list = '<p class="note">Loading…</p>';
+    else if (!R.length) list = '<p class="note" style="margin:8px 0 0">No requests yet. When someone fills in <b>Contact us</b> on the demo, it shows up here.</p>';
+    else list = R.map(r => `<div style="border-top:1px solid var(--line);padding:10px 0;${r.done ? 'opacity:.6' : ''}">
+        <div class="row" style="justify-content:space-between"><b>${esc(r.name)}${r.school ? ' · ' + esc(r.school) : ''}</b><span class="note">${new Date(r.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div>
+        <div><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.done ? ' <span class="tag off">Done</span>' : ' <span class="tag reset">New</span>'}</div>
+        ${r.message ? `<p style="margin:6px 0;white-space:pre-wrap">${esc(r.message)}</p>` : ''}
+        <div class="row" style="margin-top:6px"><button class="btn sm" data-reqdone="${r.id}" data-to="${r.done ? 0 : 1}">${r.done ? 'Mark as new' : 'Mark done'}</button>
+          ${S.reqConfirm === r.id ? `<button class="btn sm danger" data-reqdel="${r.id}">Delete for good</button> <button class="btn sm" data-reqcancel="1">Cancel</button>` : `<button class="btn sm" data-reqask="${r.id}">Delete</button>`}</div></div>`).join('');
+  }
+  return `<section class="card"><details ${S.reqOpen ? 'open' : ''} id="req-d"><summary>Contact requests ${n ? `<span class="badge warn" style="margin-left:6px">${n} new</span>` : ''}</summary>${list}</details></section>`;
+}
+async function loadRequests(){
+  try { const j = await call({ action: 'adminListRequests' }); S.requests = j.requests; S.newRequests = j.requests.filter(r => !r.done).length; }
+  catch (e) { S.requests = []; }
+  render();
+}
 function viewAdmins(){
   const A = S.admins;
   let list = '';
@@ -225,7 +246,7 @@ function viewPw(){
 }
 
 async function loadSchools(){
-  try { const j = await call({ action: 'adminOverview' }); S.name = j.me.name; S.schools = j.schools; render(); for (const id of Object.keys(S.open)) loadDetail(id); }
+  try { const j = await call({ action: 'adminOverview' }); S.name = j.me.name; S.schools = j.schools; S.newRequests = j.newRequests || 0; if (S.reqOpen === undefined && S.newRequests) { S.reqOpen = true; loadRequests(); } render(); for (const id of Object.keys(S.open)) loadDetail(id); }
   catch (e) { if (S.screen === 'main') { S.schools = []; S.addMsg = esc(e.message); S.addCls = 'err'; render(); } }
 }
 async function loadDetail(id){
@@ -260,6 +281,11 @@ function wireMain(){
   });
   const ad = $('#add-d'); if (ad) ad.ontoggle = () => { S.addOpen = ad.open; };
   const pd = $('#pw-d'); if (pd) pd.ontoggle = () => { S.pwOpen = pd.open; };
+  const rq = $('#req-d'); if (rq) rq.ontoggle = () => { if (!!S.reqOpen === rq.open) return; S.reqOpen = rq.open; if (rq.open) { S.requests = null; render(); loadRequests(); } };
+  document.querySelectorAll('[data-reqdone]').forEach(b => b.onclick = async () => { b.disabled = true; try { await call({ action: 'adminMarkRequest', id: +b.dataset.reqdone, done: b.dataset.to === '1' }); } catch {} loadRequests(); });
+  document.querySelectorAll('[data-reqask]').forEach(b => b.onclick = () => { S.reqConfirm = +b.dataset.reqask; render(); });
+  document.querySelectorAll('[data-reqcancel]').forEach(b => b.onclick = () => { S.reqConfirm = null; render(); });
+  document.querySelectorAll('[data-reqdel]').forEach(b => b.onclick = async () => { b.disabled = true; try { await call({ action: 'adminDeleteRequest', id: +b.dataset.reqdel }); } catch {} S.reqConfirm = null; loadRequests(); });
   const md = $('#adm-d'); if (md) md.ontoggle = () => { if (S.admOpen === md.open) return; S.admOpen = md.open; if (md.open) { S.admins = null; render(); loadAdmins(); } };
   document.querySelectorAll('[data-admask]').forEach(b => b.onclick = () => { S.admConfirm = +b.dataset.admask; S.admMsg = ''; render(); });
   document.querySelectorAll('[data-admcancel]').forEach(b => b.onclick = () => { S.admConfirm = null; render(); });
