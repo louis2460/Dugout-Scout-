@@ -758,7 +758,7 @@ const AUTH={token:store.get(AUTHKEY,''),me:null,need:false,brand:null,busy:false
 function signedIn(){ return !!(AUTH.token&&AUTH.me); }
 function canEdit(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role!=='viewer'); }
 function isHead(){ return !DATA||!DATA.accounts||(AUTH.me&&AUTH.me.role==='head'); }
-const PERM_LIST=[['games','Add & edit games'],['delete','Delete games & teams'],['roster','Edit rosters'],['playbook','Edit the playbook'],['look','Logo & colors'],['seasons','Start & delete seasons']];
+const PERM_LIST=[['games','Add & edit games'],['delete','Delete games & teams'],['roster','Edit rosters'],['playbook','Edit the playbook'],['look','Logo & colors'],['seasons','Start & delete seasons'],['lineup','Lineups & our roster']];
 function canDo(k){ if(!DATA||!DATA.accounts) return true; if(!AUTH.me) return false; return AUTH.me.role==='head'||(AUTH.me.perms||[]).includes(k); }
 function signOutLocal(){ AUTH.token=''; AUTH.me=null; store.set(AUTHKEY,''); AG.pin=''; store.set(PINKEY,''); store.set(CACHE,null); DATA=null; model=null; }
 const SEASONS_ON=true;  // true: Season picker, Seasons card in Settings, Include last season
@@ -1798,12 +1798,13 @@ function luColor(){ const hb=document.querySelector('header.board'); const c=hb?
 function luPinBox(){ return (DATA&&DATA.accounts)||AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="lu-pin" type="password" autocomplete="off" class="lu-in" style="width:120px"></label>`; }
 function luPin(){ return AG.pin||($('#lu-pin')?$('#lu-pin').value.trim():''); }
 function luSay(m,c){ LU.msg=m; LU.cls=c||'note'; }
+function luFocus(sel){ setTimeout(()=>{ const el=app.querySelector(sel); if(el){ el.focus(); if(el.select) el.select(); } },0); }
 
 function luList(R){
   const L=(DATA.lineups||[]);
-  const rosterLine=R.players.length?`<p style="margin:0 0 12px"><b>Our roster:</b> ${R.players.length} player${R.players.length===1?'':'s'}${R.coaches?` · Coaches: ${esc(R.coaches)}`:''} ${luCan('roster')?'<button type="button" class="btn sm" id="lu-roster">Edit our roster</button>':''}</p>`
-    :`<p style="margin:0 0 12px">Start by adding your roster: numbers, names, bats and positions. You only do this once; every coach sees it.</p><p style="margin:0 0 12px">${luCan('roster')?'<button type="button" class="btn primary" id="lu-roster">Add our roster</button>':'<span class="note">Ask your head coach to add the roster.</span>'}</p>`;
-  const rows=L.map(x=>`<tr><td><b>vs ${esc(x.opp||'(no opponent)')}</b></td><td>${esc(luDate(x.date))}${x.time?' · '+esc(luTime(x.time)):''}</td><td>${x.side==='away'?'Away':'Home'}</td><td style="white-space:nowrap;text-align:right">${LU.delId===x.id?`<span class="note">Delete this lineup?</span> <button type="button" class="btn sm danger" data-ludelyes="${esc(x.id)}">Delete</button> <button type="button" class="btn sm" data-ludelno>Cancel</button>`:`<button type="button" class="btn sm primary" data-luopen="${esc(x.id)}">Open</button> ${luCan('games')?`<button type="button" class="btn sm" data-lucopy="${esc(x.id)}">Copy for a new game</button> <button type="button" class="btn sm" data-ludel="${esc(x.id)}">Delete</button>`:''}`}</td></tr>`).join('');
+  const rosterLine=R.players.length?`<p style="margin:0 0 12px"><b>Our roster:</b> ${R.players.length} player${R.players.length===1?'':'s'}${R.coaches?` · Coaches: ${esc(R.coaches)}`:''} ${luCan('lineup')?'<button type="button" class="btn sm" id="lu-roster">Edit our roster</button>':''}</p>`
+    :`<p style="margin:0 0 12px">Start by adding your roster: numbers, names, bats and positions. You only do this once; every coach sees it.</p><p style="margin:0 0 12px">${luCan('lineup')?'<button type="button" class="btn primary" id="lu-roster">Add our roster</button>':'<span class="note">Ask your head coach to add the roster.</span>'}</p>`;
+  const rows=L.map(x=>`<tr><td><b>vs ${esc(x.opp||'(no opponent)')}</b></td><td>${esc(luDate(x.date))}${x.time?' · '+esc(luTime(x.time)):''}</td><td>${x.side==='away'?'Away':'Home'}</td><td style="white-space:nowrap;text-align:right">${LU.delId===x.id?`<span class="note">Delete this lineup?</span> <button type="button" class="btn sm danger" data-ludelyes="${esc(x.id)}">Delete</button> <button type="button" class="btn sm" data-ludelno>Cancel</button>`:`<button type="button" class="btn sm primary" data-luopen="${esc(x.id)}">Open</button> ${luCan('lineup')?`<button type="button" class="btn sm" data-lucopy="${esc(x.id)}">Copy for a new game</button> <button type="button" class="btn sm" data-ludel="${esc(x.id)}">Delete</button>`:''}`}</td></tr>`).join('');
   return rosterLine+(R.players.length?`<p style="margin:0 0 14px"><button type="button" class="btn primary" id="lu-new">New lineup</button></p>`:'')
     +(L.length?`<h3 style="margin:8px 0 6px">Saved lineups</h3><div style="overflow-x:auto"><table class="lu-list"><tbody>${rows}</tbody></table></div>`:(R.players.length?'<p class="note" style="margin:0">No saved lineups yet.</p>':''));
 }
@@ -1822,18 +1823,18 @@ function luEditor(R){
   const used=new Set(L.spots.map(s=>s.name).filter(Boolean));
   const rows=L.spots.map((s,i)=>{ const lab=i<9?String(i+1):'F';
     const pl=`<input class="lu-in" data-lupl="${i}" list="lu-players" autocomplete="off" value="${s.name?esc((s.num?'#'+s.num+' ':'')+s.name):''}" placeholder="Type a name or number" style="width:230px">`;
-    const ps=`<select class="lu-in" data-lups="${i}"><option value=""></option>${LU_POS.map(x=>`<option ${s.pos===x?'selected':''}>${x}</option>`).join('')}</select>`;
-    const bt=`<select class="lu-in" data-lubt="${i}"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
-    return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
+    const ps=`<input class="lu-in" data-lups="${i}" list="lu-pos" autocomplete="off" maxlength="3" value="${esc(s.pos)}" placeholder="Pos" style="width:70px;text-transform:uppercase">`;
+    const bt=`<select class="lu-in" data-lubt="${i}" tabindex="-1"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
+    return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" tabindex="-1" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" tabindex="-1" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
   const bench=luBench(L,R);
   const free=opts.filter(p=>!used.has(p.name));
-  return `<datalist id="lu-players">${free.map(p=>`<option value="${esc((p.num?'#'+p.num+' ':'')+p.name)}">`).join('')}</datalist><datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  return `<datalist id="lu-players">${free.map(p=>`<option value="${esc((p.num?'#'+p.num+' ':'')+p.name)}">`).join('')}</datalist><datalist id="lu-pos">${LU_POS.map(x=>`<option value="${x}">`).join('')}</datalist><datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="lu-top"><label>Opponent<br><input id="lu-opp" class="lu-in" list="lu-teams" value="${esc(L.opp)}" placeholder="Yukon"></label><label>Date<br><input id="lu-date" class="lu-in" type="date" value="${esc(L.date)}"></label><label>Time<br><input id="lu-time" class="lu-in" type="time" value="${esc(L.time)}"></label>
   <span><span style="font-weight:600">We are</span><br><span class="seg" role="group" aria-label="Home or away"><button type="button" data-luside="home" aria-pressed="${L.side!=='away'}">Home</button><button type="button" data-luside="away" aria-pressed="${L.side==='away'}">Away</button></span></span></div>
   <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), or pick from the list. Someone not on the roster can be typed in too. F is the 10th spot (your pitcher when you use a DH); leave it blank if you don’t need it.</p>
+  <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), press Tab, type the position, press Tab for the next hitter. You can also pick from the lists. Someone not on the roster can be typed in too. F is the 10th spot (your pitcher when you use a DH); leave it blank if you don’t need it.</p>
   <p style="margin:10px 0 0"><b>Bench (${bench.length}):</b> ${bench.length?bench.map(p=>(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)).join(', '):'<span class="note">nobody</span>'}</p>
-  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('games')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><span class="lu-per"><b>Umpire cards per page:</b> <span class="seg" role="group" aria-label="Cards per page">${[2,3,4].map(n=>`<button type="button" data-luper="${n}" aria-pressed="${luPer()===n}">${n}</button>`).join('')}</span></span><button type="button" class="btn" id="lu-back">Back</button></p>
+  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('lineup')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><span class="lu-per"><b>Umpire cards per page:</b> <span class="seg" role="group" aria-label="Cards per page">${[2,3,4].map(n=>`<button type="button" data-luper="${n}" aria-pressed="${luPer()===n}">${n}</button>`).join('')}</span></span><button type="button" class="btn" id="lu-back">Back</button></p>
   <p class="note" style="margin:6px 0 0">You can print without saving. Save to keep it for every coach. Umpire cards: 2 or 3 per sheet print sideways, 4 per sheet print upright in a 2×2 grid. Cut along the gaps.</p>`;
 }
 function viewLineup(){
@@ -1920,14 +1921,18 @@ function wireLineup(){
     const m=/^#?\s*(\d{1,3})(?:\s+(.*))?$/.exec(v), low=x=>String(x||'').toLowerCase();
     let p=null, num='', name=v;
     if(m){ num=m[1]; name=(m[2]||'').trim(); p=R.players.find(x=>String(x.num)===num&&(!name||low(x.name)===low(name)))||R.players.find(x=>String(x.num)===num); }
-    if(!p&&name) p=R.players.find(x=>low(x.name)===low(name))||(()=>{ const c=R.players.filter(x=>low(x.name).includes(low(name))); return c.length===1?c[0]:null; })();
-    if(!p&&m&&!name){ luSay('No player wears #'+esc(num)+' on your roster.','err'); render(); return; }
+    let many=0;
+    if(!p&&name){ const q=low(name), one=f=>{ const c=R.players.filter(f); if(c.length>1&&!many) many=c.length; return c.length===1?c[0]:null; };
+      p=R.players.find(x=>low(x.name)===q)||one(x=>low(x.name).split(' ')[0]===q)||one(x=>low(x.name).split(' ').slice(-1)[0]===q)||one(x=>low(x.name).split(' ').some(w=>w.startsWith(q)))||one(x=>low(x.name).includes(q)); if(p) many=0; }
+    if(!p&&many){ luSay(many+' players match “'+esc(name)+'”. Type more of the name or the number.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
+    if(!p&&m&&!name){ luSay('No player wears #'+esc(num)+' on your roster.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
     const nm=p?p.name:name, other=L.spots.findIndex((x,k)=>k!==i&&x.name&&low(x.name)===low(nm));
-    if(other>=0){ luSay(esc(nm)+' is already batting '+(other<9?other+1:'F')+'.','err'); render(); return; }
+    if(other>=0){ luSay(esc(nm)+' is already batting '+(other<9?other+1:'F')+'.','err'); render(); luFocus(`[data-lupl="${i}"]`); return; }
     s.name=nm; s.num=p?p.num:(num||''); s.bats=p?p.bats:s.bats; if(!s.pos&&p&&LU_POS.includes((p.pos||'').split(/[\/,\s]/)[0])) s.pos=(p.pos||'').split(/[\/,\s]/)[0];
-    luSay(''); render(); const nx=app.querySelector(`[data-lupl="${i+1}"]`); if(nx) nx.focus(); });
+    luSay(''); render(); luFocus(`[data-lups="${i}"]`); });
+  app.querySelectorAll('[data-lupl],[data-lups]').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); if(el.value===el.defaultValue) luFocus(el.dataset.lupl!=null?`[data-lups="${el.dataset.lupl}"]`:`[data-lupl="${+el.dataset.lups+1}"]`); } }));
   app.querySelectorAll('[data-luper]').forEach(b=>b.onclick=()=>{ store.set('dugoutscout.luper',+b.dataset.luper); render(); });
-  app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lups].pos=sl.value; render(); });
+  app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lups; L.spots[i].pos=sl.value.toUpperCase().trim().slice(0,3); render(); luFocus(i<9?`[data-lupl="${i+1}"]`:'#lu-save'); });
   app.querySelectorAll('[data-lubt]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lubt].bats=sl.value; render(); });
   app.querySelectorAll('[data-luup],[data-ludn]').forEach(b=>b.onclick=()=>{ const i=+(b.dataset.luup||b.dataset.ludn), j=b.dataset.luup!=null?i-1:i+1; if(j<0||j>9) return; const t=L.spots[i]; L.spots[i]=L.spots[j]; L.spots[j]=t; render(); });
   on('lu-save',()=>{ luSend({action:'saveLineup',lineup:L},j=>{ L.id=j.lineup.id; DATA.lineups=j.lineups||[]; luSay('Lineup saved. Every coach can open it now.','ok'); }); });
