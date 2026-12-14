@@ -85,7 +85,7 @@ const API = WORKER + '?admin';
 const TKEY = 'dugoutscout.admin';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const store = { get(){ try { return sessionStorage.getItem(TKEY) || ''; } catch { return ''; } }, set(v){ try { v ? sessionStorage.setItem(TKEY, v) : sessionStorage.removeItem(TKEY); } catch {} } };
+const store = { get(){ try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } }, set(v){ try { v ? localStorage.setItem(TKEY, v) : localStorage.removeItem(TKEY); } catch {} } };
 const S = { token: store.get(), name: '', setup: false, screen: 'loading', msg: '', busy: false, schools: null, open: {}, detail: {}, codes: {}, pins: {}, addMsg: '', addCls: 'note', added: null, pwMsg: '', pwCls: 'note' };
 
 async function call(body){
@@ -122,7 +122,7 @@ function viewSignIn(){
     <label>Password<input id="si-pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}"></label>
     ${setup ? '<label>Password again<input id="si-pw2" type="password" autocomplete="new-password"></label><p class="note" style="margin:-4px 0 12px">At least 10 characters. Use one you don’t use anywhere else.</p>' : ''}
     <button class="btn primary" id="si-go" style="width:100%" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Please wait…' : setup ? 'Create admin login' : 'Sign in'}</button>
-    <p class="${S.msg ? 'err' : 'note'}" style="margin:12px 0 0;text-align:center">${esc(S.msg || (setup ? '' : 'Signing in lasts 12 hours on this browser tab.'))}</p></section>`;
+    <p class="${S.msg ? 'err' : 'note'}" style="margin:12px 0 0;text-align:center">${esc(S.msg || (setup ? '' : 'You’ll stay signed in on this computer for 12 hours, or until you sign out.'))}</p></section>`;
 }
 function wireSignIn(){
   const go = async () => {
