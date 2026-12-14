@@ -254,6 +254,8 @@ body.signedin .agpinline{display:none}
   .hc4 .hc-lines,.hc1 .hc-lines{display:block!important;flex:1 1 auto;min-height:.25in;margin-top:6px;overflow:hidden}
   .hc4 .hc-lines i,.hc1 .hc-lines i{display:block;height:.26in;border-bottom:1px solid #b5b5b5}
 }
+.print-page.lead{break-before:auto}
+@media print{ .print-page.lead{break-before:auto;zoom:.8} .prevbar{display:none!important} }
 @media print{ /* PRINT_FIT */ footer{display:none!important} .print-page.first{zoom:.8} }
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
@@ -1382,7 +1384,7 @@ function viewPrint(M){
   ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
   ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
-  state=keep; return out;
+  state=keep; return ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
 }
 let printedFor='';
 function renderHead(v,t){
