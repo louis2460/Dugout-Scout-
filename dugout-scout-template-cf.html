@@ -285,7 +285,7 @@ body.signedin .agpinline{display:none}
 .lu-et,.lu-rt,.lu-list{border-collapse:collapse}.lu-et td,.lu-rt td,.lu-list td{padding:4px 6px;border-bottom:1px solid var(--line)}.lu-et th,.lu-rt th{text-align:left;font-size:13px;padding:2px 6px;color:var(--muted)}
 .lu-et .lu-in{width:auto}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
 .btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
-.lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;width:max-content;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
 .lu-sheet{position:relative;background:#fff;color:#111;font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .lu-wm{position:absolute;inset:0;background:var(--lulogo) center 46%/60% no-repeat;opacity:.07;pointer-events:none}
 .lu-chart{width:7.8in;height:10.25in;box-sizing:border-box;border:1.5px solid #222;padding:.12in .12in .06in;display:flex;flex-direction:column}
@@ -299,6 +299,10 @@ body.signedin .agpinline{display:none}
 .lu-ls td,.lu-ls th{height:.24in;font-size:10.5pt}.lu-ls td:first-child,.lu-ls th:first-child{width:1.7in;text-align:left;font-weight:700}.lu-ls th{text-align:center}
 .lu-foot{text-align:center;font-size:8pt;line-height:1.1;color:#444;padding-top:.02in;text-transform:none}
 .lu-cards{width:10.4in;height:7.85in;display:flex;gap:.4in;justify-content:center}
+.lu-cards.p3{gap:.12in}.lu-cards.p3 .lu-card{width:3.38in}.lu-cards.p3 .lu-ctitle b{font-size:17pt}.lu-cards.p3 .lu-ctitle img{height:.3in}.lu-cards.p3 .lu-odt td{font-size:10pt}.lu-cards.p3 .lu-odt th:nth-child(2),.lu-cards.p3 .lu-odt td:nth-child(2){width:1.2in}.lu-cards.p3 .lu-odt th:nth-child(3),.lu-cards.p3 .lu-odt td:nth-child(3){width:.65in}
+.lu-cards.p3 .lu-lt td{font-size:11.5pt}.lu-cards.p3 .lu-lt th:nth-child(3){width:1.3in}.lu-cards.p3 .lu-lt .o{width:.22in}.lu-cards.p3 .lu-lt .n{width:.3in}.lu-cards.p3 .lu-lt .ps{width:.34in}.lu-cards.p3 .lu-cbt td{font-size:10pt}.lu-cards.p3 .lu-cbt .n{width:.3in}.lu-cards.p3 .lu-band{font-size:16pt}.lu-cards.p3 .lu-lt th,.lu-cards.p3 .lu-cbt th{font-size:8.5pt}
+.lu-cards.p4{width:7.9in;height:10.35in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;place-items:center}.lu-cards.p4 .lu-card{zoom:.655}
+.lu-per{display:inline-flex;gap:8px;align-items:center}
 .lu-card{position:relative;width:5in;height:7.85in;box-sizing:border-box;border:1.5px solid #222;display:flex;flex-direction:column}
 .lu-card table{width:100%;border-collapse:collapse;table-layout:fixed;position:relative}.lu-card td,.lu-card th{border:1px solid #444;padding:0 4px;white-space:nowrap;overflow:hidden}
 .lu-ctitle{display:flex;align-items:center;justify-content:space-between;height:.5in;padding:0 .08in;border-bottom:1px solid #444}.lu-ctitle img{height:.38in;width:auto;max-width:.7in;object-fit:contain}.lu-ctitle b{flex:1;text-align:center;font-size:24pt;color:var(--luc)}
@@ -1779,6 +1783,7 @@ function gamesCollapse(){
 /* ---------- Lineup cards: our roster, game lineups, dugout chart and umpire card ---------- */
 const LU_POS=['P','C','1B','2B','3B','SS','LF','CF','RF','DH','EH'];
 const LU={mode:'list',draft:null,rdraft:null,msg:'',cls:'note',busy:false,delId:''};
+function luPer(){ const v=+store.get('dugoutscout.luper',2); return [2,3,4].includes(v)?v:2; }
 function isLineupView(){ return (location.hash||'').slice(1)==='lineup'; }
 function luCan(k){ return typeof canDo==='function'?canDo(k):true; }
 function ourRoster(){ const r=(DATA&&DATA.ourRoster)||{}; return {players:Array.isArray(r.players)?r.players:[],coaches:r.coaches||''}; }
@@ -1816,19 +1821,20 @@ function luEditor(R){
   const L=LU.draft, teams=(DATA.teams||[]).map(t=>t.name), opts=luSorted(R.players);
   const used=new Set(L.spots.map(s=>s.name).filter(Boolean));
   const rows=L.spots.map((s,i)=>{ const lab=i<9?String(i+1):'F';
-    const pl=`<select class="lu-in" data-lupl="${i}" style="min-width:190px"><option value="">—</option>${s.name&&!opts.some(p=>p.name===s.name)?`<option selected>${esc(s.name)}</option>`:''}${opts.map(p=>`<option value="${esc(p.name)}" ${p.name===s.name?'selected':''} ${p.name!==s.name&&used.has(p.name)?'disabled':''}>${p.num?'#'+esc(p.num)+' ':''}${esc(p.name)}</option>`).join('')}</select>`;
+    const pl=`<input class="lu-in" data-lupl="${i}" list="lu-players" autocomplete="off" value="${s.name?esc((s.num?'#'+s.num+' ':'')+s.name):''}" placeholder="Type a name or number" style="width:230px">`;
     const ps=`<select class="lu-in" data-lups="${i}"><option value=""></option>${LU_POS.map(x=>`<option ${s.pos===x?'selected':''}>${x}</option>`).join('')}</select>`;
     const bt=`<select class="lu-in" data-lubt="${i}"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
     return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
   const bench=luBench(L,R);
-  return `<datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  const free=opts.filter(p=>!used.has(p.name));
+  return `<datalist id="lu-players">${free.map(p=>`<option value="${esc((p.num?'#'+p.num+' ':'')+p.name)}">`).join('')}</datalist><datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="lu-top"><label>Opponent<br><input id="lu-opp" class="lu-in" list="lu-teams" value="${esc(L.opp)}" placeholder="Yukon"></label><label>Date<br><input id="lu-date" class="lu-in" type="date" value="${esc(L.date)}"></label><label>Time<br><input id="lu-time" class="lu-in" type="time" value="${esc(L.time)}"></label>
   <span><span style="font-weight:600">We are</span><br><span class="seg" role="group" aria-label="Home or away"><button type="button" data-luside="home" aria-pressed="${L.side!=='away'}">Home</button><button type="button" data-luside="away" aria-pressed="${L.side==='away'}">Away</button></span></span></div>
   <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <p class="note" style="margin:6px 0 0">F is the 10th spot (your pitcher when you use a DH). Leave it blank if you don’t need it.</p>
+  <p class="note" style="margin:6px 0 0">Type a name or a jersey number (like 10), or pick from the list. Someone not on the roster can be typed in too. F is the 10th spot (your pitcher when you use a DH); leave it blank if you don’t need it.</p>
   <p style="margin:10px 0 0"><b>Bench (${bench.length}):</b> ${bench.length?bench.map(p=>(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)).join(', '):'<span class="note">nobody</span>'}</p>
-  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('games')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><button type="button" class="btn" id="lu-back">Back</button></p>
-  <p class="note" style="margin:6px 0 0">You can print without saving. Save to keep it for every coach. The umpire cards print 2 per sheet, sideways: cut it in half for the umpire and the other team.</p>`;
+  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('games')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><span class="lu-per"><b>Umpire cards per page:</b> <span class="seg" role="group" aria-label="Cards per page">${[2,3,4].map(n=>`<button type="button" data-luper="${n}" aria-pressed="${luPer()===n}">${n}</button>`).join('')}</span></span><button type="button" class="btn" id="lu-back">Back</button></p>
+  <p class="note" style="margin:6px 0 0">You can print without saving. Save to keep it for every coach. Umpire cards: 2 or 3 per sheet print sideways, 4 per sheet print upright in a 2×2 grid. Cut along the gaps.</p>`;
 }
 function viewLineup(){
   if(!DATA) return '';
@@ -1866,10 +1872,10 @@ function luSheets(L,R){
    <div class="lu-band">LINEUP</div><table class="lu-lt"><thead><tr><th class="o"></th><th class="n">#</th><th>NAME</th><th class="ps">POS</th><th>SUBSTITUTIONS</th></tr></thead><tbody>${L.spots.map(crow).join('')}</tbody></table>
    <div class="lu-band">BENCH</div><table class="lu-cbt"><thead><tr><th class="n">#</th><th>NAME</th><th class="n">#</th><th>NAME</th></tr></thead><tbody>${cbr}</tbody></table>
    <div class="lu-sign"><span>X</span><i></i><b>MANAGER</b></div></div>`;
-  return `<div class="lu-sheets"><div class="lu-wrap chart"><h3>Dugout chart</h3><div class="lu-zoom">${chart}</div></div><div class="lu-wrap cards"><h3>Umpire / opponent cards</h3><div class="lu-zoom"><div class="lu-sheet lu-cards" style="${sty}">${card}${card}</div></div></div></div>`;
+  return `<div class="lu-sheets"><div class="lu-wrap chart"><h3>Dugout chart</h3><div class="lu-zoom">${chart}</div></div><div class="lu-wrap cards"><h3>Umpire / opponent cards</h3><div class="lu-zoom"><div class="lu-sheet lu-cards p${luPer()}" style="${sty}">${card.repeat(luPer())}</div></div></div></div>`;
 }
 function luPrint(which){ document.body.classList.add('lu-print','lu-print-'+which); let st=document.getElementById('lupage'); if(!st){ st=document.createElement('style'); st.id='lupage'; document.head.appendChild(st); }
-  st.textContent=which==='chart'?'@page{size:letter portrait;margin:.35in}':'@page{size:letter landscape;margin:.3in}'; setTimeout(()=>{ try{ window.print(); }catch(e){} },80); }
+  st.textContent=which==='chart'||luPer()===4?'@page{size:letter portrait;margin:.3in}':'@page{size:letter landscape;margin:.3in}'; setTimeout(()=>{ try{ window.print(); }catch(e){} },80); }
 window.addEventListener('afterprint',()=>{ document.body.classList.remove('lu-print','lu-print-chart','lu-print-card'); const st=document.getElementById('lupage'); if(st) st.remove(); });
 async function luSend(body,ok){ const pin=luPin(); if(!(DATA&&DATA.accounts)&&!pin){ luSay('Enter the Coach PIN.','err'); render(); return; }
   LU.busy=true; luSay('Saving…'); render();
@@ -1909,8 +1915,18 @@ function wireLineup(){
   const di=$('#lu-date'); if(di) di.onchange=()=>{ L.date=di.value; render(); };
   const ti=$('#lu-time'); if(ti) ti.onchange=()=>{ L.time=ti.value; render(); };
   app.querySelectorAll('[data-luside]').forEach(b=>b.onclick=()=>{ L.side=b.dataset.luside; render(); });
-  app.querySelectorAll('[data-lupl]').forEach(sl=>sl.onchange=()=>{ const s=L.spots[+sl.dataset.lupl], p=R.players.find(x=>x.name===sl.value);
-    if(!sl.value){ Object.assign(s,{num:'',name:'',pos:'',bats:''}); } else { s.name=sl.value; s.num=p?p.num:''; s.bats=p?p.bats:s.bats; if(!s.pos&&p&&LU_POS.includes((p.pos||'').split(/[\/,\s]/)[0])) s.pos=(p.pos||'').split(/[\/,\s]/)[0]; } render(); });
+  app.querySelectorAll('[data-lupl]').forEach(sl=>sl.onchange=()=>{ const i=+sl.dataset.lupl, s=L.spots[i], v=sl.value.trim();
+    if(!v){ Object.assign(s,{num:'',name:'',pos:'',bats:''}); luSay(''); render(); return; }
+    const m=/^#?\s*(\d{1,3})(?:\s+(.*))?$/.exec(v), low=x=>String(x||'').toLowerCase();
+    let p=null, num='', name=v;
+    if(m){ num=m[1]; name=(m[2]||'').trim(); p=R.players.find(x=>String(x.num)===num&&(!name||low(x.name)===low(name)))||R.players.find(x=>String(x.num)===num); }
+    if(!p&&name) p=R.players.find(x=>low(x.name)===low(name))||(()=>{ const c=R.players.filter(x=>low(x.name).includes(low(name))); return c.length===1?c[0]:null; })();
+    if(!p&&m&&!name){ luSay('No player wears #'+esc(num)+' on your roster.','err'); render(); return; }
+    const nm=p?p.name:name, other=L.spots.findIndex((x,k)=>k!==i&&x.name&&low(x.name)===low(nm));
+    if(other>=0){ luSay(esc(nm)+' is already batting '+(other<9?other+1:'F')+'.','err'); render(); return; }
+    s.name=nm; s.num=p?p.num:(num||''); s.bats=p?p.bats:s.bats; if(!s.pos&&p&&LU_POS.includes((p.pos||'').split(/[\/,\s]/)[0])) s.pos=(p.pos||'').split(/[\/,\s]/)[0];
+    luSay(''); render(); const nx=app.querySelector(`[data-lupl="${i+1}"]`); if(nx) nx.focus(); });
+  app.querySelectorAll('[data-luper]').forEach(b=>b.onclick=()=>{ store.set('dugoutscout.luper',+b.dataset.luper); render(); });
   app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lups].pos=sl.value; render(); });
   app.querySelectorAll('[data-lubt]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lubt].bats=sl.value; render(); });
   app.querySelectorAll('[data-luup],[data-ludn]').forEach(b=>b.onclick=()=>{ const i=+(b.dataset.luup||b.dataset.ludn), j=b.dataset.luup!=null?i-1:i+1; if(j<0||j>9) return; const t=L.spots[i]; L.spots[i]=L.spots[j]; L.spots[j]=t; render(); });
