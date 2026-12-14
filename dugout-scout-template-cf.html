@@ -247,6 +247,23 @@ body.signedin .agpinline{display:none}
 .agteam:not(.open) > .tablewrap,.agteam:not(.open) > h3 button{display:none}.agteam.open > .tablewrap{margin-top:10px}
 .glast{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.glast select{font:inherit;width:auto!important;min-width:0!important;max-width:70px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .gpick .gchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.psel{margin-top:12px}.psel-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.psel-lab{font-weight:600;min-width:160px}
+.psel-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;margin:0 0 14px}.psel-parts label,.psel-hits label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.psel summary{cursor:pointer}.psel-hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:8px}
+.hc-chart{margin:6px 0 0}.hc-chart svg{width:100%;max-height:220px}.hc1 .hc-chart svg{max-height:420px}
+@media print{
+  .hc4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .hc4 .hcard{height:4.22in;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column;border-color:#999;break-inside:avoid}
+  .hc4 .hcard h3{font-size:19px}.hc4 .hcard .ln{font-size:15px}.hc4 .hc-t{font-size:12px;line-height:1.3;margin:4px 0 0}
+  .hc4 .hc-chart svg{height:2.05in;max-height:none}
+  .hc1{display:block!important}
+  .hc1 .hcard{height:8.5in;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;border-color:#999}
+  .hc1 .hcard h3{font-size:32px}.hc1 .hcard h3 span{font-size:16px!important}.hc1 .hcard .ln{font-size:20px}.hc1 .hcard .call{font-size:14px}.hc1 .hc-t{font-size:15px;line-height:1.4;margin:8px 0 0}
+  .hc1 .hc-chart svg{height:4.3in;max-height:none}
+  .hc4 .hc-lines,.hc1 .hc-lines{display:block!important;flex:1 1 auto;min-height:.25in;margin-top:6px;overflow:hidden}
+  .hc4 .hc-lines i,.hc1 .hc-lines i{display:block;height:.26in;border-bottom:1px solid #b5b5b5}
+}
+@media print{ /* PRINT_FIT */ footer{display:none!important} .print-page.first{zoom:.8} }
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1468,15 +1485,47 @@ function viewSprayGrid(M){
   <div class="filters">${gameSeg(M)}</div>${legend()}<div class="hcards sgrid" style="margin-top:12px">${cards||'<p class="empty">No hitters for this selection.</p>'}</div></section>`;
 }
 /* ---------- printable report ---------- */
+
+/* ---------- Print / PDF: what to print ---------- */
+const PRINT_PARTS=[['plan','Game plan'],['sprayone','Spray charts (one page)'],['cards','Hitter cards'],['align','Alignment'],['spray','Hitters & spray'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers']];
+const PRINT_PRESETS={full:{label:'Full report',parts:PRINT_PARTS.map(x=>x[0])},dugout:{label:'Dugout packet',parts:['plan','sprayone','cards']},pitching:{label:'Pitching staff',parts:['counts','pitchers','running']}};
+const PSKEY='dugoutscout.printsel', PHKEY='dugoutscout.printskip';
+let PSOPEN=false, PSNAMES=[];
+function pskey(t){ return typeof tkey==='function'?tkey(t):norm(t.name); }
+function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArray(v.parts)?PRINT_PARTS.map(x=>x[0]).filter(k=>v.parts.includes(k)):PRINT_PRESETS.full.parts.slice(); return {parts,per:[9,4,1].includes(+v.per)?+v.per:9}; }
+function setPrintSel(o){ store.set(PSKEY,Object.assign(printSel(),o)); render(); }
+function printSkip(t){ return ((store.get(PHKEY,{})||{})[pskey(t)])||[]; }
+function setPrintSkip(t,list){ const all=store.get(PHKEY,{})||{}; if(list.length) all[pskey(t)]=list; else delete all[pskey(t)]; store.set(PHKEY,all); render(); }
+function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.parts), skip=new Set(printSkip(t));
+  const preset=Object.keys(PRINT_PRESETS).find(k=>{ const P=PRINT_PRESETS[k].parts; return P.length===on.size&&P.every(x=>on.has(x)); });
+  const nh=names.filter(n=>!skip.has(n)).length;
+  return `<section class="card print-hide psel"><h2 style="margin:0 0 10px">What to print</h2>
+  <p class="psel-row"><span class="psel-lab">Quick picks</span>${Object.keys(PRINT_PRESETS).map(k=>`<button type="button" class="btn${preset===k?' primary':''}" data-ppreset="${k}">${esc(PRINT_PRESETS[k].label)}</button>`).join('')}</p>
+  <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
+  ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
+  ${on.has('cards')||on.has('sprayone')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts page and hitter cards)</span></summary>
+    <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" data-phall>All</button><button type="button" class="btn" data-phnone>None</button></p>
+    <div class="psel-hits">${names.map(n=>`<label><input type="checkbox" data-phit="${esc(n)}" ${skip.has(n)?'':'checked'}> ${esc(label(n))}</label>`).join('')}</div></details>`:''}
+  <p class="note" style="margin:10px 0 0">Your choices are saved on this device for next time.</p></section>`; }
+function wirePrintSel(){ const t=teamObj(); if(!t) return;
+  app.querySelectorAll('[data-ppreset]').forEach(b=>b.onclick=()=>setPrintSel({parts:PRINT_PRESETS[b.dataset.ppreset].parts.slice()}));
+  app.querySelectorAll('[data-ppart]').forEach(c=>c.onchange=()=>{ const on=new Set(printSel().parts); if(c.checked) on.add(c.dataset.ppart); else on.delete(c.dataset.ppart); setPrintSel({parts:PRINT_PARTS.map(x=>x[0]).filter(k=>on.has(k))}); });
+  app.querySelectorAll('[data-pper]').forEach(b=>b.onclick=()=>setPrintSel({per:+b.dataset.pper}));
+  const d=document.getElementById('psel-hit'); if(d) d.ontoggle=()=>{ PSOPEN=d.open; };
+  app.querySelectorAll('[data-phit]').forEach(c=>c.onchange=()=>{ const sk=new Set(printSkip(t)); if(c.checked) sk.delete(c.dataset.phit); else sk.add(c.dataset.phit); PSOPEN=true; setPrintSkip(t,[...sk]); });
+  const a=app.querySelector('[data-phall]'); if(a) a.onclick=()=>{ PSOPEN=true; setPrintSkip(t,[]); };
+  const no=app.querySelector('[data-phnone]'); if(no) no.onclick=()=>{ PSOPEN=true; setPrintSkip(t,PSNAMES.slice()); };
+  const pb=document.getElementById('printnow'); if(pb&&!printSel().parts.length) pb.disabled=true; }
 function viewPrint(M){
   const keep=Object.assign({},state); state={game:'all',hitter:'all',runner:'all'};
   const t=teamObj(), R=roster();
-  const names=hitterNames(M).filter(n=>M.hitters[n]);
+  const allNames=hitterNames(M).filter(n=>M.hitters[n]), PS=printSel(), ON=new Set(PS.parts), SKIP=new Set(printSkip(t));
+  const names=allNames.filter(n=>!SKIP.has(n));
   const cards=names.map(n=>{ const H=M.hitters[n], i=R.info[n]||{}; const list=M.bip.filter(b=>b.h===n);
     return `<article class="hcard"><h3>${esc(label(n))}${i.pos?` <span style="font-weight:500;font-size:14px">${esc(i.pos)}${i.bats?' · bats '+esc(i.bats):''}</span>`:''}</h3>
       <p class="ln">${esc(H.line)}</p><p style="margin:4px 0 0">${callBadges(alignFor(n,M))}</p>
-      <p class="hc-t"><b>Approach:</b> ${esc(H.read)}</p><p class="hc-t"><b>Play him:</b> ${esc(H.shade)}</p>${i.notes?`<p class="hc-t"><b>Notes:</b> ${esc(i.notes)}</p>`:''}<div class="hc-lines" style="display:none">${'<i></i>'.repeat(10)}</div></article>`; });
-  const cardPages=[]; for(let k=0;k<cards.length;k+=9) cardPages.push(cards.slice(k,k+9).join(''));
+      <p class="hc-t"><b>Approach:</b> ${esc(H.read)}</p><p class="hc-t"><b>Play him:</b> ${esc(H.shade)}</p>${i.notes?`<p class="hc-t"><b>Notes:</b> ${esc(i.notes)}</p>`:''}${PS.per<9?`<div class="hc-chart">${list.length?sprayField(list):'<div class="nobip">No balls in play</div>'}</div>`:''}<div class="hc-lines" style="display:none">${'<i></i>'.repeat(PS.per===1?14:10)}</div></article>`; });
+  const cardPages=[]; for(let k=0;k<cards.length;k+=PS.per) cardPages.push(cards.slice(k,k+PS.per).join(''));
   const nH=Math.max(1,names.length);
   // choose the column count that makes each chart as large as possible on one letter page (7.6in x 8.75in usable)
   let cols=2, best=0; for(let c=2;c<=6;c++){ const r=Math.ceil(nH/c), w=(7.6-(c-1)*0.07)/c-0.12, h=(8.75/r-0.95)*1.2, size=Math.min(w,h); if(size>best+0.01){ best=size; cols=c; } }
@@ -1486,17 +1535,19 @@ function viewPrint(M){
     return `<div class="mcard"><div class="mh"><b>${esc(label(n))}</b>${avgBadge(H)} <span>${esc(H.line)}</span></div>${list.length?sprayField(list):'<div class="nobip">No balls in play</div>'}<div class="mc">${callBadges(alignFor(n,M))}</div>${note?`<div class="mn">${esc(note)}</div>`:''}</div>`; }).join('');
   const onePage=`<div class="print-page sprayone" style="--cols:${cols};--rows:${rows}"><section class="below"><h2>Spray charts</h2><p class="note">Solid = line drive · short dashes = ground ball · long dashes = fly/pop · dots = bunt · yellow = reached · white = out · triangle = hard hit</p><div class="mgrid">${minis}</div></section></div>`;
   const strip=html=>html.replace(/<section class="below"><h2>Plate appearances<\/h2>[\s\S]*?<\/section>/,'');
-  const out=`<div id="printbar"><b>Printable report</b><span>Your print screen opens automatically. Choose <b>Save as PDF</b> for a file, or pick a printer. On iPad: Share → Save to Files.</span><button type="button" class="btn" id="printnow">Print / Save PDF</button><a class="btn" href="#plan">Back to report</a></div>
+  const out=`<div id="printbar"><b>Printable report</b><span>Pick what to print below, then tap <b>Print / Save PDF</b>. Choose <b>Save as PDF</b> for a file, or pick a printer. On iPad: Share → Save to Files.</span><button type="button" class="btn" id="printnow">Print / Save PDF</button><a class="btn" href="#plan">Back to report</a></div>
+  ${printPanel(t,allNames)}
+  ${PS.parts.length?'':'<p class="empty print-hide" style="margin-top:12px">Pick at least one part to print.</p>'}
   <p class="note" style="margin:10px 0 0">Printed ${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))} · ${(()=>{ const sel=selectedIdx(t), L=gameLabels(t); return `${sel.length} game${sel.length===1?'':'s'}${sel.length<t.games.length?' (of '+t.games.length+')':''}: ${sel.map(i=>esc(L[i])).join(', ')}`; })()}</p>
   ${lineupOf(t)?`<p class="note" style="margin:2px 0 0">Lineup: ${hitterNames(M).map(n=>esc(label(n))).join(', ')}</p>`:''}
-  <div class="print-page first">${viewPlan(M)}</div>
-  ${onePage}
-  ${cardPages.map((html,k)=>`<div class="print-page hcpage"><section class="below"><h2>Hitter cards${cardPages.length>1?` (${k+1} of ${cardPages.length})`:''}</h2><p class="note">Approach, where to play him, alignment calls and notes for each hitter. Charts are on the Spray charts page.</p><div class="hcards hc9">${html}</div></section></div>`).join('')}
-  <div class="print-page">${viewAlign(M)}</div>
-  <div class="print-page">${strip(viewSpray(M))}</div>
-  <div class="print-page">${viewCounts(M)}</div>
-  <div class="print-page">${viewRunning(M)}</div>
-  <div class="print-page">${viewPitchers(M)}</div>`;
+  ${ON.has('plan')?`<div class="print-page first">${viewPlan(M)}</div>`:''}
+  ${ON.has('sprayone')&&names.length?onePage:''}
+  ${!ON.has('cards')?'':cardPages.map((html,k)=>`<div class="print-page hcpage"><section class="below"><h2>Hitter cards${cardPages.length>1?` (${k+1} of ${cardPages.length})`:''}</h2><p class="note">Approach, where to play him, alignment calls and notes for each hitter.${PS.per===9?' Charts are on the Spray charts page.':''}</p><div class="hcards hc${PS.per}">${html}</div></section></div>`).join('')}
+  ${ON.has('align')?`<div class="print-page">${viewAlign(M)}</div>`:''}
+  ${ON.has('spray')?`<div class="print-page">${strip(viewSpray(M))}</div>`:''}
+  ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
+  ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
+  ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
   state=keep; return out;
 }
 let printedFor='';
@@ -1681,7 +1732,7 @@ function render(){
     const all=pool.every(x=>L.includes(x)); setLineup(t, all?null:pool.filter(x=>L.includes(x))); render(); });
   app.querySelectorAll('[data-lall]').forEach(b=>b.onclick=()=>{ setLineup(teamObj(),null); render(); });
   app.querySelectorAll('[data-llast]').forEach(b=>b.onclick=()=>{ const L=lastLineup(); if(L.length) setLineup(teamObj(),L); render(); });
-  if(v==='print'&&t&&t.games.length){ const pb=$('#printnow'); if(pb) pb.onclick=()=>window.print(); const key=t.name; if(printedFor!==key){ printedFor=key; setTimeout(()=>{ try{ window.print(); }catch(e){} },700); } }
+  if(v==='print'&&t&&t.games.length){ const pb=$('#printnow'); if(pb) pb.onclick=()=>window.print(); const key=t.name; if(printedFor!==key){ printedFor=key; } wirePrintSel(); }
   else printedFor='';
 }
 function wire(v){ document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{ GPOPEN=!GPOPEN; render(); }); wireHomeDel(); const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
