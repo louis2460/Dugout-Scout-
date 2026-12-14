@@ -283,7 +283,7 @@ body.signedin .agpinline{display:none}
 .lu-in{font:inherit;padding:7px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-sizing:border-box}
 .lu-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.lu-top label{font-weight:600}.lu-top .lu-in{font-weight:400;margin-top:3px}
 .lu-et,.lu-rt,.lu-list{border-collapse:collapse}.lu-et td,.lu-rt td,.lu-list td{padding:4px 6px;border-bottom:1px solid var(--line)}.lu-et th,.lu-rt th{text-align:left;font-size:13px;padding:2px 6px;color:var(--muted)}
-.lu-rt tr.lu-grad td{opacity:.55}.lu-rt tr.lu-grad td:nth-last-child(2){opacity:1}.lu-et .lu-in{width:auto}.lu-grip{cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-size:18px;padding:0 8px 0 2px;vertical-align:middle}.lu-grip:active{cursor:grabbing}.lu-et tr.lu-dragging{opacity:.45}.lu-et tr.lu-over-up td{box-shadow:inset 0 3px 0 var(--ink)}.lu-et tr.lu-over-dn td{box-shadow:inset 0 -3px 0 var(--ink)}.lu-et .lu-o{white-space:nowrap}.lu-et .lu-in.bad{border-color:#b3261e;background:#fdecea;color:#8a1c14;font-weight:700}
+.lu-rt tr.lu-grad td{opacity:.55}.lu-rt tr.lu-grad td:nth-last-child(2){opacity:1}.lu-opp{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;background:var(--panel)}.lu-opp>summary{cursor:pointer;padding:10px 12px;list-style:revert}.lu-opp[open]>summary{border-bottom:1px solid var(--line)}.lu-opp .lu-list{width:100%}.lu-et .lu-in{width:auto}.lu-grip{cursor:grab;touch-action:none;user-select:none;color:var(--muted);font-size:18px;padding:0 8px 0 2px;vertical-align:middle}.lu-grip:active{cursor:grabbing}.lu-et tr.lu-dragging{opacity:.45}.lu-et tr.lu-over-up td{box-shadow:inset 0 3px 0 var(--ink)}.lu-et tr.lu-over-dn td{box-shadow:inset 0 -3px 0 var(--ink)}.lu-et .lu-o{white-space:nowrap}.lu-et .lu-in.bad{border-color:#b3261e;background:#fdecea;color:#8a1c14;font-weight:700}
 .lu-warn{margin:12px 0 0;padding:10px 14px;border-left:4px solid #c98a00;background:#fff6dd;color:#4a3800}.lu-warn ul{margin:4px 0 0;padding-left:18px}.lu-good{margin:10px 0 0;color:#1b6b2a;font-weight:600}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
 .btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
 .lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;width:max-content;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
@@ -1783,11 +1783,17 @@ function gamesCollapse(){
 
 /* ---------- Lineup cards: our roster, game lineups, dugout chart and umpire card ---------- */
 const LU_POS=['P','C','1B','2B','3B','SS','LF','CF','RF','DH','EH'];
+const LUOPP={};
 const LU={mode:'list',draft:null,rdraft:null,msg:'',cls:'note',busy:false,delId:''};
 function luPer(){ const v=+store.get('dugoutscout.luper',2); return [2,3,4].includes(v)?v:2; }
 function isLineupView(){ return (location.hash||'').slice(1)==='lineup'; }
 function luCan(k){ return typeof canDo==='function'?canDo(k):true; }
-function ourRoster(){ const r=(DATA&&DATA.ourRoster)||{}, all=Array.isArray(r.players)?r.players:[]; return {all,players:all.filter(p=>!p.grad),grads:all.filter(p=>p.grad),coaches:r.coaches||''}; }
+const LU_ST=[['','Active'],['injured','Injured'],['quit','Quit'],['cut','Cut'],['transferred','Transferred']];
+function luPast(p){ const cur=+((DATA&&DATA.current)||0); return /^\d{4}$/.test(String(p.yr||''))&&cur&&+p.yr<cur; }
+function luGone(p){ return !!p.grad||['quit','cut','transferred'].includes(p.st)||luPast(p); }
+function luOut(p){ return luGone(p)||p.st==='injured'; }
+function luWhy(p){ return luPast(p)?'class of '+p.yr:p.st?(LU_ST.find(x=>x[0]===p.st)||['',p.st])[1]:'left team'; }
+function ourRoster(){ const r=(DATA&&DATA.ourRoster)||{}, all=Array.isArray(r.players)?r.players:[]; return {all,players:all.filter(p=>!luOut(p)),grads:all.filter(luGone),hurt:all.filter(p=>!luGone(p)&&p.st==='injured'),coaches:r.coaches||''}; }
 function luSorted(list){ return list.slice().sort((a,b)=>(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999)||String(a.name).localeCompare(String(b.name))); }
 function luToday(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function luSpots(x){ const a=(x||[]).slice(0,16).map(s=>({num:s.num||'',name:s.name||'',pos:s.pos||'',bats:s.bats||''})); while(a.length<10) a.push({num:'',name:'',pos:'',bats:''}); return a; }
@@ -1816,20 +1822,23 @@ function luFocus(sel){ setTimeout(()=>{ const el=app.querySelector(sel); if(el){
 
 function luList(R){
   const L=(DATA.lineups||[]);
-  const rosterLine=R.players.length?`<p style="margin:0 0 12px"><b>Our roster:</b> ${R.players.length} player${R.players.length===1?'':'s'}${R.coaches?` · Coaches: ${esc(R.coaches)}`:''} ${luCan('lineup')?'<button type="button" class="btn sm" id="lu-roster">Edit our roster</button>':''}</p>`
+  const rosterLine=R.players.length?`<p style="margin:0 0 12px"><b>Our roster:</b> ${R.players.length} player${R.players.length===1?'':'s'}${R.hurt.length?` · <span class="note">Out injured: ${R.hurt.map(p=>esc(p.name)).join(', ')}</span>`:''}${R.coaches?` · Coaches: ${esc(R.coaches)}`:''} ${luCan('lineup')?'<button type="button" class="btn sm" id="lu-roster">Edit our roster</button>':''}</p>`
     :`<p style="margin:0 0 12px">Start by adding your roster: numbers, names, bats and positions. You only do this once; every coach sees it.</p><p style="margin:0 0 12px">${luCan('lineup')?'<button type="button" class="btn primary" id="lu-roster">Add our roster</button>':'<span class="note">Ask your head coach to add the roster.</span>'}</p>`;
-  const rows=L.map(x=>`<tr><td><b>vs ${esc(x.opp||'(no opponent)')}</b></td><td>${esc(luDate(x.date))}${x.time?' · '+esc(luTime(x.time)):''}</td><td>${x.side==='away'?'Away':'Home'}</td><td style="white-space:nowrap;text-align:right">${LU.delId===x.id?`<span class="note">Delete this lineup?</span> <button type="button" class="btn sm danger" data-ludelyes="${esc(x.id)}">Delete</button> <button type="button" class="btn sm" data-ludelno>Cancel</button>`:`<button type="button" class="btn sm primary" data-luopen="${esc(x.id)}">Open</button> ${luCan('lineup')?`<button type="button" class="btn sm" data-lucopy="${esc(x.id)}">Copy for a new game</button> <button type="button" class="btn sm" data-ludel="${esc(x.id)}">Delete</button>`:''}`}</td></tr>`).join('');
-  const gradLine=R.grads.length?`<div class="lu-warn" style="margin:0 0 12px"><b>${R.grads.length} player${R.grads.length===1?' is':'s are'} marked Graduated</b> (${R.grads.map(p=>esc(p.name)).join(', ')}) and left out of lineups.${luCan('lineup')?` <p style="margin:8px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luPinBox()}<button type="button" class="btn" id="lu-rmgrad">Remove them from the roster</button></p>`:''}</div>`:'';
+  const row=x=>`<tr><td>${esc(luDate(x.date))}${x.time?' · '+esc(luTime(x.time)):''}</td><td>${x.side==='away'?'Away':'Home'}</td><td style="white-space:nowrap;text-align:right">${LU.delId===x.id?`<span class="note">Delete this lineup?</span> <button type="button" class="btn sm danger" data-ludelyes="${esc(x.id)}">Delete</button> <button type="button" class="btn sm" data-ludelno>Cancel</button>`:`<button type="button" class="btn sm primary" data-luopen="${esc(x.id)}">Open</button> ${luCan('lineup')?`<button type="button" class="btn sm" data-lucopy="${esc(x.id)}">Copy for a new game</button> <button type="button" class="btn sm" data-ludel="${esc(x.id)}">Delete</button>`:''}`}</td></tr>`;
+  const G={}; L.forEach(x=>{ const nm=(x.opp||'').trim()||'(no opponent)', k=nm.toLowerCase(); (G[k]=G[k]||{k,name:nm,items:[]}).items.push(x); });
+  const groups=Object.values(G).map(g=>(g.items.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.at||0)-(a.at||0)),g)).sort((a,b)=>String(b.items[0].date||'').localeCompare(String(a.items[0].date||'')));
+  const rows=groups.map(g=>`<details class="lu-opp" data-luopp="${esc(g.k)}" ${LUOPP[g.k]||g.items.some(x=>x.id===LU.delId)?'open':''}><summary><b>vs ${esc(g.name)}</b> <span class="note">· ${g.items.length} lineup${g.items.length===1?'':'s'} · last ${esc(luDate(g.items[0].date))}</span></summary><div style="overflow-x:auto"><table class="lu-list"><tbody>${g.items.map(row).join('')}</tbody></table></div></details>`).join('');
+  const gradLine=R.grads.length?`<div class="lu-warn" style="margin:0 0 12px"><b>${R.grads.length} player${R.grads.length===1?' has':'s have'} graduated or left</b>: ${R.grads.map(p=>esc(p.name)+' ('+esc(luWhy(p))+')').join(', ')}. ${R.grads.length===1?'He is':'They are'} left out of lineups.${luCan('lineup')?` <p style="margin:8px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luPinBox()}<button type="button" class="btn" id="lu-rmgrad">Remove them from the roster</button></p>`:''}</div>`:'';
   return gradLine+rosterLine+(R.players.length?`<p style="margin:0 0 14px"><button type="button" class="btn primary" id="lu-new">New lineup</button></p>`:'')
-    +(L.length?`<h3 style="margin:8px 0 6px">Saved lineups</h3><div style="overflow-x:auto"><table class="lu-list"><tbody>${rows}</tbody></table></div>`:(R.players.length?'<p class="note" style="margin:0">No saved lineups yet.</p>':''));
+    +(L.length?`<h3 style="margin:8px 0 6px">Saved lineups</h3>${rows}`:(R.players.length?'<p class="note" style="margin:0">No saved lineups yet.</p>':''));
 }
 function luRosterEditor(){
   const D=LU.rdraft, bsel=(v,i)=>`<select class="lu-in" data-lrbats="${i}"><option value=""></option>${['R','L','S'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`;
-  const rows=D.players.map((p,i)=>`<tr${p.grad?' class="lu-grad"':''}><td><input class="lu-in" data-lrnum="${i}" value="${esc(p.num)}" inputmode="numeric" style="width:56px"></td><td><input class="lu-in" data-lrname="${i}" value="${esc(p.name)}" style="width:100%;min-width:170px"></td><td>${bsel(p.bats,i)}</td><td><input class="lu-in" data-lrpos="${i}" value="${esc(p.pos)}" placeholder="SS" style="width:70px"></td><td style="text-align:center"><input type="checkbox" data-lrgrad="${i}" ${p.grad?'checked':''} aria-label="Graduated"></td><td><button type="button" class="btn sm" data-lrdel="${i}" aria-label="Remove">×</button></td></tr>`).join('');
-  return `<h3 style="margin:0 0 6px">Our roster</h3><p class="note" style="margin:0 0 10px">Number, name, bats (R, L or S for switch) and main position. Every coach sees this roster. Tick <b>Graduated</b> for seniors at the end of the season: they drop out of lineups right away, and you can remove them all at once.</p>
-  <div style="overflow-x:auto"><table class="lu-rt"><thead><tr><th>#</th><th>Name</th><th>Bats</th><th>Pos</th><th>Graduated</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  const rows=D.players.map((p,i)=>`<tr${luOut(p)?' class="lu-grad"':''}><td><input class="lu-in" data-lrnum="${i}" value="${esc(p.num)}" inputmode="numeric" style="width:56px"></td><td><input class="lu-in" data-lrname="${i}" value="${esc(p.name)}" style="width:100%;min-width:170px"></td><td>${bsel(p.bats,i)}</td><td><input class="lu-in" data-lrpos="${i}" value="${esc(p.pos)}" placeholder="SS" style="width:70px"></td><td><input class="lu-in" data-lryr="${i}" value="${esc(p.yr||'')}" inputmode="numeric" maxlength="4" placeholder="2027" style="width:76px"></td><td><select class="lu-in" data-lrst="${i}" aria-label="Status">${LU_ST.map(([v,l])=>`<option value="${v}" ${(p.st||(p.grad?'quit':''))===v?'selected':''}>${l}</option>`).join('')}</select></td><td><button type="button" class="btn sm" data-lrdel="${i}" aria-label="Remove">×</button></td></tr>`).join('');
+  return `<h3 style="margin:0 0 6px">Our roster</h3><p class="note" style="margin:0 0 10px">Number, name, bats (R, L or S for switch) and main position. Every coach sees this roster. Type each player’s <b>Grad year</b> once (a senior this ${esc((DATA&&DATA.current)||'')} season is ${esc((DATA&&DATA.current)||'')}). When you start the next season, he drops out of lineups on his own and the Lineup page offers to remove him. Set <b>Status</b> for anyone who’s hurt or leaves the team: they drop out of lineups right away (Injured players come back when you set them to Active).</p>
+  <div style="overflow-x:auto"><table class="lu-rt"><thead><tr><th>#</th><th>Name</th><th>Bats</th><th>Pos</th><th>Grad year</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="lr-add">+ Add player</button></p>
-  <details style="margin:12px 0 0"${D.players.length?'':' open'}><summary><b>Paste a list instead</b> <span class="note">one player per line, like <i>10 Kai Horne R 3B</i></span></summary><textarea id="lr-paste" rows="6" class="lu-in" style="width:100%;margin-top:8px" placeholder="10 Kai Horne R 3B&#10;2 Hudson Hedrick R 2B"></textarea><p style="margin:6px 0 0"><button type="button" class="btn" id="lr-pasteadd">Add these players</button></p></details>
+  <details style="margin:12px 0 0"${D.players.length?'':' open'}><summary><b>Paste a list instead</b> <span class="note">one player per line, like <i>10 Kai Horne R 3B 2027</i> (grad year last, optional)</span></summary><textarea id="lr-paste" rows="6" class="lu-in" style="width:100%;margin-top:8px" placeholder="10 Kai Horne R 3B&#10;2 Hudson Hedrick R 2B"></textarea><p style="margin:6px 0 0"><button type="button" class="btn" id="lr-pasteadd">Add these players</button></p></details>
   <p style="margin:14px 0 0"><label style="font-weight:600;display:block">Coaches (printed on the dugout chart)<br><input id="lr-coaches" class="lu-in" value="${esc(D.coaches)}" placeholder="Louis Cottone, Drake Jones" style="width:100%;max-width:520px;font-weight:400"></label></p>
   <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luPinBox()}<button type="button" class="btn primary" id="lr-save" ${LU.busy?'disabled':''}>Save roster</button><button type="button" class="btn" id="lu-back">Cancel</button></p>`;
 }
@@ -1902,11 +1911,12 @@ async function luSend(body,ok){ const pin=luPin(); if(!(DATA&&DATA.accounts)&&!p
 function wireLineup(){
   const on=(id,f)=>{ const e=document.getElementById(id); if(e) e.onclick=f; };
   on('lu-roster',()=>{ const R=ourRoster(); LU.rdraft={players:luSorted(R.all).map(p=>Object.assign({},p)),coaches:R.coaches}; LU.mode='roster'; luSay(''); render(); });
-  on('lu-rmgrad',()=>{ const R=ourRoster(), n=R.grads.length; luSend({action:'saveOurRoster',roster:{players:R.players,coaches:R.coaches}},j=>{ DATA.ourRoster=j.ourRoster; luSay(`Removed ${n} graduated player${n===1?'':'s'}.`,'ok'); }); });
+  on('lu-rmgrad',()=>{ const R=ourRoster(), n=R.grads.length; luSend({action:'saveOurRoster',roster:{players:R.players,coaches:R.coaches}},j=>{ DATA.ourRoster=j.ourRoster; luSay(`Removed ${n} player${n===1?'':'s'} from the roster.`,'ok'); }); });
   on('lu-new',()=>{ LU.draft=luBlank(); LU.mode='edit'; luSay(''); render(); });
   on('lu-back',()=>{ LU.mode='list'; LU.draft=null; LU.rdraft=null; luSay(''); render(); });
   app.querySelectorAll('[data-luopen],[data-lucopy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.luopen||b.dataset.lucopy, x=(DATA.lineups||[]).find(y=>y.id===id); if(!x) return;
     LU.draft={id:b.dataset.luopen?x.id:'',opp:b.dataset.luopen?x.opp:'',date:b.dataset.luopen?x.date:luToday(),time:b.dataset.luopen?x.time:'',side:x.side,spots:luSpots(x.spots)}; LU.mode='edit'; luSay(b.dataset.lucopy?'Copied. Set the opponent and date, then save.':''); render(); window.scrollTo(0,0); });
+  app.querySelectorAll('[data-luopp]').forEach(d=>d.ontoggle=()=>{ LUOPP[d.dataset.luopp]=d.open; });
   app.querySelectorAll('[data-ludel]').forEach(b=>b.onclick=()=>{ LU.delId=b.dataset.ludel; render(); });
   app.querySelectorAll('[data-ludelno]').forEach(b=>b.onclick=()=>{ LU.delId=''; render(); });
   app.querySelectorAll('[data-ludelyes]').forEach(b=>b.onclick=()=>{ const id=b.dataset.ludelyes; LU.delId=''; luSend({action:'deleteLineup',id},j=>{ DATA.lineups=j.lineups||[]; luSay('Lineup deleted.','ok'); }); });
@@ -1915,7 +1925,8 @@ function wireLineup(){
     app.querySelectorAll('[data-lrnum]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrnum].num=i.value; });
     app.querySelectorAll('[data-lrname]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrname].name=i.value; });
     app.querySelectorAll('[data-lrpos]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrpos].pos=i.value.toUpperCase(); });
-    app.querySelectorAll('[data-lrgrad]').forEach(c=>c.onchange=()=>{ D.players[+c.dataset.lrgrad].grad=c.checked; render(); });
+    app.querySelectorAll('[data-lryr]').forEach(i=>i.oninput=()=>{ const pl=D.players[+i.dataset.lryr]; pl.yr=i.value.replace(/\D/g,'').slice(0,4); const tr=i.closest('tr'); if(tr) tr.classList.toggle('lu-grad',luGone(pl)); });
+    app.querySelectorAll('[data-lrst]').forEach(c=>c.onchange=()=>{ const pl=D.players[+c.dataset.lrst]; pl.st=c.value; pl.grad=false; const tr=c.closest('tr'); if(tr) tr.classList.toggle('lu-grad',luOut(pl)); });
     app.querySelectorAll('[data-lrbats]').forEach(i=>i.onchange=()=>{ D.players[+i.dataset.lrbats].bats=i.value; });
     app.querySelectorAll('[data-lrdel]').forEach(b=>b.onclick=()=>{ D.players.splice(+b.dataset.lrdel,1); render(); });
     const co=$('#lr-coaches'); if(co) co.oninput=()=>{ D.coaches=co.value; };
@@ -1923,10 +1934,11 @@ function wireLineup(){
     on('lr-pasteadd',()=>{ const txt=($('#lr-paste')||{}).value||''; let n=0;
       txt.split(/\n/).forEach(line=>{ let w=line.replace(/[,\t]+/g,' ').trim().split(/\s+/).filter(Boolean); if(!w.length) return; const p={num:'',name:'',bats:'',pos:''};
         if(/^#?\d{1,3}$/.test(w[0])) p.num=w.shift().replace('#','');
+        if(w.length>1&&/^(19|20)\d{2}$/.test(w[w.length-1])) p.yr=w.pop();
         for(let k=0;k<2&&w.length>1;k++){ const last=w[w.length-1].toUpperCase(); if(!p.pos&&LU_POS.includes(last)&&last!=='C'||(!p.pos&&last==='C'&&w.length>2)){ p.pos=last; w.pop(); } else if(!p.bats&&/^(R|L|S|RHH|LHH)$/.test(last)){ p.bats=last[0]; w.pop(); } }
         p.name=w.join(' '); if(p.name){ D.players.push(p); n++; } });
       luSay(n?`Added ${n} player${n===1?'':'s'}. Check them, then Save roster.`:'Nothing to add.',n?'ok':'err'); render(); });
-    on('lr-save',()=>{ const players=D.players.map(p=>({num:String(p.num||'').trim(),name:String(p.name||'').trim(),bats:p.bats||'',pos:String(p.pos||'').trim(),grad:!!p.grad})).filter(p=>p.name);
+    on('lr-save',()=>{ const players=D.players.map(p=>({num:String(p.num||'').trim(),name:String(p.name||'').trim(),bats:p.bats||'',pos:String(p.pos||'').trim(),grad:!!p.grad&&!p.st,st:p.st||'',yr:/^\d{4}$/.test(String(p.yr||''))?String(p.yr):''})).filter(p=>p.name);
       luSend({action:'saveOurRoster',roster:{players,coaches:D.coaches||''}},j=>{ DATA.ourRoster=j.ourRoster; LU.mode='list'; LU.rdraft=null; luSay('Roster saved.','ok'); }); });
     return; }
   if(LU.mode!=='edit'||!LU.draft) return;
