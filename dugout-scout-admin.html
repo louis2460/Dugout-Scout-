@@ -106,7 +106,7 @@ function render(){
   app.innerHTML = head + `<main><div class="wrap">
     <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, and how many teams and games each school has. It can’t open scouting reports, rosters, notes or playbooks. Contact requests from the demo show up here too. Everything you change here shows up in that school’s Recent activity.</p>
     ${viewRequests()}
-    ${S.schools ? S.schools.map(viewSchool).join('') : '<p class="note">Loading schools…</p>'}
+    ${S.schools ? viewPicker() : '<p class="note">Loading schools…</p>'}
     ${viewAdd()}
     ${viewAdmins()}
     ${viewPw()}
@@ -143,15 +143,26 @@ function wireSignIn(){
 }
 
 /* ---------- schools ---------- */
+function viewPicker(){
+  const list = S.schools || [], cur = list.find(x => x.id === S.pick);
+  const flag = x => x.locked ? ' (' + x.locked + ' locked out)' : !x.logins && !x.pinSet ? ' (no PINs yet)' : '';
+  const warn = list.filter(x => x.locked).length;
+  return `<section class="card"><label style="margin:0">School <span class="note" style="font-weight:400">${list.length} total${warn ? ` · <span class="err">${warn} with a locked-out coach</span>` : ''}</span>
+      <select id="sch-pick" style="font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;margin-top:4px">
+        <option value="">Choose a school…</option>
+        ${list.map(x => `<option value="${esc(x.id)}" ${x.id === S.pick ? 'selected' : ''}>${esc(x.name)} (${esc(x.id)})${esc(flag(x))}</option>`).join('')}
+      </select></label></section>
+    ${cur ? viewSchool(cur) : ''}`;
+}
 function viewSchool(s){
-  const open = !!S.open[s.id];
+  const open = true;
   const mode = s.logins ? '<span class="badge on">Coach logins</span>' : s.pinSet ? '<span class="badge">PINs</span>' : '<span class="badge setup">Waiting for first setup</span>';
   return `<section class="card school ${open ? 'open' : ''}">
-    <button class="shead" data-open="${esc(s.id)}" aria-expanded="${open}">
+    <div class="shead" style="cursor:default">
       <div><div class="sname">${esc(s.name)}</div><div class="sid">${esc(s.id)}</div>
         <div class="badges">${mode}${s.locked ? `<span class="badge warn">${s.locked} locked out</span>` : ''}</div>
         <div class="stats"><span>Season <b>${esc(s.season || '—')}</b></span><span><b>${s.teams}</b> ${s.teams === 1 ? 'team' : 'teams'}</span><span><b>${s.games}</b> ${s.games === 1 ? 'game' : 'games'}</span>${s.logins ? `<span><b>${s.coaches}</b> ${s.coaches === 1 ? 'coach' : 'coaches'}</span>` : ''}<span>Last change <b>${when(s.lastAt)}</b></span></div></div>
-      <span class="chev" aria-hidden="true">›</span></button>
+    </div>
     ${open ? `<div class="sbody">${viewDetail(s)}</div>` : ''}</section>`;
 }
 function viewDetail(s){
@@ -179,6 +190,8 @@ function viewDetail(s){
       : `<p class="note" style="margin:0">The first person to open Settings on their page will create the PINs. Send the link only to their coach.</p>`;
     if (d && d.msg) h += `<p class="${d.cls || 'note'}" style="margin:8px 0 0">${esc(d.msg)}</p>`;
   }
+  h += `<div class="danger-zone"><b>Delete this school</b><p class="note" style="margin:4px 0 8px">Permanently deletes ${esc(s.name)}: every season, team, game, roster, note, playbook, logo, PIN, coach login and its activity history. Their web page on GitHub stays until you remove it there. This can’t be undone.</p>
+      <div class="row"><input id="del-${esc(s.id)}" placeholder="Type ${esc(s.id)} to confirm" style="max-width:240px;margin:0" autocomplete="off"><button class="btn danger" data-delschool="${esc(s.id)}">Delete school</button></div></div>`;
   if (d && d.adminLog && d.adminLog.length) h += `<h3>Your changes here</h3><ul class="log">${d.adminLog.map(x => `<li>${new Date(x.at).toLocaleDateString()} · ${esc(x.action)}</li>`).join('')}</ul>`;
   return h;
 }
@@ -258,7 +271,14 @@ function setMsg(id, msg, cls){ S.detail[id] = { ...(S.detail[id] || {}), msg, cl
 
 function wireMain(){
   const out = $('#out'); if (out) out.onclick = async () => { try { await call({ action: 'adminLogout' }); } catch {} S.token = ''; store.set(''); S.screen = 'login'; S.msg = ''; S.schools = null; render(); };
-  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const id = b.dataset.open; S.open[id] = !S.open[id]; render(); if (S.open[id]) loadDetail(id); });
+  const sp = $('#sch-pick'); if (sp) sp.onchange = () => { S.pick = sp.value; S.open = sp.value ? { [sp.value]: true } : {}; render(); if (sp.value) loadDetail(sp.value); };
+  document.querySelectorAll('[data-delschool]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.delschool, conf = ($('#del-' + id) || {}).value || '';
+    if (conf.trim().toLowerCase() !== id) { setMsg(id, 'Type ' + id + ' in the box first.', 'err'); return; }
+    b.disabled = true;
+    try { await call({ action: 'adminDeleteSchool', school: id, confirm: conf }); S.pick = ''; S.open = {}; S.added = null; delete S.detail[id]; S.addCls = 'okmsg'; S.addMsg = 'Deleted <b>' + esc(id) + '</b>.'; S.addOpen = true; await loadSchools(); }
+    catch (e) { setMsg(id, e.message, 'err'); }
+  });
   document.querySelectorAll('[data-hidecode]').forEach(b => b.onclick = () => { delete S.codes[b.dataset.hidecode]; render(); });
   document.querySelectorAll('[data-hidepin]').forEach(b => b.onclick = () => { delete S.pins[b.dataset.hidepin]; render(); });
   document.querySelectorAll('[data-unlock]').forEach(b => b.onclick = async () => {
@@ -304,7 +324,7 @@ function wireMain(){
   const ag = $('#add-go'); if (ag) ag.onclick = async () => {
     const id = $('#add-id').value.trim().toLowerCase(), name = $('#add-name').value.trim();
     ag.disabled = true;
-    try { await call({ action: 'adminAddSchool', id, name }); S.added = id; S.addCls = 'okmsg'; S.addMsg = 'Added <b>' + esc(name) + '</b>.'; await loadSchools(); }
+    try { await call({ action: 'adminAddSchool', id, name }); S.added = id; S.addCls = 'okmsg'; S.addMsg = 'Added <b>' + esc(name) + '</b>.'; S.pick = id; S.open = { [id]: true }; await loadSchools(); }
     catch (e) { S.added = null; S.addCls = 'err'; S.addMsg = esc(e.message); render(); $('#add-id').value = id; $('#add-name').value = name; }
   };
   const pg = $('#pw-go'); if (pg) pg.onclick = async () => {
