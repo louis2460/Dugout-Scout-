@@ -1995,5 +1995,29 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 addEventListener('online',()=>load());
 addEventListener('hashchange',render);
 </script>
+<script>
+/* ---------- Fun lines (Template test site only). Set FUN_LINES=false to turn off. ---------- */
+const FUN_LINES=true;
+const FUN_MAP={
+  'Built from GameChanger play-by-play.':'Built from GameChanger play-by-play, plus a few psychic visions.',
+  'Coaches only. Sign in to see the scouting reports.':'Coaches only. Sign in and let the visions begin.',
+  'Loading…':'Loading… I’m sensing something…',
+  'Nothing yet.':'Nothing yet. The spirits are being quiet.',
+  'No games yet':'No games yet. Even a psychic needs clues.',
+  'No games yet.':'No games yet. Even a psychic needs clues.',
+  'Tap a hitter to see his spray chart.':'Tap a hitter. I’m getting a strong reading on him.',
+  'Pick a team below.':'Pick a team below. One of them is giving off a vibe.',
+  'Choose a team…':'Choose a team… (I already know which one)'
+};
+function funSwap(root){
+  if(!FUN_LINES) return;
+  const w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+  const hits=[]; let n; while((n=w.nextNode())){ const t=n.nodeValue.trim(); if(FUN_MAP[t]) hits.push(n); }
+  hits.forEach(x=>{ const t=x.nodeValue.trim(); x.nodeValue=x.nodeValue.replace(t,FUN_MAP[t]); });
+}
+if(FUN_LINES){ const _funRender=render; render=function(){ const r=_funRender.apply(this,arguments); try{ funSwap(); }catch(e){} return r; };
+  try{ funSwap(); }catch(e){}
+  try{ new MutationObserver(()=>{ try{ funSwap(); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){} }
+</script>
 </body>
 </html>
