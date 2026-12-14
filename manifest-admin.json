@@ -1,0 +1,14 @@
+{
+  "id": "dugout-scout-admin.html",
+  "name": "Dugout Scout Admin",
+  "short_name": "DS Admin",
+  "start_url": "dugout-scout-admin.html",
+  "scope": "dugout-scout-admin.html",
+  "display": "standalone",
+  "background_color": "#eef1ea",
+  "theme_color": "#2c4337",
+  "icons": [
+    { "src": "ds-admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ds-admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
