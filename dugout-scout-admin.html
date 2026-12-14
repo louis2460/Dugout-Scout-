@@ -190,6 +190,10 @@ function viewDetail(s){
       : `<p class="note" style="margin:0">The first person to open Settings on their page will create the PINs. Send the link only to their coach.</p>`;
     if (d && d.msg) h += `<p class="${d.cls || 'note'}" style="margin:8px 0 0">${esc(d.msg)}</p>`;
   }
+  if (s.id === 'demo') { const cur = +s.season || new Date().getFullYear(), yr = new Date().getFullYear();
+    h += `<div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)"><b>Move the demo forward a year</b>
+      <p class="note" style="margin:4px 0 8px">Every demo season moves up one year (${cur - 1} and ${cur} become ${cur} and ${cur + 1}), and game dates move with them. The games and players stay the same. Do this once a year, before the spring season.${cur >= yr + 1 ? ' <b>The demo already shows ' + cur + ', so you probably don’t need to.</b>' : ''}</p>
+      ${S.rollAsk ? `<div class="row"><span>Move the demo to ${cur + 1}?</span><button class="btn primary" data-rolldemo="1">Yes, move it</button><button class="btn" data-rollcancel="1">Cancel</button></div>` : `<button class="btn" data-rollask="1">Move to ${cur + 1}…</button>`}</div>`; }
   h += `<div class="danger-zone"><b>Delete this school</b><p class="note" style="margin:4px 0 8px">Permanently deletes ${esc(s.name)}: every season, team, game, roster, note, playbook, logo, PIN, coach login and its activity history. Their web page on GitHub stays until you remove it there. This can’t be undone.</p>
       <div class="row"><input id="del-${esc(s.id)}" placeholder="Type ${esc(s.id)} to confirm" style="max-width:240px;margin:0" autocomplete="off"><button class="btn danger" data-delschool="${esc(s.id)}">Delete school</button></div></div>`;
   if (d && d.adminLog && d.adminLog.length) h += `<h3>Your changes here</h3><ul class="log">${d.adminLog.map(x => `<li>${new Date(x.at).toLocaleDateString()} · ${esc(x.action)}</li>`).join('')}</ul>`;
@@ -271,6 +275,11 @@ function setMsg(id, msg, cls){ S.detail[id] = { ...(S.detail[id] || {}), msg, cl
 
 function wireMain(){
   const out = $('#out'); if (out) out.onclick = async () => { try { await call({ action: 'adminLogout' }); } catch {} S.token = ''; store.set(''); S.screen = 'login'; S.msg = ''; S.schools = null; render(); };
+  document.querySelectorAll('[data-rollask]').forEach(b => b.onclick = () => { S.rollAsk = true; render(); });
+  document.querySelectorAll('[data-rollcancel]').forEach(b => b.onclick = () => { S.rollAsk = false; render(); });
+  document.querySelectorAll('[data-rolldemo]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { const j = await call({ action: 'adminRollDemo' }); S.rollAsk = false; setMsg('demo', 'Done. The demo now shows ' + j.to + ' and ' + (j.to - 1) + '.', 'okmsg'); await loadSchools(); loadDetail('demo'); }
+    catch (e) { S.rollAsk = false; setMsg('demo', e.message, 'err'); } });
   const sp = $('#sch-pick'); if (sp) sp.onchange = () => { S.pick = sp.value; S.open = sp.value ? { [sp.value]: true } : {}; render(); if (sp.value) loadDetail(sp.value); };
   document.querySelectorAll('[data-delschool]').forEach(b => b.onclick = async () => {
     const id = b.dataset.delschool, conf = ($('#del-' + id) || {}).value || '';
