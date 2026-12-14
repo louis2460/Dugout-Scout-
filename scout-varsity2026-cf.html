@@ -1750,7 +1750,7 @@ function wireAddGame(){
       try{ await apiPost({action:'checkPin',pin:v}); AG.pin=v; store.set(PINKEY,v); AG.msg=''; AG.msgCls='note'; AG.list=null; render(); agLoadList(); }
       catch(e){ m.className='err'; m.textContent=e.message||'That PIN didn’t work.'; } };
     $('#ag-unlock').onclick=go; pin.onkeydown=e=>{ if(e.key==='Enter') go(); }; setTimeout(()=>pin.focus(),0); return; }
-  if(!AG.list&&!AG.listBusy&&!AG.listErr) agLoadList();
+  if(!AG.list&&!AG.listBusy&&!AG.listErr&&!(DATA&&DATA.setup)) agLoadList();
   wireImport();
   const ta=$('#ag-text'); let tmr=null;
   if(ta) ta.oninput=()=>{ AG.text=ta.value; clearTimeout(tmr); tmr=setTimeout(()=>{ const p=agParse(); if(p&&p.ok&&!agTeamValue()){ const ex=(DATA&&DATA.teams||[]).map(t=>t.name); const hit=p.teams.find(n=>ex.some(x=>norm(x)===norm(n)))||p.teams.find(n=>!ours_lc().includes(n.toLowerCase())&&p.teams.length===2&&ours_lc().includes(p.teams.find(m=>m!==n).toLowerCase())); if(hit) agPick(hit,p); }
