@@ -238,6 +238,7 @@ body.signedin .agpinline{display:none}
 .agteam:not(.open) > .tablewrap,.agteam:not(.open) > h3 button{display:none}.agteam.open > .tablewrap{margin-top:10px}
 .glast{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.glast select{font:inherit;width:auto!important;min-width:0!important;max-width:70px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
 .gpick .gchips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.hdconfirm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border:1px solid #e0a3a3;border-radius:10px;background:rgba(200,40,40,.05);font-size:15px}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -1043,12 +1044,30 @@ function viewRosterSheet(M){
 /* ---------- home: list of teams ---------- */
 function gameDateVal(g){ const m=String(g&&g.date||'').trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return -1; const y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0; return y*10000+(+m[1])*100+(+m[2]); }
 function latestDate(t){ let best='',bv=-1; (t.games||[]).forEach(g=>{ const m=String(g.date||'').match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/); if(!m) return; const y=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):0, v=y*10000+(+m[1])*100+(+m[2]); if(v>bv){ bv=v; best=g.date; } }); return best; }
+const HD={ask:null,busy:false,msg:'',cls:'note'};
+function homeDel(t){ if(typeof canDo==='function'&&!canDo('delete')) return '';
+  if(HD.ask!==t.name) return ` <button type="button" class="btn" data-hdask="${esc(t.name)}">Delete</button>`;
+  const inp='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:130px';
+  return `<div class="hdconfirm"><span>Delete <b>${esc(t.name)}</b> and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone? This can’t be undone.</span>
+    ${AG.pin?'':`<input id="hd-pin" type="password" autocomplete="off" placeholder="Coach PIN" style="${inp}">`}
+    <button type="button" class="btn danger" data-hdyes="${esc(t.name)}" ${HD.busy?'disabled':''}>${HD.busy?'Deleting…':'Delete team'}</button> <button type="button" class="btn" data-hdno>Keep</button>
+    ${HD.msg?`<span class="${HD.cls}">${HD.msg}</span>`:''}</div>`; }
+function wireHomeDel(){
+  app.querySelectorAll('[data-hdask]').forEach(b=>b.onclick=()=>{ HD.ask=b.dataset.hdask; HD.msg=''; render(); const pi=$('#hd-pin'); if(pi) pi.focus(); });
+  app.querySelectorAll('[data-hdno]').forEach(b=>b.onclick=()=>{ HD.ask=null; HD.msg=''; render(); });
+  app.querySelectorAll('[data-hdyes]').forEach(b=>b.onclick=async()=>{ const team=b.dataset.hdyes, pi=$('#hd-pin'), pin=AG.pin||(pi?pi.value.trim():'');
+    if(!pin){ HD.cls='err'; HD.msg='Enter the Coach PIN.'; render(); return; }
+    HD.busy=true; HD.msg=''; render();
+    try{ await apiPost({action:'deleteTeam',pin,team}); if(!AG.pin&&!(typeof signedIn==='function'&&signedIn())){ AG.pin=pin; store.set(PINKEY,pin); }
+      HD.busy=false; HD.ask=null; HD.msg=''; AG.list=null; model=null; await load(); }
+    catch(e){ HD.busy=false; HD.cls='err'; HD.msg=esc(e.message||'Could not delete.'); render(); } });
+}
 function viewHome(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Almost ready</h2><p>This page isn’t connected to a Google Sheet yet. Finish the setup steps, then this page will list every team in your sheet.</p></section>`;
   if(!DATA) return `<section class="card" style="margin-top:24px"><h2>${loadState.busy?'Loading…':'Can’t reach the scouting data'}</h2><p class="note">${loadState.busy?'Getting your scouting reports.':'Check your connection and tap Try again at the top.'}</p></section>`;
   const want=teamName&&!teamObj()?`<section class="card" style="margin-top:24px"><p class="err" style="margin:0">No team named “${esc(teamName)}” has been added. It may have been renamed or removed. Pick a team below.</p></section>`:'';
   const cards=DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<article class="report"><h3>${esc(t.name)}</h3><span class="note">${t.games.length} game${t.games.length===1?'':'s'}${latestDate(t)?' · latest '+esc(latestDate(t)):''}</span>
-    <div class="actions"><a class="btn primary" href="${esc(teamLink(t.name))}">Open report</a></div></article>`).join('');
+    <div class="actions"><a class="btn primary" href="${esc(teamLink(t.name))}">Open report</a>${homeDel(t)}</div></article>`).join('');
   return `${want}<div class="layout" style="grid-template-columns:1fr"><section class="stage"><h2>Scouting reports</h2><p class="note">Every team you’ve added. Pick one to open its report. New games and new teams show up here automatically.</p>
   <p style="margin:0 0 14px"><button type="button" class="btn" id="sharesite">Share Dugout Scout with coaches</button></p>
   <div class="reports">${cards||'<p class="empty">No teams yet. Tap <a href="#addgame">Add game</a> to add the first one.</p>'}</div><p id="copymsg" class="note" style="margin:10px 0 0"></p></section>
@@ -1522,7 +1541,7 @@ function gamesCollapse(){
     const blk=h.parentElement; if(blk===sec) return;
     const name=(h.childNodes[0]&&h.childNodes[0].textContent||'').trim(); if(!name) return;
     const t=(AG.list||[]).find(x=>x.name===name)||{games:[]};
-    const busy=AG.renaming===name||AG.confirmTeam===name||AG.confirmClear===name;
+    const busy=AG.renaming===name||AG.confirmTeam===name||AG.confirmClear===name||(AG.editGame!=null&&(t.games||[]).some(g=>g.id===AG.editGame));
     const open=busy||!!AGOPEN[name];
     blk.classList.add('agteam'); blk.classList.toggle('open',open);
     if(!h.querySelector('.agcount')){ const c=document.createElement('span'); c.className='agcount note'; c.textContent=`${t.games.length} game${t.games.length===1?'':'s'}`; h.childNodes[0].after(c); }
@@ -1563,7 +1582,7 @@ function render(){
   if(v==='print'&&t&&t.games.length){ const pb=$('#printnow'); if(pb) pb.onclick=()=>window.print(); const key=t.name; if(printedFor!==key){ printedFor=key; setTimeout(()=>{ try{ window.print(); }catch(e){} },700); } }
   else printedFor='';
 }
-function wire(v){ document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{ GPOPEN=!GPOPEN; render(); }); const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
+function wire(v){ wireHomeDel(); document.querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{ GPOPEN=!GPOPEN; render(); }); const pon=document.getElementById('prev-on'); if(pon) pon.onchange=()=>{ const t=teamObj(), all=store.get(PREVKEY,{}); if(pon.checked) all[tkey(t)]=1; else delete all[tkey(t)]; store.set(PREVKEY,all); model=null; render(); };
   app.querySelectorAll('[data-gtoggle]').forEach(c=>c.onchange=()=>{ const t=teamObj(); if(!t) return; const g=t.games[+c.dataset.gtoggle]; const k=gameKey(g); let off=offList(t).filter(x=>t.games.some(y=>gameKey(y)===x));
       if(c.checked) off=off.filter(x=>x!==k); else { if(selectedIdx(t).length<=1){ c.checked=true; return; } off.push(k); } setOff(t,off); render(); });
   app.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{ const t=teamObj(); setOff(t,[]); render(); });
@@ -1589,6 +1608,18 @@ function isAddView(){ return (location.hash||'').slice(1)==='addgame'; }
 function todayMD(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate(); }
 async function apiPost(body){ if(DATA&&DATA.season&&!body.season) body=Object.assign({season:DATA.season},body); const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not save.'); return j; }
 function agParse(){ const t=AG.text.trim(); if(!t) return null; try{ return ENGINE.parseGame(t,'New game'); }catch(e){ return {ok:false,error:e.message}; } }
+function agPbpTeams(text){ try{ const r=ENGINE.parseGame(String(text||'').trim(),'x'); return r&&r.ok!==false&&r.teams?r.teams:null; }catch(e){ return null; } }
+function agPbpCheck(g){ const t=String(AG.editText||'').trim(); if(!t) return {state:'empty'};
+  let r; try{ r=ENGINE.parseGame(t,'Replacement'); }catch(e){ return {state:'bad',msg:e.message}; }
+  if(!r||r.ok===false) return {state:'bad',msg:(r&&r.error)||'That doesn’t look like a GameChanger play-by-play.'};
+  const now=(r.teams||[]).map(x=>x.toLowerCase()).sort(), old=(agPbpTeams(g&&g.text)||[]).map(x=>x.toLowerCase()).sort();
+  const same=!old.length||now.join('|')===old.join('|');
+  return {state:same?'ok':'diff',halves:(r.halves||[]).length,teams:r.teams||[],old:agPbpTeams(g&&g.text)||[]}; }
+function agPbpStatus(g){ const c=agPbpCheck(g);
+  if(c.state==='empty') return 'Paste the new play-by-play above.';
+  if(c.state==='bad') return `<span class="err">${esc(c.msg)}</span>`;
+  const base=`Read ${c.halves} half-inning${c.halves===1?'':'s'}: ${c.teams.map(esc).join(' vs ')}.`;
+  return c.state==='ok'?`<span style="color:var(--good,#2e6a3e)">${base} Looks right.</span>`:`<span class="err">${base} The old copy was ${c.old.map(esc).join(' vs ')}. Make sure this is the same game. Click Save again to use it anyway.</span>`; }
 function agTeamValue(){ return AG.team==='__new'?AG.newTeam.trim():AG.team; }
 function viewAddGame(){
   if(loadState.err==='setup') return `<section class="card" style="margin-top:24px"><h2>Add a game</h2><p>This page isn’t connected to the database yet.</p></section>`;
@@ -1621,8 +1652,8 @@ function viewGameList(){
   if(AG.listErr) body=`<p class="err">${esc(AG.listErr)}</p>`;
   else if(!AG.list) body=`<p class="note">Loading…</p>`;
   else if(!AG.list.length) body=`<p class="empty">No games yet.</p>`;
-  else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> <button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
-    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr><td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td><td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right">${AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
+  else body=AG.list.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<div style="margin:0 0 18px"><h3 style="margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${AG.renaming===t.name?`<input id="ag-rename" value="${esc(t.name)}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"><button type="button" class="btn sm primary" data-agrenamesave="${esc(t.name)}">Save name</button><button type="button" class="btn sm" data-agrenamecancel>Cancel</button>`:(AG.confirmClear===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete all ${t.games.length} game${t.games.length===1?'':'s'} for everyone? The team, roster and coach’s notes stay.</span> <button type="button" class="btn sm" data-agclearyes="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Clear games</button> <button type="button" class="btn sm" data-agclearno>Keep</button>`:AG.confirmTeam===t.name?`${esc(t.name)} <span class="note" style="font-size:15px;font-weight:400">Delete this team and its ${t.games.length} game${t.games.length===1?'':'s'} for everyone?</span> <button type="button" class="btn sm" data-agdelteam="${esc(t.name)}" style="border-color:var(--cs);color:var(--cs)">Delete team</button> <button type="button" class="btn sm" data-agteamno>Keep</button>`:`${esc(t.name)} <button type="button" class="btn sm" data-agrename="${esc(t.name)}">Rename</button> ${t.games.length?`<button type="button" class="btn sm" data-agclear="${esc(t.name)}">Clear games</button> `:''}<button type="button" class="btn sm" data-agteamask="${esc(t.name)}">Delete team</button>`)}</h3>
+    <div class="tablewrap"><table><thead><tr><th>Game</th><th>Date</th><th>Include</th><th></th></tr></thead><tbody>${t.games.length?t.games.map(g=>`<tr>${AG.editGame===g.id?`<td><input id="ag-e-label" value="${esc(g.label||'')}" placeholder="vs Opponent" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%;min-width:150px"><br>${AG.editPbp?'':`<button type="button" class="linkbtn" data-agepbp style="font-size:14px;margin-top:4px">Replace play-by-play</button>`}</td><td><input id="ag-e-date" value="${esc(g.date||'')}" placeholder="3/11" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:90px"><br><small id="ag-e-msg" class="${AG.editErr?'err':'note'}">${esc(AG.editErr||'Like 3/11 or 3/11/26')}</small></td>`:`<td>${esc(g.label||'(no label)')}</td><td>${esc(g.date||'')}</td>`}<td><input type="checkbox" data-aginc="${g.id}" ${g.include?'checked':''} aria-label="Include ${esc(g.label)}"></td><td style="text-align:right;white-space:nowrap">${AG.editGame===g.id?`<button type="button" class="btn sm primary" data-agesave="${g.id}">Save</button> <button type="button" class="btn sm" data-agecancel>Cancel</button>`:AG.confirmDel===g.id?`<span class="note">Delete for everyone?</span> <button type="button" class="btn sm" data-agdelyes="${g.id}" style="border-color:var(--cs);color:var(--cs)">Delete</button> <button type="button" class="btn sm" data-agdelno>Keep</button>`:`<button type="button" class="btn sm" data-agedit="${g.id}">Edit</button> <button type="button" class="btn sm" data-agdel="${g.id}">Delete</button>`}</td></tr>${AG.editGame===g.id&&AG.editPbp?`<tr><td colspan="4" style="border-top:0"><label style="display:block;font-weight:600;margin:0 0 4px">New play-by-play for this game</label><p class="note" style="margin:0 0 6px">Paste a fresh copy from GameChanger. It replaces the old one when you click Save. The name, date and Include stay the same.</p><textarea id="ag-e-text" rows="7" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;font-size:14px;line-height:1.4" placeholder="Top 1st - Team Name&#10;Single&#10;…">${esc(AG.editText||'')}</textarea><p id="ag-e-pstat" class="note" style="margin:6px 0 0">${agPbpStatus(g)}</p></td></tr>`:''}`).join(''):`<tr><td colspan="4" class="note">No games.</td></tr>`}</tbody></table></div></div>`).join('');
   return `<section class="card"><h2>Games already added</h2><p class="note" style="margin:0 0 12px">Uncheck Include to leave a game out of the report for every coach without deleting it.</p>${body}
     <p class="note agpinline" style="margin:8px 0 0">Unlocked on this device. <button type="button" class="btn sm" id="ag-lock">Lock</button> · To change PINs, go to <a href="#settings">Settings</a>.</p></section>`;
 }
@@ -1669,9 +1700,28 @@ function wireAddGame(){
     catch(e){ AG.busy=false; say(esc(e.message||'Could not save.'),'err'); } };
   app.querySelectorAll('[data-aginc]').forEach(c=>c.onchange=async()=>{ c.disabled=true; try{ await apiPost({action:'updateGame',pin:AG.pin,id:+c.dataset.aginc,include:c.checked}); agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
   app.querySelectorAll('[data-agdel]').forEach(b=>b.onclick=()=>{ AG.confirmDel=+b.dataset.agdel; render(); });
+  app.querySelectorAll('[data-agedit]').forEach(b=>b.onclick=()=>{ AG.editGame=+b.dataset.agedit; AG.editErr=''; AG.editPbp=false; AG.editText=''; AG.pbpOk=false; AG.confirmDel=null; render(); const i=$('#ag-e-date'); if(i) i.focus(); });
+  app.querySelectorAll('[data-agecancel]').forEach(b=>b.onclick=()=>{ AG.editGame=null; AG.editErr=''; AG.editPbp=false; AG.editText=''; AG.pbpOk=false; render(); });
+  app.querySelectorAll('[data-agepbp]').forEach(b=>b.onclick=()=>{ const l=($('#ag-e-label')||{}).value, d=($('#ag-e-date')||{}).value; AG.editPbp=true; AG.editText=''; AG.pbpOk=false; render(); if(l!=null) $('#ag-e-label').value=l; if(d!=null) $('#ag-e-date').value=d; const t=$('#ag-e-text'); if(t) t.focus(); });
+  const agT=$('#ag-e-text'); if(agT) agT.oninput=()=>{ AG.editText=agT.value; AG.pbpOk=false; if(AG.editErr){ AG.editErr=''; const m=$('#ag-e-msg'); if(m){ m.className='note'; m.textContent='Like 3/11 or 3/11/26'; } } const g=(AG.list||[]).flatMap(t=>t.games).find(x=>x.id===AG.editGame); const st=$('#ag-e-pstat'); if(st) st.innerHTML=agPbpStatus(g); };
+  app.querySelectorAll('[data-agesave]').forEach(b=>b.onclick=async()=>{
+    const label=($('#ag-e-label')||{}).value||'', date=(($('#ag-e-date')||{}).value||'').trim();
+    if(date&&!/^\d{1,2}\/\d{1,2}(\/\d{2}|\/\d{4})?$/.test(date)){ AG.editErr='Type the date like 3/11 or 3/11/26.'; render(); $('#ag-e-label').value=label; $('#ag-e-date').value=date; return; }
+    const body={action:'updateGame',pin:AG.pin,id:+b.dataset.agesave,label:label.trim(),date};
+    if(AG.editPbp&&String(AG.editText||'').trim()){ const g=(AG.list||[]).flatMap(t=>t.games).find(x=>x.id===+b.dataset.agesave); const c=agPbpCheck(g);
+      if(c.state==='bad'){ AG.editErr='Fix the play-by-play first (see below).'; render(); $('#ag-e-label').value=label; $('#ag-e-date').value=date; return; }
+      if(c.state==='diff'&&!AG.pbpOk){ AG.pbpOk=true; AG.editErr='Teams don’t match the old copy. Click Save again to use it anyway.'; render(); $('#ag-e-label').value=label; $('#ag-e-date').value=date; return; }
+      body.text=String(AG.editText).trim(); }
+    b.disabled=true;
+    try{ await apiPost(body); AG.editGame=null; AG.editErr=''; AG.editPbp=false; AG.editText=''; AG.pbpOk=false; agRefreshAll(); }
+    catch(e){ AG.editErr=e.message||'Could not save.'; render(); $('#ag-e-label').value=label; $('#ag-e-date').value=date; } });
   app.querySelectorAll('[data-agdelno]').forEach(b=>b.onclick=()=>{ AG.confirmDel=null; render(); });
   app.querySelectorAll('[data-agdelyes]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await apiPost({action:'deleteGame',pin:AG.pin,id:+b.dataset.agdelyes}); AG.confirmDel=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
-  app.querySelectorAll('[data-agteamask]').forEach(b=>b.onclick=()=>{ AG.confirmTeam=b.dataset.agteamask; render(); });
+  app.querySelectorAll('[data-agteamask]').forEach(b=>b.onclick=()=>{ AG.confirmTeam=b.dataset.agteamask; AG.confirmClear=null; render(); });
+  app.querySelectorAll('[data-agclear]').forEach(b=>b.onclick=()=>{ AG.confirmClear=b.dataset.agclear; AG.confirmTeam=null; render(); });
+  app.querySelectorAll('[data-agclearno]').forEach(b=>b.onclick=()=>{ AG.confirmClear=null; render(); });
+  app.querySelectorAll('[data-agclearyes]').forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent='Clearing…'; const t=(AG.list||[]).find(x=>x.name===b.dataset.agclearyes);
+    try{ for(const g of (t?t.games:[])) await apiPost({action:'deleteGame',pin:AG.pin,id:g.id}); AG.confirmClear=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; AG.confirmClear=null; agRefreshAll(); } });
   app.querySelectorAll('[data-agteamno]').forEach(b=>b.onclick=()=>{ AG.confirmTeam=null; render(); });
   app.querySelectorAll('[data-agdelteam]').forEach(b=>b.onclick=async()=>{ b.disabled=true; try{ await apiPost({action:'deleteTeam',pin:AG.pin,team:b.dataset.agdelteam}); AG.confirmTeam=null; agRefreshAll(); }catch(e){ AG.listErr=e.message; render(); } });
   app.querySelectorAll('[data-agrename]').forEach(b=>b.onclick=()=>{ AG.renaming=b.dataset.agrename; render(); const r=$('#ag-rename'); if(r){ r.focus(); r.select(); } });
@@ -1852,9 +1902,9 @@ function wireRoster(){
     catch(e){ ad.disabled=false; m.className='err'; m.textContent=e.message||'Could not add the player.'; } };
   const cx=$('#re-cancel'); if(cx) cx.onclick=()=>{ RE.on=false; RE.edits={}; RE.msg=''; render(); };
   const sv=$('#re-save'); if(sv) sv.onclick=async()=>{ const names=Object.keys(RE.edits); if(!names.length) return; const team=teamObj().name;
-    RE.busy=true; reLabel(); let done=0;
-    try{ for(const n of names){ const e=RE.edits[n]; await apiPost({action:'savePlayer',pin:AG.pin,team,name:n,num:String(e.num).trim(),pos:String(e.pos).trim(),bats:String(e.bats).trim(),notes:String(e.notes).trim(),out:!!e.out}); delete RE.edits[n]; done++; }
-      RE.busy=false; RE.on=false; RE.msg=`Saved ${done} player${done===1?'':'s'}. Everyone sees the change the next time they open the site.`; RE.cls='ok'; await load(); }
+    RE.busy=true; reLabel(); let done=0; const carriedTo=[];
+    try{ for(const n of names){ const e=RE.edits[n]; const r=await apiPost({action:'savePlayer',pin:AG.pin,team,name:n,num:String(e.num).trim(),pos:String(e.pos).trim(),bats:String(e.bats).trim(),notes:String(e.notes).trim(),out:!!e.out}); if(r&&r.carried&&r.carried.length) carriedTo.push(`${esc(n)} (${r.carried.map(esc).join(', ')})`); delete RE.edits[n]; done++; }
+      RE.busy=false; RE.on=false; RE.msg=`Saved ${done} player${done===1?'':'s'}. Everyone sees the change the next time they open the site.`+(carriedTo.length?` Also taken off the later season’s roster: ${carriedTo.join('; ')}.`:''); RE.cls='ok'; await load(); }
     catch(e){ RE.busy=false; RE.msg=(done?`Saved ${done}, then stopped: `:'')+esc(e.message||'Could not save.'); RE.cls='err'; if(/PIN/.test(e.message||'')){ AG.pin=''; store.set(PINKEY,''); RE.on=false; } render(); } };
 }
 
