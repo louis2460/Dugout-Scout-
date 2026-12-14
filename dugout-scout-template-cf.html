@@ -1513,12 +1513,33 @@ function renderHead(v,t){
 
 /* ---------- Coach logins: sign-in screen, Settings cards ---------- */
 function viewLogin(){ const b=AUTH.brand||{}, inp='font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box';
+  if(AUTH.reset) return viewResetCode(b,inp);
   return `<section class="card loginbox"><div style="text-align:center">${(b.logo||(typeof LOGO_SRC!=='undefined'?LOGO_SRC:''))?`<img src="${esc(b.logo||LOGO_SRC)}" alt="" style="width:84px;height:84px;object-fit:contain">`:''}<h2 style="margin:8px 0 2px">${esc(b.teamName||'Dugout Scout')}</h2><p class="note" style="margin:0 0 16px">Coaches only. Sign in to see the scouting reports.</p></div>
     <label style="font-weight:600;display:block;margin-bottom:10px">Name<input id="li-name" autocomplete="username" autocapitalize="words" style="${inp};margin-top:4px"></label>
     <label style="font-weight:600;display:block;margin-bottom:14px">Password<input id="li-pw" type="password" autocomplete="current-password" style="${inp};margin-top:4px"></label>
     <button type="button" class="btn primary" id="li-go" style="width:100%" ${AUTH.busy?'disabled':''}>${AUTH.busy?'Signing in…':'Sign in'}</button>
-    <p id="li-msg" class="${AUTH.msg&&!AUTH.busy?'err':'note'}" style="margin:12px 0 0;text-align:center">${esc(AUTH.msg||'Forgot your password? Ask your head coach to reset it.')}</p></section>`; }
-function wireLogin(){ const go=async()=>{ const name=$('#li-name').value.trim(), pw=$('#li-pw').value; if(!name||!pw){ AUTH.msg='Type your name and password.'; render(); return; }
+    <p id="li-msg" class="${AUTH.msg&&!AUTH.busy?'err':'note'}" style="margin:12px 0 0;text-align:center">${esc(AUTH.msg||'Forgot your password? Ask your head coach to reset it.')}</p>
+    <p style="margin:6px 0 0;text-align:center;font-size:15px"><button type="button" class="linkbtn" id="li-reset">Have a reset code?</button></p></section>`; }
+function viewResetCode(b,inp){
+  return `<section class="card loginbox"><div style="text-align:center">${(b.logo||(typeof LOGO_SRC!=='undefined'?LOGO_SRC:''))?`<img src="${esc(b.logo||LOGO_SRC)}" alt="" style="width:84px;height:84px;object-fit:contain">`:''}<h2 style="margin:8px 0 2px">Set a new password</h2><p class="note" style="margin:0 0 16px">Use the reset code the site administrator gave you. It works once, for one hour.</p></div>
+    <label style="font-weight:600;display:block;margin-bottom:10px">Name<input id="rc-name" autocomplete="username" autocapitalize="words" style="${inp};margin-top:4px"></label>
+    <label style="font-weight:600;display:block;margin-bottom:10px">Reset code<input id="rc-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABCDE-12345" style="${inp};margin-top:4px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em"></label>
+    <label style="font-weight:600;display:block;margin-bottom:10px">New password<input id="rc-pw" type="password" autocomplete="new-password" style="${inp};margin-top:4px"></label>
+    <label style="font-weight:600;display:block;margin-bottom:14px">New password again<input id="rc-pw2" type="password" autocomplete="new-password" style="${inp};margin-top:4px"></label>
+    <button type="button" class="btn primary" id="rc-go" style="width:100%" ${AUTH.busy?'disabled':''}>${AUTH.busy?'Saving…':'Set password and sign in'}</button>
+    <p class="${AUTH.msg&&!AUTH.busy?'err':'note'}" style="margin:12px 0 0;text-align:center">${esc(AUTH.msg||'At least 6 characters.')}</p>
+    <p style="margin:6px 0 0;text-align:center;font-size:15px"><button type="button" class="linkbtn" id="rc-back">Back to sign in</button></p></section>`; }
+function wireResetCode(){ const go=async()=>{ const name=$('#rc-name').value.trim(), code=$('#rc-code').value.trim(), pw=$('#rc-pw').value;
+    const keep=()=>{ const n=$('#rc-name'), c=$('#rc-code'); if(n) n.value=name; if(c) c.value=code; };
+    if(!name||!code||!pw){ AUTH.msg='Fill in your name, the code and a new password.'; render(); keep(); return; }
+    if(pw!==$('#rc-pw2').value){ AUTH.msg='The two passwords don’t match.'; render(); keep(); return; }
+    AUTH.busy=true; AUTH.msg=''; render();
+    try{ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'useResetCode',name,code,password:pw})}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not set your password.');
+      AUTH.token=j.token; AUTH.me=j.me; store.set(AUTHKEY,j.token); AG.pin=j.token; AUTH.need=false; AUTH.reset=false; AUTH.busy=false; AUTH.msg=''; await load(); }
+    catch(e){ AUTH.busy=false; AUTH.msg=e.message||'Could not set your password.'; render(); keep(); } };
+  const b=$('#rc-go'); if(b) b.onclick=go; const bk=$('#rc-back'); if(bk) bk.onclick=()=>{ AUTH.reset=false; AUTH.msg=''; render(); };
+  ['#rc-name','#rc-code','#rc-pw','#rc-pw2'].forEach(id=>{ const x=$(id); if(x) x.onkeydown=e=>{ if(e.key==='Enter') go(); }; }); }
+function wireLogin(){ if(AUTH.reset) return wireResetCode(); const rl=$('#li-reset'); if(rl) rl.onclick=()=>{ AUTH.reset=true; AUTH.msg=''; render(); }; const go=async()=>{ const name=$('#li-name').value.trim(), pw=$('#li-pw').value; if(!name||!pw){ AUTH.msg='Type your name and password.'; render(); return; }
     AUTH.busy=true; AUTH.msg=''; render();
     try{ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',name,password:pw})}); const j=await res.json(); if(!j.ok) throw new Error(j.error||'Could not sign in.');
       AUTH.token=j.token; AUTH.me=j.me; store.set(AUTHKEY,j.token); AG.pin=j.token; AUTH.need=false; AUTH.busy=false; AUTH.msg=''; await load(); }
