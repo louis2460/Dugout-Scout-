@@ -265,6 +265,16 @@ body.signedin .agpinline{display:none}
 }
 .print-page.lead{break-before:auto}
 @media print{ .print-page.lead{break-before:auto;zoom:.8} .prevbar{display:none!important} }
+.phead{display:none}
+@media print{
+  .phead{display:flex;align-items:center;gap:10px;font-size:11px;line-height:1.2;color:#333;border-bottom:1.5px solid #222;padding:0 0 4px;margin:0 0 8px;height:.3in;box-sizing:border-box;break-after:avoid;page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .phead img{height:.24in;width:auto;max-width:.6in;object-fit:contain}
+  .phead b{font-weight:700}.phead .phd{margin-left:auto;color:#666}
+  .withhead.sprayone .mcard{height:calc(8.33in / var(--rows))}
+  .withhead .hc9 .hcard{height:2.74in}
+  .withhead .hc4 .hcard{height:4.01in}
+  .withhead .hc1 .hcard{height:8.08in}
+}
 @media print{ /* PRINT_FIT */ footer{display:none!important} .print-page.first{zoom:.8} }
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
@@ -1494,7 +1504,7 @@ const PRINT_PRESETS={full:{label:'Full report',parts:PRINT_PARTS.map(x=>x[0])},d
 const PSKEY='dugoutscout.printsel', PHKEY='dugoutscout.printskip';
 let PSOPEN=false, PSNAMES=[];
 function pskey(t){ return typeof tkey==='function'?tkey(t):norm(t.name); }
-function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArray(v.parts)?PRINT_PARTS.map(x=>x[0]).filter(k=>v.parts.includes(k)):PRINT_PRESETS.full.parts.slice(); return {parts,per:[9,4,1].includes(+v.per)?+v.per:9}; }
+function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArray(v.parts)?PRINT_PARTS.map(x=>x[0]).filter(k=>v.parts.includes(k)):PRINT_PRESETS.full.parts.slice(); return {parts,per:[9,4,1].includes(+v.per)?+v.per:9,head:v.head!==false}; }
 function setPrintSel(o){ store.set(PSKEY,Object.assign(printSel(),o)); render(); }
 function printSkip(t){ return ((store.get(PHKEY,{})||{})[pskey(t)])||[]; }
 function setPrintSkip(t,list){ const all=store.get(PHKEY,{})||{}; if(list.length) all[pskey(t)]=list; else delete all[pskey(t)]; store.set(PHKEY,all); render(); }
@@ -1524,6 +1534,7 @@ function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.
   <p class="psel-row"><span class="psel-lab">Quick picks</span>${Object.keys(PRINT_PRESETS).map(k=>`<button type="button" class="btn${preset===k?' primary':''}" data-ppreset="${k}">${esc(PRINT_PRESETS[k].label)}</button>`).join('')}</p>
   ${customRow(PS,on)}
   <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
+  <p class="psel-row"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-phead ${PS.head?'checked':''}> Team name at the top of every page</label></p>
   ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
   ${on.has('cards')||on.has('sprayone')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts page and hitter cards)</span></summary>
     <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" data-phall>All</button><button type="button" class="btn" data-phnone>None</button></p>
@@ -1533,6 +1544,7 @@ function wirePrintSel(){ const t=teamObj(); if(!t) return;
   app.querySelectorAll('[data-ppreset]').forEach(b=>b.onclick=()=>setPrintSel({parts:PRINT_PRESETS[b.dataset.ppreset].parts.slice()}));
   app.querySelectorAll('[data-ppart]').forEach(c=>c.onchange=()=>{ const on=new Set(printSel().parts); if(c.checked) on.add(c.dataset.ppart); else on.delete(c.dataset.ppart); setPrintSel({parts:PRINT_PARTS.map(x=>x[0]).filter(k=>on.has(k))}); });
   app.querySelectorAll('[data-pper]').forEach(b=>b.onclick=()=>setPrintSel({per:+b.dataset.pper}));
+  const ph=app.querySelector('[data-phead]'); if(ph) ph.onchange=()=>setPrintSel({head:ph.checked});
   const d=document.getElementById('psel-hit'); if(d) d.ontoggle=()=>{ PSOPEN=d.open; };
   app.querySelectorAll('[data-phit]').forEach(c=>c.onchange=()=>{ const sk=new Set(printSkip(t)); if(c.checked) sk.delete(c.dataset.phit); else sk.add(c.dataset.phit); PSOPEN=true; setPrintSkip(t,[...sk]); });
   const a=app.querySelector('[data-phall]'); if(a) a.onclick=()=>{ PSOPEN=true; setPrintSkip(t,[]); };
@@ -1571,7 +1583,11 @@ function viewPrint(M){
   ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
   ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
-  state=keep; return ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
+  state=keep; let res=ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
+  if(PS.head){ const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+    const PH=`<div class="phead">${lg?`<img src="${esc(lg)}" alt="">`:''}<b>${esc(brandName())}</b><span>Scouting report: <b>${esc(t.name)}</b></span><span class="phd">Printed ${esc(dt)}</span></div>`;
+    res=res.replace(/<div class="print-page(?! first| lead)([^"]*)"([^>]*)>/g,(m,c,rest)=>`<div class="print-page withhead${c}"${rest}>${PH}`); }
+  return res;
 }
 let printedFor='';
 function renderHead(v,t){
