@@ -2024,11 +2024,33 @@ if(FUN_LINES){ const _funRender=render; render=function(){ const r=_funRender.ap
 const DEMO_HIDE_BTN=/^(Delete|Edit|Rename|Clear games|Add a transfer|Add player|Share Dugout Scout with coaches|Save|Reset|Import)/;
 function demoTidy(){
   if(!DEMO_LOCKED) return;
-  const h=(location.hash||'').slice(1); if(h==='addgame'||h==='settings'){ location.replace('#'); return; }
-  document.querySelectorAll('a[href="#addgame"],a[href="#settings"]').forEach(a=>{ const box=a.closest('section.card'); if(box&&/Adding games/.test(box.textContent)) box.style.display='none'; else a.style.display='none'; });
-  document.querySelectorAll('button').forEach(b=>{ if(DEMO_HIDE_BTN.test((b.textContent||'').trim())) b.style.display='none'; });
+  const h=(location.hash||'').slice(1); if(h==='settings'){ location.replace('#'); return; }
+  document.querySelectorAll('a[href="#addgame"],a[href="#settings"]').forEach(a=>{ const box=a.closest('section.card'); if(box&&/Adding games/.test(box.textContent)) box.style.display='none'; else if(a.getAttribute('href')==='#settings') a.style.display='none'; });
+  document.querySelectorAll('button').forEach(b=>{ if(DEMO_HIDE_BTN.test((b.textContent||'').trim())&&!b.closest('#demo-add')) b.style.display='none'; });
+  const ap=document.getElementById('app'), h1=document.querySelector('h1');
+  if(ap&&!h&&h1&&h1.textContent.trim()==='Scouting reports'&&!document.getElementById('demo-also')){ const first=ap.querySelector('.reports')&&ap.querySelector('.reports').closest('section'); if(first){ const c=document.createElement('section'); c.id='demo-also'; c.className='card'; c.innerHTML=DEMO_ALSO; first.after(c); } }
   const app=document.getElementById('app'); if(app&&!document.getElementById('demo-bar')){ const d=document.createElement('div'); d.id='demo-bar'; d.style.margin='0 0 14px';
     d.innerHTML=demoBarHTML(); app.prepend(d); wireDemoBar(); }
+}
+const DEMO_ALSO='<h2>Also included in your version</h2><p class="note" style="margin:0 0 10px">These are turned off in the demo so nobody can change it.</p><ul style="margin:0;padding-left:20px;line-height:1.6">'
+  +'<li><b>Add a game in about 30 seconds.</b> Copy the play-by-play from GameChanger, paste it, pick the team. Every coach sees the update. <a href="#addgame">See how it looks</a></li>'
+  +'<li><b>Coach logins and permissions.</b> Each coach gets their own name and password. The head coach decides what each assistant can do, like adding games or editing the playbook, and sees recent activity.</li>'
+  +'<li><b>Your logo and colors</b> on every page and printout, and its own app icon on phones and laptops.</li>'
+  +'<li><b>Your playbook.</b> Edit the infield and outfield calls, situations and bunt coverages to match your signs.</li>'
+  +'<li><b>Rosters.</b> Add numbers, positions and notes, mark who graduated or left, and track transfers to another team.</li>'
+  +'<li><b>Seasons.</b> Start a new season with rosters carried over, and include last season’s at-bats for returning hitters.</li></ul>';
+if(typeof DEMO_LOCKED!=='undefined'&&DEMO_LOCKED){
+  const ro='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--muted)';
+  viewAddGame=function(){ return `<section class="card" id="demo-add" style="margin-top:24px"><h2>Add a game</h2>
+    <p class="pastseason" style="margin:0 0 14px"><span><b>Demo:</b> this screen is look-only. In your version, you paste a game here and the report updates for every coach.</span></p>
+    <label style="display:block;font-weight:600;margin:0 0 4px">1. Paste the play-by-play</label>
+    <p class="note" style="margin:0 0 6px">In GameChanger, open the game’s Plays, select all and copy. It should start with a line like “Top 1st - Team Name”.</p>
+    <textarea rows="7" disabled style="${ro};width:100%;font-size:14px;line-height:1.4">Top 1st - Riverside Hawks&#10;Single&#10;Ball 1, In play.&#10;Jake Morrow singles on a ground ball to left fielder Carson Dale.&#10;Strikeout&#10;1 Out&#10;…</textarea>
+    <label style="display:block;font-weight:600;margin:16px 0 4px">2. Team</label><p class="note" style="margin:0 0 4px">Read 14 half-innings. Which team are you scouting?</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><button type="button" class="btn" disabled>Riverside Hawks</button><button type="button" class="btn" disabled>Lakeview Pioneers</button><button type="button" class="btn" disabled>Both teams</button></p>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px"><label style="font-weight:600">3. Label<br><input disabled value="vs Lakeview Pioneers" style="${ro};min-width:220px;font-weight:400"></label><label style="font-weight:600">Date<br><input disabled value="3/4" style="${ro};width:110px;font-weight:400"></label></div>
+    <p style="margin:18px 0 0"><button type="button" class="btn primary" disabled>Add game</button></p></section>`; };
+  wireAddGame=function(){};
 }
 const DC={open:false,sent:false,busy:false,msg:''};
 const dIn='font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box;margin-top:4px';
