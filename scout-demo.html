@@ -266,6 +266,16 @@ body.signedin .agpinline{display:none}
 @media print{ #demo-bar{display:none!important} }
 .print-page.lead{break-before:auto}
 @media print{ .print-page.lead{break-before:auto;zoom:.8} .prevbar{display:none!important} }
+.phead{display:none}
+@media print{
+  .phead{display:flex;align-items:center;gap:10px;font-size:11px;line-height:1.2;color:#333;border-bottom:1.5px solid #222;padding:0 0 4px;margin:0 0 8px;height:.3in;box-sizing:border-box;break-after:avoid;page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .phead img{height:.24in;width:auto;max-width:.6in;object-fit:contain}
+  .phead b{font-weight:700}.phead .phd{margin-left:auto;color:#666}
+  .withhead.sprayone .mcard{height:calc(8.33in / var(--rows))}
+  .withhead .hc9 .hcard{height:2.74in}
+  .withhead .hc4 .hcard{height:4.01in}
+  .withhead .hc1 .hcard{height:8.08in}
+}
 @media print{ /* PRINT_FIT */ footer{display:none!important} .print-page.first{zoom:.8} }
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
@@ -1573,7 +1583,11 @@ function viewPrint(M){
   ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
   ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
-  state=keep; return ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
+  state=keep; let res=ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
+  { const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+    const PH=`<div class="phead">${lg?`<img src="${esc(lg)}" alt="">`:''}<b>${esc(brandName())}</b><span>Scouting report: <b>${esc(t.name)}</b></span><span class="phd">Printed ${esc(dt)}</span></div>`;
+    res=res.replace(/<div class="print-page(?! first| lead)([^"]*)"([^>]*)>/g,(m,c,rest)=>`<div class="print-page withhead${c}"${rest}>${PH}`); }
+  return res;
 }
 let printedFor='';
 function renderHead(v,t){
