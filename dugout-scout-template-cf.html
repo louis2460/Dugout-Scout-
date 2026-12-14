@@ -280,6 +280,40 @@ body.signedin .agpinline{display:none}
 .idxcard.wm{position:relative}.idxcard.wm>*{position:relative;z-index:1}
 .idxcard.wm::after{content:"";position:absolute;inset:.45in .6in .2in;background:var(--clogo) center/contain no-repeat;opacity:.09;pointer-events:none;z-index:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .clogo-tg{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}.clogo-tg label{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.lu-in{font:inherit;padding:7px 9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-sizing:border-box}
+.lu-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}.lu-top label{font-weight:600}.lu-top .lu-in{font-weight:400;margin-top:3px}
+.lu-et,.lu-rt,.lu-list{border-collapse:collapse}.lu-et td,.lu-rt td,.lu-list td{padding:4px 6px;border-bottom:1px solid var(--line)}.lu-et th,.lu-rt th{text-align:left;font-size:13px;padding:2px 6px;color:var(--muted)}
+.lu-et .lu-in{width:auto}.lu-et td{vertical-align:middle}.lu-et .lu-o{font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center;width:34px}.lu-list td{padding:8px 10px}
+.btn.danger{background:#b3261e;color:#fff;border-color:#b3261e}
+.lu-sheets{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}.lu-wrap h3{margin:0 0 6px}.lu-zoom{zoom:.6;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.lu-sheet{position:relative;background:#fff;color:#111;font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.lu-wm{position:absolute;inset:0;background:var(--lulogo) center 46%/60% no-repeat;opacity:.07;pointer-events:none}
+.lu-chart{width:7.8in;height:10.25in;box-sizing:border-box;border:1.5px solid #222;padding:.12in .12in .06in;display:flex;flex-direction:column}
+.lu-title{display:flex;align-items:center;justify-content:space-between;gap:10px;height:.72in;border-bottom:1.5px solid #222}.lu-title img{height:.6in;width:auto;max-width:1in;object-fit:contain}.lu-title b{flex:1;text-align:center;font-size:40pt;line-height:1;color:var(--luc);letter-spacing:.5px}
+.lu-chart table{width:100%;border-collapse:collapse;table-layout:fixed;position:relative}.lu-chart td,.lu-chart th{border:1px solid #444;padding:0 3px;white-space:nowrap;overflow:hidden}
+.lu-chart th{font-size:11pt;color:var(--luc);height:.22in;text-align:center;background:#fff}.lu-ct .n{width:.32in;text-align:center}.lu-ct .ps{width:.42in;text-align:center}.lu-ct .lr{width:.36in;text-align:center}.lu-ct .ord,.lu-ct tr.st td.ord{width:.55in;line-height:1;text-align:center;font-size:36pt;color:var(--luc);font-weight:700;border-top:2px solid #444;border-bottom:2px solid #444}
+.lu-ct tr.st td{height:.33in;font-size:13pt;font-weight:700}.lu-ct tr.st td.big{font-size:22pt;line-height:1}.lu-ct tr.st .n,.lu-ct tr.st .ps,.lu-ct tr.st .lr{font-size:16pt}.lu-ct tr.sb td{height:.14in;line-height:1;font-size:8pt;font-weight:700}.lu-ct .sub{color:#222}
+.lu-bt{margin-top:0}.lu-bt td{height:.15in;line-height:1;font-size:8.5pt;font-weight:700}.lu-bt .n{width:.32in;text-align:center}.lu-bt .bl{width:.55in;text-align:center;color:var(--luc);font-weight:700;font-size:13pt;vertical-align:middle}.lu-bt .bl span{display:inline-block;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-2px}
+.lu-coach{text-align:center;font-size:15pt;line-height:1.1;font-weight:700;padding:.03in 0;border-bottom:1px solid #444;border-left:1px solid #444;border-right:1px solid #444}
+.lu-all{display:grid;grid-template-columns:repeat(4,1fr);gap:0 .1in;padding:.04in .1in;font-size:11pt;line-height:1.2;font-weight:700;text-align:center;flex:1;align-content:start;border-left:1px solid #444;border-right:1px solid #444}.lu-all span{white-space:nowrap;overflow:hidden}
+.lu-ls td,.lu-ls th{height:.24in;font-size:10.5pt}.lu-ls td:first-child,.lu-ls th:first-child{width:1.7in;text-align:left;font-weight:700}.lu-ls th{text-align:center}
+.lu-foot{text-align:center;font-size:8pt;line-height:1.1;color:#444;padding-top:.02in;text-transform:none}
+.lu-cards{width:10.4in;height:7.85in;display:flex;gap:.4in;justify-content:center}
+.lu-card{position:relative;width:5in;height:7.85in;box-sizing:border-box;border:1.5px solid #222;display:flex;flex-direction:column}
+.lu-card table{width:100%;border-collapse:collapse;table-layout:fixed;position:relative}.lu-card td,.lu-card th{border:1px solid #444;padding:0 4px;white-space:nowrap;overflow:hidden}
+.lu-ctitle{display:flex;align-items:center;justify-content:space-between;height:.5in;padding:0 .08in;border-bottom:1px solid #444}.lu-ctitle img{height:.38in;width:auto;max-width:.7in;object-fit:contain}.lu-ctitle b{flex:1;text-align:center;font-size:24pt;color:var(--luc)}
+.lu-odt th{font-size:9pt;height:.18in}.lu-odt td{font-size:13pt;font-weight:700;text-align:center;height:.3in}.lu-odt th:nth-child(2),.lu-odt td:nth-child(2){width:1.6in}.lu-odt th:nth-child(3),.lu-odt td:nth-child(3){width:.9in}
+.lu-band{text-align:center;font-size:20pt;font-weight:700;line-height:1.1;border-left:1px solid #444;border-right:1px solid #444;color:var(--luc)}
+.lu-card th{text-align:center;background:#fff;color:var(--luc)}.lu-lt th,.lu-cbt th{font-size:10pt;height:.2in}.lu-lt td{height:.31in;font-size:14pt;font-weight:700}.lu-lt .o{width:.3in;text-align:center}.lu-lt .n{width:.36in;text-align:center}.lu-lt .ps{width:.42in;text-align:center}.lu-lt th:nth-child(3){width:1.75in}
+.lu-lt .subs{padding:0;background:#ededed}.lu-lt .subs i{display:block;height:50%;border-bottom:1px solid #999}
+.lu-cbt td{height:.27in;font-size:13pt;font-weight:700}.lu-cbt .n{width:.36in;text-align:center}
+.lu-sign{margin-top:auto;padding:0 .3in .12in;display:grid;grid-template-columns:auto 1fr;align-items:end;gap:6px;font-weight:700;font-size:13pt}.lu-sign i{border-bottom:1px solid #111;height:.3in}.lu-sign b{grid-column:1/3;text-align:center;font-size:10pt}
+@media print{
+  body.lu-print header.board,body.lu-print footer,body.lu-print #app>*:not(.lu-sheets){display:none!important}
+  body.lu-print .lu-sheets{display:block;margin:0}body.lu-print .lu-wrap{display:none!important}
+  body.lu-print-chart .lu-wrap.chart,body.lu-print-card .lu-wrap.cards{display:block!important}
+  body.lu-print .lu-wrap h3{display:none}body.lu-print .lu-zoom{zoom:1;box-shadow:none}
+}
 .teamswitch option{color:#26352d;background:#fbfbf7}
 .scard{cursor:pointer;transition:border-color .15s}
 .scard:hover{border-color:var(--board)}
@@ -856,7 +890,7 @@ async function load(){
     if(j&&j.login){ const had=!!AUTH.token; signOutLocal(); AUTH.need=true; AUTH.brand=j.brand||null; if(had) AUTH.msg='Please sign in again.'; loadState={busy:false,err:'',fresh:true}; render(); return; }
     if(!j.ok) throw new Error(j.error||'error');
     AUTH.need=false; AUTH.me=j.me||null; if(j.accounts&&AUTH.me){ AG.pin=AUTH.token; } else if(!j.accounts&&AUTH.token){ AUTH.token=''; store.set(AUTHKEY,''); }
-    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[],accounts:!!j.accounts};
+    DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],ourRoster:j.ourRoster||{players:[],coaches:''},lineups:j.lineups||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[],accounts:!!j.accounts};
     if(viewSeason&&DATA.season===DATA.current){ viewSeason=''; store.set(SEASONKEY,''); }
     if(!viewSeason) store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
   catch(e){ loadState={busy:false,err:DATA?'offline':'nodata',fresh:false}; }
@@ -1595,8 +1629,8 @@ let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
   const labels=t?gameLabels(t):[];
-  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${SEASONS_ON&&DATA&&DATA.seasons&&DATA.seasons.length>1?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Season <select id="seasonswitch" class="teamswitch" style="background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)">${DATA.seasons.slice().reverse().map(x=>`<option value="${esc(x)}" ${x===DATA.season?'selected':''}>${esc(x)}${x===DATA.current?'':' (past)'}</option>`).join('')}</select></label>`:''}${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>${signedIn()?`<span class="whoami">${esc(AUTH.me.name)} · <button type="button" class="linkbtn" id="top-out">Sign out</button></span>`:''}</div></div>
-  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isBuntCardsView()?`<h1>Bunt coverage cards</h1><p class="sub">Print once and keep: each fielder’s bunt coverage routes.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
+  head.innerHTML=`<div class="topbar"><a class="brand" href="${esc(location.pathname)}">${brandLogo()?`<img class="brandlogo" src="${esc(brandLogo())}" alt="">`:''}<span>${esc(brandName())}</span></a><div class="toplinks">${SEASONS_ON&&DATA&&DATA.seasons&&DATA.seasons.length>1?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Season <select id="seasonswitch" class="teamswitch" style="background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)">${DATA.seasons.slice().reverse().map(x=>`<option value="${esc(x)}" ${x===DATA.season?'selected':''}>${esc(x)}${x===DATA.current?'':' (past)'}</option>`).join('')}</select></label>`:''}${DATA&&DATA.teams.length?`<label style="display:flex;align-items:center;gap:6px;color:var(--board-muted);font-size:14px">Team <select id="teamswitch" class="teamswitch" style="min-width:200px;background:rgba(255,255,255,.08);color:var(--board-ink);border-color:rgba(255,255,255,.22)"><option value="">Choose a team…</option>${DATA.teams.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}" ${t&&x.name===t.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}${t&&t.games.length?`<a class="btn ghost" href="#print">Print / PDF</a>`:''}<a class="btn ghost" href="${esc(location.pathname)}">Scouting reports</a><a class="btn ghost" href="#lineup"${isLineupView()?' aria-current="page"':''}>Lineup</a>${PLAYBOOK_HEADER?`<a class="btn ghost" href="#playbook"${isPlaybookView()?' aria-current="page"':''}>Playbook</a>`:''}<a class="btn ghost" href="#addgame"${isAddView()?' aria-current="page"':''}>Add game</a><a class="btn ghost" href="#settings"${isSettingsView()?' aria-current="page"':''}>Settings</a>${signedIn()?`<span class="whoami">${esc(AUTH.me.name)} · <button type="button" class="linkbtn" id="top-out">Sign out</button></span>`:''}</div></div>
+  ${t?`<h1>${esc(t.name)}</h1><p class="sub">${(()=>{ const sel=selectedIdx(t); return sel.length===t.games.length?`Scouting from ${t.games.length} game${t.games.length===1?'':'s'}${labels.length?': '+labels.map(esc).join(', '):''}`:`Using ${sel.length} of ${t.games.length} games: ${sel.map(i=>esc(labels[i])).join(', ')}`; })()}</p>`:(isAddView()?`<h1>Add a game</h1><p class="sub">Paste a GameChanger play-by-play. Every coach sees it the next time they open the site.</p>`:isLineupView()?`<h1>Lineup cards</h1><p class="sub">Your batting order for the dugout chart and the umpire card.</p>`:isBuntCardsView()?`<h1>Bunt coverage cards</h1><p class="sub">Print once and keep: each fielder’s bunt coverage routes.</p>`:isPlaybookView()?`<h1>Defensive playbook</h1><p class="sub">Infield calls, outfield calls, situations and bunt coverages.</p>`:isSettingsView()?`<h1>Settings</h1><p class="sub">${SETTINGS_ON?'Logo, colors, team name and PINs for this site.':'PINs for this site.'}</p>`:`<h1>Scouting reports</h1><p class="sub">Built from GameChanger play-by-play.</p>`)}
   <div id="status" class="sub" style="margin-top:6px;font-size:14px"></div>
   ${SEASONS_ON&&DATA&&DATA.season&&DATA.current&&DATA.season!==DATA.current?`<div class="pastseason"><span>You’re looking at the <b>${esc(DATA.season)} season</b>.</span><button type="button" class="btn sm" id="season-now">Back to ${esc(DATA.current)}</button></div>`:''}
   ${t?`<nav class="tabs" aria-label="Report sections">${tabs.map(([k,x])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${x}</a>`).join('')}</nav>`:'<div style="height:18px"></div>'}`;
@@ -1741,6 +1775,149 @@ function gamesCollapse(){
     h.onclick=e=>{ if(e.target.closest('button,input,a')) return; if(busy) return; AGOPEN[name]=!AGOPEN[name]; gamesCollapse(); };
   });
 }
+
+/* ---------- Lineup cards: our roster, game lineups, dugout chart and umpire card ---------- */
+const LU_POS=['P','C','1B','2B','3B','SS','LF','CF','RF','DH','EH'];
+const LU={mode:'list',draft:null,rdraft:null,msg:'',cls:'note',busy:false,delId:''};
+function isLineupView(){ return (location.hash||'').slice(1)==='lineup'; }
+function luCan(k){ return typeof canDo==='function'?canDo(k):true; }
+function ourRoster(){ const r=(DATA&&DATA.ourRoster)||{}; return {players:Array.isArray(r.players)?r.players:[],coaches:r.coaches||''}; }
+function luSorted(list){ return list.slice().sort((a,b)=>(parseInt(a.num,10)||999)-(parseInt(b.num,10)||999)||String(a.name).localeCompare(String(b.name))); }
+function luToday(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function luSpots(x){ const a=(x||[]).slice(0,10).map(s=>({num:s.num||'',name:s.name||'',pos:s.pos||'',bats:s.bats||''})); while(a.length<10) a.push({num:'',name:'',pos:'',bats:''}); return a; }
+function luBlank(){ return {id:'',opp:'',date:luToday(),time:'',side:'home',spots:luSpots([])}; }
+function luDate(d){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||''); return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):(d||''); }
+function luTime(t){ const m=/^(\d{1,2}):(\d{2})/.exec(t||''); if(!m) return t||''; let h=+m[1]; const ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+m[2]+' '+ap; }
+function luBench(L,R){ const used=new Set(L.spots.map(s=>s.name).filter(Boolean)); return luSorted(R.players.filter(p=>!used.has(p.name))); }
+function luColor(){ const hb=document.querySelector('header.board'); const c=hb?getComputedStyle(hb).backgroundColor:''; return c&&c!=='rgba(0, 0, 0, 0)'?c:'#1c3f94'; }
+function luPinBox(){ return (DATA&&DATA.accounts)||AG.pin?'':`<label style="font-weight:600">Coach PIN <input id="lu-pin" type="password" autocomplete="off" class="lu-in" style="width:120px"></label>`; }
+function luPin(){ return AG.pin||($('#lu-pin')?$('#lu-pin').value.trim():''); }
+function luSay(m,c){ LU.msg=m; LU.cls=c||'note'; }
+
+function luList(R){
+  const L=(DATA.lineups||[]);
+  const rosterLine=R.players.length?`<p style="margin:0 0 12px"><b>Our roster:</b> ${R.players.length} player${R.players.length===1?'':'s'}${R.coaches?` · Coaches: ${esc(R.coaches)}`:''} ${luCan('roster')?'<button type="button" class="btn sm" id="lu-roster">Edit our roster</button>':''}</p>`
+    :`<p style="margin:0 0 12px">Start by adding your roster: numbers, names, bats and positions. You only do this once; every coach sees it.</p><p style="margin:0 0 12px">${luCan('roster')?'<button type="button" class="btn primary" id="lu-roster">Add our roster</button>':'<span class="note">Ask your head coach to add the roster.</span>'}</p>`;
+  const rows=L.map(x=>`<tr><td><b>vs ${esc(x.opp||'(no opponent)')}</b></td><td>${esc(luDate(x.date))}${x.time?' · '+esc(luTime(x.time)):''}</td><td>${x.side==='away'?'Away':'Home'}</td><td style="white-space:nowrap;text-align:right">${LU.delId===x.id?`<span class="note">Delete this lineup?</span> <button type="button" class="btn sm danger" data-ludelyes="${esc(x.id)}">Delete</button> <button type="button" class="btn sm" data-ludelno>Cancel</button>`:`<button type="button" class="btn sm primary" data-luopen="${esc(x.id)}">Open</button> ${luCan('games')?`<button type="button" class="btn sm" data-lucopy="${esc(x.id)}">Copy for a new game</button> <button type="button" class="btn sm" data-ludel="${esc(x.id)}">Delete</button>`:''}`}</td></tr>`).join('');
+  return rosterLine+(R.players.length?`<p style="margin:0 0 14px"><button type="button" class="btn primary" id="lu-new">New lineup</button></p>`:'')
+    +(L.length?`<h3 style="margin:8px 0 6px">Saved lineups</h3><div style="overflow-x:auto"><table class="lu-list"><tbody>${rows}</tbody></table></div>`:(R.players.length?'<p class="note" style="margin:0">No saved lineups yet.</p>':''));
+}
+function luRosterEditor(){
+  const D=LU.rdraft, bsel=(v,i)=>`<select class="lu-in" data-lrbats="${i}"><option value=""></option>${['R','L','S'].map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  const rows=D.players.map((p,i)=>`<tr><td><input class="lu-in" data-lrnum="${i}" value="${esc(p.num)}" inputmode="numeric" style="width:56px"></td><td><input class="lu-in" data-lrname="${i}" value="${esc(p.name)}" style="width:100%;min-width:170px"></td><td>${bsel(p.bats,i)}</td><td><input class="lu-in" data-lrpos="${i}" value="${esc(p.pos)}" placeholder="SS" style="width:70px"></td><td><button type="button" class="btn sm" data-lrdel="${i}" aria-label="Remove">×</button></td></tr>`).join('');
+  return `<h3 style="margin:0 0 6px">Our roster</h3><p class="note" style="margin:0 0 10px">Number, name, bats (R, L or S for switch) and main position. Every coach sees this roster.</p>
+  <div style="overflow-x:auto"><table class="lu-rt"><thead><tr><th>#</th><th>Name</th><th>Bats</th><th>Pos</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="lr-add">+ Add player</button></p>
+  <details style="margin:12px 0 0"${D.players.length?'':' open'}><summary><b>Paste a list instead</b> <span class="note">one player per line, like <i>10 Kai Horne R 3B</i></span></summary><textarea id="lr-paste" rows="6" class="lu-in" style="width:100%;margin-top:8px" placeholder="10 Kai Horne R 3B&#10;2 Hudson Hedrick R 2B"></textarea><p style="margin:6px 0 0"><button type="button" class="btn" id="lr-pasteadd">Add these players</button></p></details>
+  <p style="margin:14px 0 0"><label style="font-weight:600;display:block">Coaches (printed on the dugout chart)<br><input id="lr-coaches" class="lu-in" value="${esc(D.coaches)}" placeholder="Louis Cottone, Drake Jones" style="width:100%;max-width:520px;font-weight:400"></label></p>
+  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luPinBox()}<button type="button" class="btn primary" id="lr-save" ${LU.busy?'disabled':''}>Save roster</button><button type="button" class="btn" id="lu-back">Cancel</button></p>`;
+}
+function luEditor(R){
+  const L=LU.draft, teams=(DATA.teams||[]).map(t=>t.name), opts=luSorted(R.players);
+  const used=new Set(L.spots.map(s=>s.name).filter(Boolean));
+  const rows=L.spots.map((s,i)=>{ const lab=i<9?String(i+1):'F';
+    const pl=`<select class="lu-in" data-lupl="${i}" style="min-width:190px"><option value="">—</option>${s.name&&!opts.some(p=>p.name===s.name)?`<option selected>${esc(s.name)}</option>`:''}${opts.map(p=>`<option value="${esc(p.name)}" ${p.name===s.name?'selected':''} ${p.name!==s.name&&used.has(p.name)?'disabled':''}>${p.num?'#'+esc(p.num)+' ':''}${esc(p.name)}</option>`).join('')}</select>`;
+    const ps=`<select class="lu-in" data-lups="${i}"><option value=""></option>${LU_POS.map(x=>`<option ${s.pos===x?'selected':''}>${x}</option>`).join('')}</select>`;
+    const bt=`<select class="lu-in" data-lubt="${i}"><option value=""></option>${['R','L','S'].map(x=>`<option ${s.bats===x?'selected':''}>${x}</option>`).join('')}</select>`;
+    return `<tr><td class="lu-o">${lab}</td><td>${pl}</td><td>${ps}</td><td>${bt}</td><td style="white-space:nowrap"><button type="button" class="btn sm" data-luup="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button> <button type="button" class="btn sm" data-ludn="${i}" ${i===9?'disabled':''} aria-label="Move down">↓</button></td></tr>`; }).join('');
+  const bench=luBench(L,R);
+  return `<datalist id="lu-teams">${teams.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="lu-top"><label>Opponent<br><input id="lu-opp" class="lu-in" list="lu-teams" value="${esc(L.opp)}" placeholder="Yukon"></label><label>Date<br><input id="lu-date" class="lu-in" type="date" value="${esc(L.date)}"></label><label>Time<br><input id="lu-time" class="lu-in" type="time" value="${esc(L.time)}"></label>
+  <span><span style="font-weight:600">We are</span><br><span class="seg" role="group" aria-label="Home or away"><button type="button" data-luside="home" aria-pressed="${L.side!=='away'}">Home</button><button type="button" data-luside="away" aria-pressed="${L.side==='away'}">Away</button></span></span></div>
+  <div style="overflow-x:auto;margin-top:12px"><table class="lu-et"><thead><tr><th></th><th>Player</th><th>Pos</th><th>Bats</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note" style="margin:6px 0 0">F is the 10th spot (your pitcher when you use a DH). Leave it blank if you don’t need it.</p>
+  <p style="margin:10px 0 0"><b>Bench (${bench.length}):</b> ${bench.length?bench.map(p=>(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)).join(', '):'<span class="note">nobody</span>'}</p>
+  <p style="margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${luCan('games')?luPinBox()+`<button type="button" class="btn primary" id="lu-save" ${LU.busy?'disabled':''}>${L.id?'Save changes':'Save lineup'}</button>`:''}<button type="button" class="btn" id="lu-pchart">Print dugout chart</button><button type="button" class="btn" id="lu-pcard">Print umpire cards</button><button type="button" class="btn" id="lu-back">Back</button></p>
+  <p class="note" style="margin:6px 0 0">You can print without saving. Save to keep it for every coach. The umpire cards print 2 per sheet, sideways: cut it in half for the umpire and the other team.</p>`;
+}
+function viewLineup(){
+  if(!DATA) return '';
+  const R=ourRoster(); if(LU.mode==='edit'&&!LU.draft) LU.mode='list'; if(LU.mode==='roster'&&!LU.rdraft) LU.mode='list';
+  const body=LU.mode==='roster'?luRosterEditor():LU.mode==='edit'?luEditor(R):luList(R);
+  return `<section class="card lu-edit" style="margin-top:24px">${body}<p id="lu-msg" class="${LU.cls}" style="margin:10px 0 0">${LU.msg}</p></section>${LU.mode==='edit'?luSheets(LU.draft,R):''}`;
+}
+function luSheets(L,R){
+  const logo=brandLogo(), team=brandName(), home=L.side!=='away', opp=L.opp||'', bench=luBench(L,R);
+  const sty=`--luc:${luColor()};${logo?'--lulogo:url(&quot;'+esc(logo)+'&quot;)':''}`;
+  const lg=logo?`<img src="${esc(logo)}" alt="">`:'';
+  // ---- dugout chart
+  const mine=s=>`<td class="n">${esc(s.num)}</td><td class="nm big">${esc(s.name)}</td><td class="ps">${esc(s.pos)}</td><td class="lr">${esc(s.bats)}</td>`;
+  const blank='<td class="n"></td><td class="nm"></td><td class="ps"></td><td class="lr"></td>', sub='<td class="n"></td><td class="nm sub">SUB</td><td class="ps"></td><td class="lr"></td>';
+  const rows=L.spots.map((s,i)=>`<tr class="st">${home?blank:mine(s)}<td class="ord" rowspan="2">${i<9?i+1:'F'}</td>${home?mine(s):blank}</tr><tr class="sb">${sub}${sub}</tr>`).join('');
+  const bn=Math.max(6,Math.ceil(bench.length/2)), half=Math.ceil(bench.length/2);
+  const bcell=p=>p?`<td class="n">${esc(p.num)}</td><td class="bnm">${esc(p.name)}</td>`:'<td class="n"></td><td class="bnm"></td>';
+  const bmine=k=>bcell(k<half?bench[k]:null)+bcell(bench[half+k]), bblank=()=>bcell(null)+bcell(null);
+  const brows=Array.from({length:bn},(_,k)=>`<tr>${home?bblank():bmine(k)}${k===0?`<td class="bl" rowspan="${bn}"><span>BENCH</span></td>`:''}${home?bmine(k):bblank()}</tr>`).join('');
+  const all=luSorted(R.players).map(p=>`<span>${esc(p.num)} ${esc(p.name)}</span>`).join('');
+  const awayName=home?opp:team, homeName=home?team:opp;
+  const chart=`<div class="lu-sheet lu-chart" style="${sty}"><div class="lu-wm"></div>
+   <div class="lu-title">${lg}<b>${esc(team)}</b>${lg}</div>
+   <table class="lu-ct"><thead><tr><th class="n">#</th><th>AWAY${awayName?' · '+esc(awayName):''}</th><th class="ps">POS</th><th class="lr">L/R</th><th class="ord"></th><th class="n">#</th><th>HOME${homeName?' · '+esc(homeName):''}</th><th class="ps">POS</th><th class="lr">L/R</th></tr></thead><tbody>${rows}</tbody></table>
+   <table class="lu-bt"><thead><tr><th class="n">#</th><th>NAME</th><th class="n">#</th><th>NAME</th><th class="bl"></th><th class="n">#</th><th>NAME</th><th class="n">#</th><th>NAME</th></tr></thead><tbody>${brows}</tbody></table>
+   <div class="lu-coach">${R.coaches?'COACHES: '+esc(R.coaches):'COACHES:'}</div>
+   <div class="lu-all">${all}</div>
+   <table class="lu-ls"><thead><tr><th></th>${[1,2,3,4,5,6,7,8,9].map(i=>`<th>${i}</th>`).join('')}<th>F</th></tr></thead><tbody><tr><td>${esc(awayName)}</td>${'<td></td>'.repeat(10)}</tr><tr><td>${esc(homeName)}</td>${'<td></td>'.repeat(10)}</tr></tbody></table>
+   ${L.date||opp?`<div class="lu-foot">${opp?'vs '+esc(opp):''}${L.date?' · '+esc(luDate(L.date)):''}${L.time?' · '+esc(luTime(L.time)):''}</div>`:''}</div>`;
+  // ---- umpire card (2 per landscape sheet)
+  const crow=(s,i)=>`<tr><td class="o">${i<9?i+1:'F'}</td><td class="n">${esc(s.num)}</td><td class="nm">${esc(s.name)}</td><td class="ps">${esc(s.pos)}</td><td class="subs"><i></i><i></i></td></tr>`;
+  const cb=Math.max(7,half), cbr=Array.from({length:cb},(_,k)=>`<tr>${bcell(k<half?bench[k]:null)}${bcell(bench[half+k])}</tr>`).join('');
+  const card=`<div class="lu-card"><div class="lu-wm"></div><div class="lu-ctitle">${lg}<b>${esc(team)}</b>${lg}</div>
+   <table class="lu-odt"><thead><tr><th>OPPONENT</th><th>DATE</th><th>TIME</th></tr></thead><tbody><tr><td>${esc(opp)}</td><td>${esc(luDate(L.date))}</td><td>${esc(luTime(L.time))}</td></tr></tbody></table>
+   <div class="lu-band">LINEUP</div><table class="lu-lt"><thead><tr><th class="o"></th><th class="n">#</th><th>NAME</th><th class="ps">POS</th><th>SUBSTITUTIONS</th></tr></thead><tbody>${L.spots.map(crow).join('')}</tbody></table>
+   <div class="lu-band">BENCH</div><table class="lu-cbt"><thead><tr><th class="n">#</th><th>NAME</th><th class="n">#</th><th>NAME</th></tr></thead><tbody>${cbr}</tbody></table>
+   <div class="lu-sign"><span>X</span><i></i><b>MANAGER</b></div></div>`;
+  return `<div class="lu-sheets"><div class="lu-wrap chart"><h3>Dugout chart</h3><div class="lu-zoom">${chart}</div></div><div class="lu-wrap cards"><h3>Umpire / opponent cards</h3><div class="lu-zoom"><div class="lu-sheet lu-cards" style="${sty}">${card}${card}</div></div></div></div>`;
+}
+function luPrint(which){ document.body.classList.add('lu-print','lu-print-'+which); let st=document.getElementById('lupage'); if(!st){ st=document.createElement('style'); st.id='lupage'; document.head.appendChild(st); }
+  st.textContent=which==='chart'?'@page{size:letter portrait;margin:.35in}':'@page{size:letter landscape;margin:.3in}'; setTimeout(()=>{ try{ window.print(); }catch(e){} },80); }
+window.addEventListener('afterprint',()=>{ document.body.classList.remove('lu-print','lu-print-chart','lu-print-card'); const st=document.getElementById('lupage'); if(st) st.remove(); });
+async function luSend(body,ok){ const pin=luPin(); if(!(DATA&&DATA.accounts)&&!pin){ luSay('Enter the Coach PIN.','err'); render(); return; }
+  LU.busy=true; luSay('Saving…'); render();
+  try{ const j=await apiPost(Object.assign({pin},body)); if(!AG.pin&&pin&&!(DATA&&DATA.accounts)){ AG.pin=pin; store.set(PINKEY,pin); } LU.busy=false; ok(j); render(); }
+  catch(e){ LU.busy=false; luSay(esc(e.message||'Could not save.'),'err'); render(); } }
+function wireLineup(){
+  const on=(id,f)=>{ const e=document.getElementById(id); if(e) e.onclick=f; };
+  on('lu-roster',()=>{ const R=ourRoster(); LU.rdraft={players:luSorted(R.players).map(p=>Object.assign({},p)),coaches:R.coaches}; LU.mode='roster'; luSay(''); render(); });
+  on('lu-new',()=>{ LU.draft=luBlank(); LU.mode='edit'; luSay(''); render(); });
+  on('lu-back',()=>{ LU.mode='list'; LU.draft=null; LU.rdraft=null; luSay(''); render(); });
+  app.querySelectorAll('[data-luopen],[data-lucopy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.luopen||b.dataset.lucopy, x=(DATA.lineups||[]).find(y=>y.id===id); if(!x) return;
+    LU.draft={id:b.dataset.luopen?x.id:'',opp:b.dataset.luopen?x.opp:'',date:b.dataset.luopen?x.date:luToday(),time:b.dataset.luopen?x.time:'',side:x.side,spots:luSpots(x.spots)}; LU.mode='edit'; luSay(b.dataset.lucopy?'Copied. Set the opponent and date, then save.':''); render(); window.scrollTo(0,0); });
+  app.querySelectorAll('[data-ludel]').forEach(b=>b.onclick=()=>{ LU.delId=b.dataset.ludel; render(); });
+  app.querySelectorAll('[data-ludelno]').forEach(b=>b.onclick=()=>{ LU.delId=''; render(); });
+  app.querySelectorAll('[data-ludelyes]').forEach(b=>b.onclick=()=>{ const id=b.dataset.ludelyes; LU.delId=''; luSend({action:'deleteLineup',id},j=>{ DATA.lineups=j.lineups||[]; luSay('Lineup deleted.','ok'); }); });
+  // roster editor
+  if(LU.mode==='roster'&&LU.rdraft){ const D=LU.rdraft;
+    app.querySelectorAll('[data-lrnum]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrnum].num=i.value; });
+    app.querySelectorAll('[data-lrname]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrname].name=i.value; });
+    app.querySelectorAll('[data-lrpos]').forEach(i=>i.oninput=()=>{ D.players[+i.dataset.lrpos].pos=i.value.toUpperCase(); });
+    app.querySelectorAll('[data-lrbats]').forEach(i=>i.onchange=()=>{ D.players[+i.dataset.lrbats].bats=i.value; });
+    app.querySelectorAll('[data-lrdel]').forEach(b=>b.onclick=()=>{ D.players.splice(+b.dataset.lrdel,1); render(); });
+    const co=$('#lr-coaches'); if(co) co.oninput=()=>{ D.coaches=co.value; };
+    on('lr-add',()=>{ D.players.push({num:'',name:'',bats:'',pos:''}); render(); const xs=app.querySelectorAll('[data-lrnum]'); if(xs.length) xs[xs.length-1].focus(); });
+    on('lr-pasteadd',()=>{ const txt=($('#lr-paste')||{}).value||''; let n=0;
+      txt.split(/\n/).forEach(line=>{ let w=line.replace(/[,\t]+/g,' ').trim().split(/\s+/).filter(Boolean); if(!w.length) return; const p={num:'',name:'',bats:'',pos:''};
+        if(/^#?\d{1,3}$/.test(w[0])) p.num=w.shift().replace('#','');
+        for(let k=0;k<2&&w.length>1;k++){ const last=w[w.length-1].toUpperCase(); if(!p.pos&&LU_POS.includes(last)&&last!=='C'||(!p.pos&&last==='C'&&w.length>2)){ p.pos=last; w.pop(); } else if(!p.bats&&/^(R|L|S|RHH|LHH)$/.test(last)){ p.bats=last[0]; w.pop(); } }
+        p.name=w.join(' '); if(p.name){ D.players.push(p); n++; } });
+      luSay(n?`Added ${n} player${n===1?'':'s'}. Check them, then Save roster.`:'Nothing to add.',n?'ok':'err'); render(); });
+    on('lr-save',()=>{ const players=D.players.map(p=>({num:String(p.num||'').trim(),name:String(p.name||'').trim(),bats:p.bats||'',pos:String(p.pos||'').trim()})).filter(p=>p.name);
+      luSend({action:'saveOurRoster',roster:{players,coaches:D.coaches||''}},j=>{ DATA.ourRoster=j.ourRoster; LU.mode='list'; LU.rdraft=null; luSay('Roster saved.','ok'); }); });
+    return; }
+  if(LU.mode!=='edit'||!LU.draft) return;
+  const L=LU.draft, R=ourRoster();
+  const oi=$('#lu-opp'); if(oi) oi.onchange=()=>{ L.opp=oi.value.trim(); render(); };
+  const di=$('#lu-date'); if(di) di.onchange=()=>{ L.date=di.value; render(); };
+  const ti=$('#lu-time'); if(ti) ti.onchange=()=>{ L.time=ti.value; render(); };
+  app.querySelectorAll('[data-luside]').forEach(b=>b.onclick=()=>{ L.side=b.dataset.luside; render(); });
+  app.querySelectorAll('[data-lupl]').forEach(sl=>sl.onchange=()=>{ const s=L.spots[+sl.dataset.lupl], p=R.players.find(x=>x.name===sl.value);
+    if(!sl.value){ Object.assign(s,{num:'',name:'',pos:'',bats:''}); } else { s.name=sl.value; s.num=p?p.num:''; s.bats=p?p.bats:s.bats; if(!s.pos&&p&&LU_POS.includes((p.pos||'').split(/[\/,\s]/)[0])) s.pos=(p.pos||'').split(/[\/,\s]/)[0]; } render(); });
+  app.querySelectorAll('[data-lups]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lups].pos=sl.value; render(); });
+  app.querySelectorAll('[data-lubt]').forEach(sl=>sl.onchange=()=>{ L.spots[+sl.dataset.lubt].bats=sl.value; render(); });
+  app.querySelectorAll('[data-luup],[data-ludn]').forEach(b=>b.onclick=()=>{ const i=+(b.dataset.luup||b.dataset.ludn), j=b.dataset.luup!=null?i-1:i+1; if(j<0||j>9) return; const t=L.spots[i]; L.spots[i]=L.spots[j]; L.spots[j]=t; render(); });
+  on('lu-save',()=>{ luSend({action:'saveLineup',lineup:L},j=>{ L.id=j.lineup.id; DATA.lineups=j.lineups||[]; luSay('Lineup saved. Every coach can open it now.','ok'); }); });
+  on('lu-pchart',()=>luPrint('chart'));
+  on('lu-pcard',()=>luPrint('card'));
+}
 function render(){
   if(AUTH.need&&!signedIn()){ applyBrand(); head.innerHTML=''; app.innerHTML=viewLogin(); wireLogin(); return; }
   if(!CARDS_ON){ const h=(location.hash||'').slice(1); if(h==='cards'||h==='coachcard'){ location.replace('#align'); return; } if(h==='buntcards'){ location.replace('#playbook'); return; } }
@@ -1748,10 +1925,11 @@ function render(){
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand(); document.body.classList.toggle('signedin',signedIn()); document.body.classList.toggle('role-viewer',!canEdit()); PERM_LIST.forEach(([k])=>document.body.classList.toggle('no-'+k,!canDo(k)));
-  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
+  const t=(isSettingsView()||isPlaybookView()||isAddView()||isBuntCardsView()||isLineupView())?null:teamObj(); renderHead(v,t); setCardsMode(((v==='cards'||v==='coachcard')&&!!t)||isBuntCardsView());
   let html='';
   if(isAddView()) html=viewAddGame();
   else if(isSettingsView()) html=(SETTINGS_ON&&canDo('look')?viewCustomize():'<div style="margin-top:24px"></div>')+(DATA&&DATA.accounts?viewAccount():viewPins()+viewLoginsSetup())+(canDo('seasons')?viewSeasons():'');
+  else if(isLineupView()) html=viewLineup();
   else if(isBuntCardsView()) html=viewBuntCards();
   else if(isPlaybookView()) html=viewDefense();
   else if(!t) html=viewHome();
@@ -1762,6 +1940,7 @@ function render(){
   app.innerHTML=html+`<footer>Built from GameChanger play-by-play. Logs that stop mid-game give partial numbers, so treat every read as a lead to confirm. Spray lines: solid line drive, short dashes ground ball, long dashes fly ball or pop-up, dots bunt. Circle normal contact, triangle hard hit. Scoring: 1B 2B 3B HR, BB, HBP, K swinging, ꓘ looking, FC, E#, double plays by position (4-6-3 DP), fielder numbers (6-3, F8, L3, P1).</footer>`;
   tip.style.display='none'; bindTips(app); wire(v); document.body.classList.remove('settingsview'); if(isSettingsView()) settingsCollapse(); if(isAddView()) gamesCollapse();
   if(isAddView()) wireAddGame();
+  if(isLineupView()) wireLineup();
   wireRoster();
   if(isSettingsView()&&document.getElementById('cu-save')) wireCustomize();
   if(isSettingsView()) { if(!(DATA&&DATA.accounts)) wirePins(); wireSeasons(); wireAccount(); }
