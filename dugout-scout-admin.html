@@ -163,16 +163,16 @@ function viewSchool(s){
     <div class="shead" style="cursor:default">
       <div><div class="sname">${esc(s.name)}</div><div class="sid">${esc(s.id)}</div>
         <div class="badges">${mode}${s.locked ? `<span class="badge warn">${s.locked} locked out</span>` : ''}</div>
-        <div class="stats"><span>Season <b>${esc(s.season || '—')}</b></span><span><b>${s.teams}</b> ${s.teams === 1 ? 'team' : 'teams'}</span><span><b>${s.games}</b> ${s.games === 1 ? 'game' : 'games'}</span>${s.logins ? `<span><b>${s.coaches}</b> ${s.coaches === 1 ? 'coach' : 'coaches'}</span>` : ''}<span>Last change <b>${when(s.lastAt)}</b></span>${s.logins ? `<span>Changes (7 days) <b>${s.changes7 || 0}</b></span>` : ''}</div></div>
+        <div class="stats"><span>Season <b>${esc(s.season || '—')}</b></span><span><b>${s.teams}</b> ${s.teams === 1 ? 'team' : 'teams'}</span><span><b>${s.games}</b> ${s.games === 1 ? 'game' : 'games'}</span>${s.logins ? `<span><b>${s.coaches}</b> ${s.coaches === 1 ? 'coach' : 'coaches'}</span>` : ''}<span>Last change <b>${when(s.lastAt)}</b></span><span>Changes (7 days) <b>${s.changes7 || 0}</b></span></div></div>
     </div>
     ${open ? `<div class="sbody">${viewDetail(s)}</div>` : ''}</section>`;
 }
 S.fold = S.fold || {};
 function fold(id, key, def){ const k = id + ':' + key; return k in S.fold ? S.fold[k] : def; }
 function foldBox(id, key, def, title, body){ return `<details class="fold" data-fold="${esc(id + ':' + key)}" ${fold(id, key, def) ? 'open' : ''}><summary>${title}</summary><div class="fbody">${body}</div></details>`; }
-function viewActivity(a, id){ if (!a) return '';
+function viewActivity(a, id, pins){ if (!a) return '';
   const k = a.kinds || [], t7 = k.reduce((x, r) => x + r.d7, 0), t30 = k.reduce((x, r) => x + r.d30, 0);
-  return foldBox(id, 'act', false, `Activity <span class="note" style="font-weight:400">· ${t7} ${t7 === 1 ? 'change' : 'changes'} this week (counts only)</span>`, `<p class="note" style="margin:0 0 8px"><b>${a.active7}</b> ${a.active7 === 1 ? 'coach' : 'coaches'} signed in during the last 7 days · <b>${t7}</b> ${t7 === 1 ? 'change' : 'changes'} this week, <b>${t30}</b> in the last 30 days.</p>`
+  return foldBox(id, 'act', false, `Activity <span class="note" style="font-weight:400">· ${t7} ${t7 === 1 ? 'change' : 'changes'} this week (counts only)</span>`, `<p class="note" style="margin:0 0 8px">${pins ? 'Changes made with the Coach PIN (no names on PIN sites) · ' : `<b>${a.active7}</b> ${a.active7 === 1 ? 'coach' : 'coaches'} signed in during the last 7 days · `}<b>${t7}</b> ${t7 === 1 ? 'change' : 'changes'} this week, <b>${t30}</b> in the last 30 days.</p>`
     + (k.length ? `<table><thead><tr><th>Kind of change</th><th class="num">Last 7 days</th><th class="num">Last 30 days</th></tr></thead><tbody>${k.map(r => `<tr><td>${esc(r.action)}</td><td class="num">${r.d7}</td><td class="num">${r.d30}</td></tr>`).join('')}</tbody></table>` : '<p class="note" style="margin:0">No changes by coaches in the last 30 days.</p>')
     + `<p class="note" style="margin:6px 0 0">Only the kind of change is shown. Team, player and game names stay private to the school.</p>`); }
 function viewDetail(s){
@@ -198,10 +198,10 @@ function viewDetail(s){
     const pin = S.pins[s.id];
     h += `<h3>${s.pinSet ? 'Coach PIN' : 'No PINs yet'}</h3>`;
     if (pin) h += `<div class="codebox"><b>Temporary Coach PIN</b><div class="code">${esc(pin)}</div>The old Coach PIN no longer works. Give this one to their coach and ask them to set their own in <b>Settings › Change PINs</b>. <button class="btn sm" data-hidepin="${esc(s.id)}">Done</button></div>`;
-    h += `<p class="note" style="margin:0 0 10px">Activity counts start once this school turns on coach logins (PIN sites don’t record who changed what).</p>`;
     h += s.pinSet ? `<p class="note" style="margin:0 0 8px">Coach forgot the PIN? Make a temporary one. You won’t see their old PIN.</p><button class="btn" data-pin="${esc(s.id)}">Make a temporary Coach PIN</button>`
       : `<p class="note" style="margin:0">The first person to open Settings on their page will create the PINs. Send the link only to their coach.</p>`;
     if (d && d.msg) h += `<p class="${d.cls || 'note'}" style="margin:8px 0 0">${esc(d.msg)}</p>`;
+    h += viewActivity(d && d.activity, s.id, true);
   }
   if (s.id === 'demo') { const cur = +s.season || new Date().getFullYear(), yr = new Date().getFullYear();
     h += `<div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)"><b>Move the demo forward a year</b>
