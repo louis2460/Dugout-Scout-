@@ -387,8 +387,13 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
   body:has(.print-page.lead.ward) header.board{display:none!important}
   p.note:has(~ .print-page.lead.ward){display:none!important}
   html:has(.print-page.lead.ward.wl),html:has(.print-page.lead.ward.wl) body{page:wland}
+  html:has(.print-page.lead.ward.wp),html:has(.print-page.lead.ward.wp) body{page:wport}
   .wd-h{break-after:avoid}.wd-t td:first-child{white-space:nowrap}
   .wd-cards{gap:8px}.wd-card{height:3.55in}.wc-f svg.field{max-height:2.05in}
+  .w9 .wd-head h2{font-size:17px}.w9 .wd-head p,.w9 .wd-key{font-size:9.5px}.w9 .wd-head{margin-bottom:6px;padding-bottom:4px}
+  .w9 .wd-cards{gap:6px}.w9 .wd-card{height:3.2in;padding:5px 7px}.w9 .wc-top h4{font-size:12px}.w9 .wc-top b{font-size:11px}
+  .w9 .wc-l{font-size:9px;margin-top:2px}.w9 .wc-s{font-size:8.5px}.w9 .wc-c{margin:2px 0}.w9 .wc-c .call{font-size:8px;padding:0 3px}
+  .w9 .wc-f svg.field{max-height:1.75in}.w9 .wc-n{font-size:8.5px;line-height:1.25;margin-top:2px;overflow:hidden;max-height:3.8em}
   .print-page.ward .wd-t,.print-page.ward table{font-size:10.5px}
 }
 </style>
@@ -1523,18 +1528,19 @@ function viewSprayGrid(M){
 /* ---------- printable report ---------- */
 
 /* ---------- Print / PDF: what to print ---------- */
-const PRINT_PARTS=[['plan','Game plan'],['sprayone','Spray charts (one page)'],['cards','Hitter cards'],['align','Alignment'],['spray','Hitters & spray'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['wpitch','Pitching staff sheet'],['whit','Hitting & count report'],['wspray','Spray & alignment cards']];
-const PRINT_PRESETS={full:{label:'Full report',parts:['plan','sprayone','cards','align','spray','counts','running','pitchers']},dugout:{label:'Dugout packet',parts:['plan','sprayone','cards']},pitching:{label:'Pitching staff',parts:['counts','pitchers','running']},ward:{label:'Ward',parts:['wpitch','whit','wspray']}};
+const PRINT_PARTS=[['plan','Game plan'],['wspray','Spray & alignment cards'],['cards','Hitter cards'],['align','Alignment'],['spray','Hitters & spray'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['wpitch','Pitching staff sheet'],['whit','Hitting & count report']];
+const PRINT_PRESETS={full:{label:'Full report',parts:['plan','wspray','cards','align','spray','counts','running','pitchers']},dugout:{label:'Dugout packet',parts:['plan','wspray','cards']},pitching:{label:'Pitching staff',parts:['counts','pitchers','running']},ward:{label:'Ward',parts:['wpitch','whit','wspray']}};
 const PSKEY='dugoutscout.printsel', PHKEY='dugoutscout.printskip';
 let PSOPEN=false, PSNAMES=[];
 function pskey(t){ return typeof tkey==='function'?tkey(t):norm(t.name); }
-function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArray(v.parts)?PRINT_PARTS.map(x=>x[0]).filter(k=>v.parts.includes(k)):PRINT_PRESETS.full.parts.slice(); return {parts,per:[9,4,1].includes(+v.per)?+v.per:9}; }
+const SPRAYONE=a=>a.map(k=>k==='sprayone'?'wspray':k);
+function printSel(){ const v=store.get(PSKEY,null)||{}; const parts=Array.isArray(v.parts)?PRINT_PARTS.map(x=>x[0]).filter(k=>SPRAYONE(v.parts).includes(k)):PRINT_PRESETS.full.parts.slice(); return {parts,per:[9,4,1].includes(+v.per)?+v.per:9}; }
 function setPrintSel(o){ store.set(PSKEY,Object.assign(printSel(),o)); render(); }
 function printSkip(t){ return ((store.get(PHKEY,{})||{})[pskey(t)])||[]; }
 function setPrintSkip(t,list){ const all=store.get(PHKEY,{})||{}; if(list.length) all[pskey(t)]=list; else delete all[pskey(t)]; store.set(PHKEY,all); render(); }
 
 const PCKEY='dugoutscout.printcustom'; let PCSAVE=false, PCNAME='';
-function printCustom(){ const v=store.get(PCKEY,[]); return Array.isArray(v)?v.filter(x=>x&&x.name&&Array.isArray(x.parts)):[]; }
+function printCustom(){ const v=store.get(PCKEY,[]); return Array.isArray(v)?v.filter(x=>x&&x.name&&Array.isArray(x.parts)).map(x=>Object.assign({},x,{parts:SPRAYONE(x.parts).filter(k=>PRINT_PARTS.some(y=>y[0]===k))})):[]; }
 function setPrintCustom(list){ store.set(PCKEY,list.slice(0,8)); render(); }
 function customRow(PS,on){ const C=printCustom();
   const same=x=>x.parts.length===on.size&&x.parts.every(k=>on.has(k))&&(+x.per||9)===PS.per;
@@ -1558,8 +1564,8 @@ function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.
   <p class="psel-row"><span class="psel-lab">Quick picks</span>${Object.keys(PRINT_PRESETS).map(k=>`<button type="button" class="btn${preset===k?' primary':''}" data-ppreset="${k}">${esc(PRINT_PRESETS[k].label)}</button>`).join('')}</p>
   ${customRow(PS,on)}
   <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
-  ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
-  ${on.has('cards')||on.has('sprayone')||on.has('whit')||on.has('wspray')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts, hitter cards and Ward hitter pages)</span></summary>
+  ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray & alignment cards.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
+  ${on.has('cards')||on.has('whit')||on.has('wspray')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray & alignment cards, hitter cards and hitting report)</span></summary>
     <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" data-phall>All</button><button type="button" class="btn" data-phnone>None</button></p>
     <div class="psel-hits">${names.map(n=>`<label><input type="checkbox" data-phit="${esc(n)}" ${skip.has(n)?'':'checked'}> ${esc(label(n))}</label>`).join('')}</div></details>`:''}
   <p class="note" style="margin:10px 0 0">Your choices are saved on this device for next time.</p></section>`; }
@@ -1598,14 +1604,14 @@ function viewPrint(M){
   <p class="note pmeta" style="margin:10px 0 0">Printed ${esc(new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}))} · ${(()=>{ const sel=selectedIdx(t), L=gameLabels(t); return `${sel.length} game${sel.length===1?'':'s'}${sel.length<t.games.length?' (of '+t.games.length+')':''}: ${sel.map(i=>esc(L[i])).join(', ')}`; })()}</p>
   ${lineupOf(t)?`<p class="note pmeta" style="margin:2px 0 0">Lineup: ${hitterNames(M).map(n=>esc(label(n))).join(', ')}</p>`:''}
   ${ON.has('plan')?`<div class="print-page first">${viewPlan(M)}</div>`:''}
-  ${ON.has('sprayone')&&names.length?onePage:''}
-  ${!ON.has('cards')?'':cardPages.map((html,k)=>`<div class="print-page hcpage"><section class="below"><h2>Hitter cards${cardPages.length>1?` (${k+1} of ${cardPages.length})`:''}</h2><p class="note">Approach, where to play him, alignment calls and notes for each hitter.${PS.per===9?' Charts are on the Spray charts page.':''}</p><div class="hcards hc${PS.per}">${html}</div></section></div>`).join('')}
+  ${ON.has('wspray')?wardSprayPages(M,t,names):''}
+  ${!ON.has('cards')?'':cardPages.map((html,k)=>`<div class="print-page hcpage"><section class="below"><h2>Hitter cards${cardPages.length>1?` (${k+1} of ${cardPages.length})`:''}</h2><p class="note">Approach, where to play him, alignment calls and notes for each hitter.${PS.per===9?' Charts are on the Spray & alignment cards.':''}</p><div class="hcards hc${PS.per}">${html}</div></section></div>`).join('')}
   ${ON.has('align')?`<div class="print-page">${viewAlign(M)}</div>`:''}
   ${ON.has('spray')?`<div class="print-page">${strip(viewSpray(M))}</div>`:''}
   ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
   ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}
-  ${ON.has('wpitch')?wardPitchPage(M,t):''}${ON.has('whit')?wardHitPage(M,t,names):''}${ON.has('wspray')?wardSprayPages(M,t,names):''}`;
+  ${ON.has('wpitch')?wardPitchPage(M,t):''}${ON.has('whit')?wardHitPage(M,t,names):''}`;
   state=keep; let res=ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
   { const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
     const PH=`<div class="phead">${lg?`<img src="${esc(lg)}" alt="">`:''}<b>${esc(brandName())}</b><span>Scouting report: <b>${esc(t.name)}</b></span><span class="phd">Printed ${esc(dt)}</span></div>`;
@@ -1712,9 +1718,9 @@ function wardSprayPages(M,t,names){ const hs=names.filter(n=>M.hitters[n]); if(!
     return `<article class="wd-card"><div class="wc-top"><h4>${esc(n)}${i.pos?` <span>(${esc(i.pos)})</span>`:''}</h4><b>${w3(x.avg)} / ${w3(x.obp)} / ${w3(x.slg)}</b></div>
       <p class="wc-l">${esc(wardLine(x))}</p><p class="wc-s">${x.ppa.toFixed(2)} P/PA | ${wp1(x.fps,x.fp)} 1st-pitch swing</p><p class="wc-c">${callBadges(alignFor(n,M))}</p>
       <div class="wc-f">${list.length?sprayField(list):'<div class="nobip">No balls in play</div>'}</div><p class="wc-n">${esc(nt)}</p></article>`; });
-  const pages=[]; for(let k=0;k<cards.length;k+=6) pages.push(cards.slice(k,k+6).join(''));
+  const pages=[]; for(let k=0;k<cards.length;k+=9) pages.push(cards.slice(k,k+9).join(''));
   const key=`<div class="wd-key"><span><i style="background:var(--hit)"></i>Reached base</span><span><i style="background:#fff;border:1px solid #1d3a26"></i>Out</span><br>Lines: solid = line drive | short dash = ground ball | long dash = fly/pop | dots = bunt</div>`;
-  return pages.map((html,k)=>`<div class="print-page ward wl">${wardHead(`${esc(t.name).toUpperCase()} — HITTER SPRAY & DEFENSIVE ALIGNMENT CARD${pages.length>1?` (${k+1} of ${pages.length})`:''}`,wardSub(M,t),key)}<div class="wd-cards">${html}</div></div>`).join(''); }
+  return pages.map((html,k)=>`<div class="print-page ward wp w9">${wardHead(`${esc(t.name).toUpperCase()} — HITTER SPRAY & DEFENSIVE ALIGNMENT CARD${pages.length>1?` (${k+1} of ${pages.length})`:''}`,wardSub(M,t),key)}<div class="wd-cards">${html}</div></div>`).join(''); }
 let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
