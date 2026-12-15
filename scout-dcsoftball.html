@@ -812,7 +812,7 @@ function prevTeam(t){ const ps=prevSeasonOf(), P=ps&&PREV[ps]; return P&&P!=='lo
 function prevOn(t){ return !!(t&&store.get(PREVKEY,{})[tkey(t)]); }
 function usePrev(t){ return prevOn(t)&&!!prevTeam(t); }
 function ensurePrev(){ const ps=prevSeasonOf(); if(!ps||PREV[ps]) return; PREV[ps]='loading';
-  fetch(API+(API.indexOf('?')>=0?'&':'?')+'season='+encodeURIComponent(ps)+'&t='+Date.now()).then(r=>r.json()).then(j=>{ PREV[ps]=j&&j.ok?{teams:j.teams||[]}:{teams:[]}; model=null; render(); }).catch(()=>{ PREV[ps]={teams:[]}; render(); }); }
+  fetch(API+(API.indexOf('?')>=0?'&':'?')+'season='+encodeURIComponent(ps)+'&t='+Date.now(),{headers:pinHdr()}).then(r=>r.json()).then(j=>{ PREV[ps]=j&&j.ok?{teams:j.teams||[]}:{teams:[]}; model=null; render(); }).catch(()=>{ PREV[ps]={teams:[]}; render(); }); }
 function prevGames(t,current){ PPA={}; const out=[]; if(!usePrev(t)) return out; const ps=prevSeasonOf(), F=prevTeam(t), R=roster();
   const back=new Set(Object.keys(R.info).filter(n=>!R.removed.includes(n)));
   current.forEach(p=>p.halves.forEach(h=>{ if(h.bat===t.name) h.events.forEach(e=>{ if(e.batter) back.add(e.batter); }); }));
@@ -850,10 +850,21 @@ function getModel(){
   model.full=full; model.warnings=warn; modelKey=key; return model;
 }
 const gOk=g=>state.game==='all'||state.game===g;
+function pinHdr(){ const p=(typeof AG!=='undefined'&&AG.pin)||store.get('dugoutscout.coachpin.'+API,''); return p?{'Authorization':'Bearer '+p}:{}; }
+const PINGATE={msg:'',busy:false};
+function viewPinGate(){ const inp='font:inherit;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;max-width:260px';
+  return `<section class="card" style="max-width:480px;margin:28px auto"><h2 style="margin:0 0 6px">Enter the Coach PIN</h2><p class="note" style="margin:0 0 12px">The scouting reports are for coaches only. Ask your head coach for the Coach PIN. You only need it once on this device.</p>
+  <form id="pg-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="pg-pin" type="password" autocomplete="off" placeholder="Coach PIN" style="${inp}"><button type="submit" class="btn primary" ${PINGATE.busy?'disabled':''}>${PINGATE.busy?'Opening…':'Open reports'}</button></form>
+  ${PINGATE.msg?`<p class="err" style="margin:10px 0 0">${esc(PINGATE.msg)}</p>`:''}</section>`; }
+function wirePinGate(){ const f=document.getElementById('pg-form'), i=document.getElementById('pg-pin'); if(i) setTimeout(()=>i.focus(),0);
+  if(f) f.onsubmit=e=>{ e.preventDefault(); const v=(i.value||'').trim(); if(!v){ PINGATE.msg='Type the Coach PIN.'; render(); return; }
+    if(typeof AG!=='undefined') AG.pin=v; store.set('dugoutscout.coachpin.'+API,v); PINGATE.busy=true; PINGATE.msg=''; render(); load(); }; }
 async function load(){
   if(!/^https:/.test(API)){ loadState={busy:false,err:'setup',fresh:false}; render(); return; }
   loadState={busy:true,err:'',fresh:false}; paintStatus();
-  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+(viewSeason?'season='+encodeURIComponent(viewSeason)+'&':'')+'t='+Date.now()); const j=await res.json(); if(!j.ok) throw new Error(j.error||'error');
+  try{ const res=await fetch(API+(API.indexOf('?')>=0?'&':'?')+(viewSeason?'season='+encodeURIComponent(viewSeason)+'&':'')+'t='+Date.now(),{headers:pinHdr()}); const j=await res.json();
+    if(j&&j.pinNeeded){ DATA=null; store.set(CACHE,null); model=null; PINGATE.msg=j.error||''; PINGATE.busy=false; loadState={busy:false,err:'pin',fresh:false}; render(); return; }
+    if(!j.ok) throw new Error(j.error||'error');
     DATA={fetched:Date.now(),teams:j.teams||[],ours:j.ours||[],brand:j.brand||null,defense:j.defense||null,sheetUrl:j.sheetUrl||'',setup:!!j.setup,season:j.season||'',current:j.current||'',seasons:j.seasons||[]};
     if(viewSeason&&DATA.season===DATA.current){ viewSeason=''; store.set(SEASONKEY,''); }
     if(!viewSeason) store.set(CACHE,DATA); model=null; loadState={busy:false,err:'',fresh:true}; }
@@ -865,6 +876,7 @@ function statusText(){
   if(loadState.busy) return 'Getting the latest…';
   if(loadState.err==='setup') return 'Not connected to the database yet.';
   if(loadState.err==='offline') return `<span style="color:#ffd27a">No connection. Showing the copy from ${esc(when(DATA.fetched))}.</span> <button type="button" class="btn ghost" id="reload" style="padding:2px 8px;font-size:13px;margin-left:6px">Try again</button>`;
+  if(loadState.err==='pin') return 'Coach PIN needed.';
   if(loadState.err==='nodata') return `<span style="color:#ffb4a6">Couldn’t reach the scouting data.</span> <button type="button" class="btn ghost" id="reload" style="padding:2px 8px;font-size:13px;margin-left:6px">Try again</button>`;
   return DATA?`Up to date as of ${esc(when(DATA.fetched))} <button type="button" class="btn ghost" id="reload" style="padding:2px 8px;font-size:13px;margin-left:6px">Refresh</button>`:'';
 }
@@ -1120,35 +1132,20 @@ function defDefault(){
   const backups={P:[45,.13],C:[45,0],LF:[4,.55],CF:[45,.6],RF:[86,.55]};
   return {
     infield:[
-      item('SQUARE','SQUARE','Neutral / 5 over',{sign:'Chest',pos:pos({'3B':[12,.4],SS:[30,.52],'2B':[60,.52],'1B':[80,.42]})}),
-      item('RECTANGLE','RECTANGLE','Shift 1B/3B +1 (pull hitter tendency)',{sign:'Wave arm',pos:pos({'3B':[8,.4],SS:[22,.5],'2B':[52,.5],'1B':[72,.45]})}),
-      item('U','U','Extended shift (selling out to dead pull)',{sign:'Field goal',pos:pos({'3B':[8,.4],SS:[20,.55],'2B':[40,.53],'1B':[64,.47]})}),
-      item('DIAMOND','DIAMOND','Shallow',{sign:'In front of face',pos:pos({'3B':[12,.34],SS:[30,.46],'2B':[60,.46],'1B':[80,.36]})}),
-      item('VERTICAL','VERTICAL LINE','Corners in',{sign:'Vertical line',pos:pos({'3B':[12,.26],'1B':[78,.26]})})
+      item('SQUARE','STRAIGHT UP','Standard depth and spacing',{pos:pos({'3B':[12,.4],SS:[30,.52],'2B':[60,.52],'1B':[80,.42]})}),
+      item('RECTANGLE','SHIFT','Shade the infield toward the side he hits it',{pos:pos({'3B':[8,.4],SS:[22,.5],'2B':[52,.5],'1B':[72,.45]})}),
+      item('U','FULL SHIFT','Extended shift for a hitter who goes one way',{pos:pos({'3B':[8,.4],SS:[20,.55],'2B':[40,.53],'1B':[64,.47]})}),
+      item('DIAMOND','SHALLOW','Infield plays in for weak contact',{pos:pos({'3B':[12,.34],SS:[30,.46],'2B':[60,.46],'1B':[80,.36]})}),
+      item('VERTICAL','CORNERS IN','1B and 3B in for a bunter',{pos:pos({'3B':[12,.26],'1B':[78,.26]})})
     ],
     outfield:[
-      item('RED','RED','Pull: pull-side OF deep on the line, opposite OF shallow up, CF in the pull gap',{color:'#c4573f',pos:pos({LF:[12,.9],CF:[33,.86],RF:[70,.7]})}),
-      item('BLUE','BLUE','Straight up, deep: LF/RF on the baselines',{color:'#3f66b8',pos:pos({LF:[22,.92],CF:[45,.95],RF:[68,.92]})}),
-      item('GREEN','GREEN','Neutral: CF shades pull side of 2B, LF/RF middle-middle',{color:'#3f8a55',pos:pos({LF:[20,.8],CF:[45,.85],RF:[70,.8]})}),
-      item('YELLOW','YELLOW','Shallow up: LF/RF middle-middle',{color:'#b8901f',pos:pos({LF:[22,.7],CF:[45,.74],RF:[68,.7]})})
+      item('RED','PULL SHADE','Outfield shades toward the side he hits it',{color:'#c4573f',pos:pos({LF:[12,.9],CF:[33,.86],RF:[70,.7]})}),
+      item('BLUE','DEEP','Outfield plays deep for a power hitter',{color:'#3f66b8',pos:pos({LF:[22,.92],CF:[45,.95],RF:[68,.92]})}),
+      item('GREEN','STRAIGHT UP','Standard outfield depth',{color:'#3f8a55',pos:pos({LF:[20,.8],CF:[45,.85],RF:[70,.8]})}),
+      item('YELLOW','SHALLOW','Outfield plays in for a hitter who doesn’t drive it',{color:'#b8901f',pos:pos({LF:[22,.7],CF:[45,.74],RF:[68,.7]})})
     ],
-    situations:[
-      item('TRIANGLE','TRIANGLE','Double play depth',{sign:'Triangle / teepee',pos:pos({'3B':[10,.4],SS:[32,.45],'2B':[58,.45],'1B':[82,.4]})}),
-      item('FIST','FIST','DP depth with shift',{sign:'Fist',pos:pos({'3B':[8,.38],SS:[24,.45],'2B':[50,.45],'1B':[72,.42]})}),
-      item('X','X','Infield in',{sign:'X with arms',pos:pos({'3B':[10,.3],SS:[32,.33],'2B':[58,.33],'1B':[80,.3]})}),
-      item('HORIZONTAL','HORIZONTAL LINE','Infield halfway',{sign:'Horizontal line',pos:pos({'3B':[11,.35],SS:[31,.42],'2B':[59,.42],'1B':[79,.35]})}),
-      item('CIRCLE','CIRCLE','No 2B’s',{sign:'Circle',pos:pos({'3B':[4,.4],'1B':[86,.4],LF:[14,.95],CF:[45,.98],RF:[76,.95]})})
-    ],
-    bunts:[
-      bunt('b1','Runner @ 1B – Play 1','3B/P cover 3B. 3B breaks only if hitter shows bunt.\n1B covers 1st; 2B is the secondary cover.\nSS covers 2B.',{},Object.assign({'3B':[12,.2],SS:[45,.4],'2B':[82,.33]},backups)),
-      bunt('b2','Runner @ 1B – Play 2','3B/P cover 3B. 3B aggressive creep: should be at 45’ by the time the pitch is delivered.\n1B covers 1st; 2B is the secondary cover.\nSS covers 2B.',{'3B':[12,.3]},Object.assign({'3B':[14,.17],SS:[45,.4],'2B':[82,.33]},backups)),
-      bunt('b3','Runner @ 2B – Play 3','SS will always try to stop the runner’s feet.\n3B stays home unless the ball is firm or on the line.\n2B breaks only if the hitter shows bunt.\n1B breaks only if the hitter shows bunt.',{},Object.assign({SS:[38,.47],'1B':[74,.2],'2B':[88,.31]},backups)),
-      bunt('b4','Runner @ 2B – Play 4','SS will always try to stop the runner’s feet.\n3B stays home unless the ball is firm or on the line.\n2B breaks and covers 1B.\n1B aggressive creep: should be at 45’ by the time the pitch is delivered.',{'1B':[80,.3]},Object.assign({SS:[38,.47],'1B':[72,.16],'2B':[88,.31]},backups)),
-      bunt('b4db','Runner @ 2B – Play 4 w/ Drive Back (DB)','Spin move pick followed by an aggressive hold by SS/P. Wait until the runner takes a step back to deliver the pitch.\nSS will always try to stop the runner’s feet.\n3B stays home unless the ball is firm or on the line.\n2B breaks and covers 1B.\n1B breaks as soon as the pitcher starts his delivery.',{},Object.assign({SS:[40,.44],'1B':[72,.16],'2B':[88,.31]},backups)),
-      bunt('b5','Runner @ 2B – Play 5','SS breaks when the pitcher comes set (walk into it to create space between you and the runner).\n3B breaks as soon as SS breaks toward 3B.\n2B breaks as soon as SS breaks toward 3B and takes the throw.\n1B breaks as soon as SS breaks toward 3B.\nCorners need aggressive bunt calls!',{},Object.assign({SS:[2,.3],'3B':[14,.17],'2B':[88,.31],'1B':[72,.16]},backups)),
-      bunt('b6','Runner @ 2B – Play 6 (timing pick w/ 2B)','SS breaks when the pitcher comes set.\n3B breaks as soon as SS breaks toward 3B. 1B breaks as soon as SS breaks toward 3B.\nP comes set and picks up the catcher. 2B breaks to the bag when SS breaks to 3B. When the catcher drops his hand, P picks to 2B.\nAggressive bunt calls – sell it!',{},Object.assign({SS:[2,.3],'3B':[14,.17],'1B':[72,.16],'2B':[45,.4]},backups)),
-      bunt('b7','Runner @ 2B – Play 7 (timing pick to 1B)','SS breaks when the pitcher comes set.\n3B breaks as soon as SS breaks toward 3B.\n2B breaks as soon as SS breaks toward 3B and takes the throw.\n1B breaks as soon as SS breaks, then after 2 steps retreats back to 1B. At that time P picks to 1B (RH goes off the catcher’s hand drop; LH can leg-lift pick or quick pick).',{},Object.assign({SS:[2,.3],'3B':[14,.17],'2B':[88,.31],'1B':[89,.3]},backups))
-    ]
+    situations:[],
+    bunts:[]
   };
 }
 let _pbDefault=null;
@@ -1644,6 +1641,7 @@ function gamesCollapse(){
   });
 }
 function render(){
+  if(loadState.err==='pin'){ applyBrand(); renderHead('plan',null); app.innerHTML=viewPinGate(); wirePinGate(); return; }
   const rawv=(location.hash||'').slice(1);
   let v=rawv; if(!REPORT_VIEWS[v]) v='plan';
   applyBrand();
