@@ -72,6 +72,8 @@ td.act{text-align:right;white-space:nowrap}
 .danger-zone{margin-top:14px;padding:12px;border:1px solid var(--bad);border-radius:10px}
 .log{list-style:none;padding:0;margin:0;font-size:14px;color:var(--muted)}
 .log li{padding:3px 0}
+td.num,th.num{text-align:right;width:110px}
+.fold{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0;background:var(--panel)}.fold>summary{font-size:16px}.fold .fbody{margin-top:10px}
 details summary{cursor:pointer;font-weight:600}
 .center{max-width:420px;margin:40px auto 0}
 @media (max-width:560px){.hide-sm{display:none}td,th{padding:6px 4px}h1{font-size:22px}.who{display:none}}
@@ -104,7 +106,7 @@ function render(){
   if (S.screen === 'loading') { app.innerHTML = head + '<main><p class="note wrap">Loading…</p></main>'; return; }
   if (S.screen === 'setup' || S.screen === 'login') { app.innerHTML = head + `<main>${viewSignIn()}</main>`; wireSignIn(); return; }
   app.innerHTML = head + `<main><div class="wrap">
-    <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, and how many teams and games each school has. It can’t open scouting reports, rosters, notes or playbooks. Contact requests from the demo show up here too. Everything you change here shows up in that school’s Recent activity.</p>
+    <p class="privacy"><b>What this page can see:</b> school names, whether logins are on, coach names and roles, how many teams and games each school has, and how many changes its coaches made (by kind, without names or details). It can’t open scouting reports, rosters, notes or playbooks. Contact requests from the demo show up here too. Everything you change here shows up in that school’s Recent activity.</p>
     ${viewRequests()}
     ${S.schools ? viewPicker() : '<p class="note">Loading schools…</p>'}
     ${viewAdd()}
@@ -161,10 +163,18 @@ function viewSchool(s){
     <div class="shead" style="cursor:default">
       <div><div class="sname">${esc(s.name)}</div><div class="sid">${esc(s.id)}</div>
         <div class="badges">${mode}${s.locked ? `<span class="badge warn">${s.locked} locked out</span>` : ''}</div>
-        <div class="stats"><span>Season <b>${esc(s.season || '—')}</b></span><span><b>${s.teams}</b> ${s.teams === 1 ? 'team' : 'teams'}</span><span><b>${s.games}</b> ${s.games === 1 ? 'game' : 'games'}</span>${s.logins ? `<span><b>${s.coaches}</b> ${s.coaches === 1 ? 'coach' : 'coaches'}</span>` : ''}<span>Last change <b>${when(s.lastAt)}</b></span></div></div>
+        <div class="stats"><span>Season <b>${esc(s.season || '—')}</b></span><span><b>${s.teams}</b> ${s.teams === 1 ? 'team' : 'teams'}</span><span><b>${s.games}</b> ${s.games === 1 ? 'game' : 'games'}</span>${s.logins ? `<span><b>${s.coaches}</b> ${s.coaches === 1 ? 'coach' : 'coaches'}</span>` : ''}<span>Last change <b>${when(s.lastAt)}</b></span>${s.logins ? `<span>Changes (7 days) <b>${s.changes7 || 0}</b></span>` : ''}</div></div>
     </div>
     ${open ? `<div class="sbody">${viewDetail(s)}</div>` : ''}</section>`;
 }
+S.fold = S.fold || {};
+function fold(id, key, def){ const k = id + ':' + key; return k in S.fold ? S.fold[k] : def; }
+function foldBox(id, key, def, title, body){ return `<details class="fold" data-fold="${esc(id + ':' + key)}" ${fold(id, key, def) ? 'open' : ''}><summary>${title}</summary><div class="fbody">${body}</div></details>`; }
+function viewActivity(a, id){ if (!a) return '';
+  const k = a.kinds || [], t7 = k.reduce((x, r) => x + r.d7, 0), t30 = k.reduce((x, r) => x + r.d30, 0);
+  return foldBox(id, 'act', false, `Activity <span class="note" style="font-weight:400">· ${t7} ${t7 === 1 ? 'change' : 'changes'} this week (counts only)</span>`, `<p class="note" style="margin:0 0 8px"><b>${a.active7}</b> ${a.active7 === 1 ? 'coach' : 'coaches'} signed in during the last 7 days · <b>${t7}</b> ${t7 === 1 ? 'change' : 'changes'} this week, <b>${t30}</b> in the last 30 days.</p>`
+    + (k.length ? `<table><thead><tr><th>Kind of change</th><th class="num">Last 7 days</th><th class="num">Last 30 days</th></tr></thead><tbody>${k.map(r => `<tr><td>${esc(r.action)}</td><td class="num">${r.d7}</td><td class="num">${r.d30}</td></tr>`).join('')}</tbody></table>` : '<p class="note" style="margin:0">No changes by coaches in the last 30 days.</p>')
+    + `<p class="note" style="margin:6px 0 0">Only the kind of change is shown. Team, player and game names stay private to the school.</p>`); }
 function viewDetail(s){
   const d = S.detail[s.id];
   let h = '';
@@ -174,18 +184,21 @@ function viewDetail(s){
     const code = S.codes[s.id];
     if (code) h += `<div class="codebox"><b>Reset code for ${esc(code.coach)}</b><div class="code">${esc(code.code)}</div>
       Works once, until ${new Date(code.until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Give it to ${esc(code.coach)} yourself (text or in person). On the sign-in screen they tap <b>Have a reset code?</b>, type their name, this code and a new password. <button class="btn sm" data-hidecode="${esc(s.id)}">Done</button></div>`;
-    h += `<h3>Coaches</h3><table><thead><tr><th>Name</th><th class="hide-sm">Role</th><th>Status</th><th class="hide-sm">Last seen</th><th></th></tr></thead><tbody>` +
+    const nLock = d.coaches.filter(c => c.active && c.locked).length;
+    h += foldBox(s.id, 'coaches', true, `Coaches <span class="note" style="font-weight:400">· ${d.coaches.filter(c => c.active).length} active${nLock ? ` · <span class="err">${nLock} locked out</span>` : ''}</span>`, `<table><thead><tr><th>Name</th><th class="hide-sm">Role</th><th>Status</th><th class="hide-sm">Last seen</th><th></th></tr></thead><tbody>${
       d.coaches.map(c => `<tr><td>${esc(c.name)}</td><td class="hide-sm">${esc(ROLE[c.role] || c.role)}</td>
         <td>${!c.active ? '<span class="tag off">Turned off</span>' : c.locked ? '<span class="tag lock">Locked out</span>' : c.resetPending ? '<span class="tag reset">Reset code waiting</span>' : 'OK'}</td>
         <td class="hide-sm">${when(c.seen)}</td>
-        <td class="act">${c.locked ? `<button class="btn sm" data-unlock="${c.id}" data-school="${esc(s.id)}">Unlock</button> ` : ''}${c.active ? `<button class="btn sm" data-reset="${c.id}" data-school="${esc(s.id)}">Reset code</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+        <td class="act">${c.locked ? `<button class="btn sm" data-unlock="${c.id}" data-school="${esc(s.id)}">Unlock</button> ` : ''}${c.active ? `<button class="btn sm" data-reset="${c.id}" data-school="${esc(s.id)}">Reset code</button>` : ''}</td></tr>`).join('')}</tbody></table>`);
     if (d.msg) h += `<p class="${d.cls || 'note'}" style="margin:8px 0 0">${esc(d.msg)}</p>`;
+    h += viewActivity(d.activity, s.id);
     h += `<div class="danger-zone"><b>Turn off coach logins</b><p class="note" style="margin:4px 0 8px">Deletes every coach login for ${esc(s.name)} and puts the site back on PINs. Their games, rosters and playbook stay. ${s.pinSet ? 'Their old Coach PIN works again.' : 'They have no Coach PIN, so the first person to open Settings will create one.'}</p>
       <div class="row"><input id="off-${esc(s.id)}" placeholder="Type ${esc(s.id)} to confirm" style="max-width:240px;margin:0" autocomplete="off"><button class="btn danger" data-off="${esc(s.id)}">Turn off logins</button></div></div>`;
   } else {
     const pin = S.pins[s.id];
     h += `<h3>${s.pinSet ? 'Coach PIN' : 'No PINs yet'}</h3>`;
     if (pin) h += `<div class="codebox"><b>Temporary Coach PIN</b><div class="code">${esc(pin)}</div>The old Coach PIN no longer works. Give this one to their coach and ask them to set their own in <b>Settings › Change PINs</b>. <button class="btn sm" data-hidepin="${esc(s.id)}">Done</button></div>`;
+    h += `<p class="note" style="margin:0 0 10px">Activity counts start once this school turns on coach logins (PIN sites don’t record who changed what).</p>`;
     h += s.pinSet ? `<p class="note" style="margin:0 0 8px">Coach forgot the PIN? Make a temporary one. You won’t see their old PIN.</p><button class="btn" data-pin="${esc(s.id)}">Make a temporary Coach PIN</button>`
       : `<p class="note" style="margin:0">The first person to open Settings on their page will create the PINs. Send the link only to their coach.</p>`;
     if (d && d.msg) h += `<p class="${d.cls || 'note'}" style="margin:8px 0 0">${esc(d.msg)}</p>`;
@@ -196,7 +209,7 @@ function viewDetail(s){
       ${S.rollAsk ? `<div class="row"><span>Move the demo to ${cur + 1}?</span><button class="btn primary" data-rolldemo="1">Yes, move it</button><button class="btn" data-rollcancel="1">Cancel</button></div>` : `<button class="btn" data-rollask="1">Move to ${cur + 1}…</button>`}</div>`; }
   h += `<div class="danger-zone"><b>Delete this school</b><p class="note" style="margin:4px 0 8px">Permanently deletes ${esc(s.name)}: every season, team, game, roster, note, playbook, logo, PIN, coach login and its activity history. Their web page on GitHub stays until you remove it there. This can’t be undone.</p>
       <div class="row"><input id="del-${esc(s.id)}" placeholder="Type ${esc(s.id)} to confirm" style="max-width:240px;margin:0" autocomplete="off"><button class="btn danger" data-delschool="${esc(s.id)}">Delete school</button></div></div>`;
-  if (d && d.adminLog && d.adminLog.length) h += `<h3>Your changes here</h3><ul class="log">${d.adminLog.map(x => `<li>${new Date(x.at).toLocaleDateString()} · ${esc(x.action)}</li>`).join('')}</ul>`;
+  if (d && d.adminLog && d.adminLog.length) h += foldBox(s.id, 'mine', false, `Your changes here <span class="note" style="font-weight:400">· ${d.adminLog.length}</span>`, `<ul class="log">${d.adminLog.map(x => `<li>${new Date(x.at).toLocaleDateString()} · ${esc(x.action)}</li>`).join('')}</ul>`);
   return h;
 }
 function viewAdd(){
@@ -267,13 +280,14 @@ async function loadSchools(){
   catch (e) { if (S.screen === 'main') { S.schools = []; S.addMsg = esc(e.message); S.addCls = 'err'; render(); } }
 }
 async function loadDetail(id){
-  try { const j = await call({ action: 'adminCoaches', school: id }); S.detail[id] = { ...(S.detail[id] || {}), coaches: j.coaches, adminLog: j.adminLog, err: '' }; }
+  try { const j = await call({ action: 'adminCoaches', school: id }); S.detail[id] = { ...(S.detail[id] || {}), coaches: j.coaches, adminLog: j.adminLog, activity: j.activity, err: '' }; }
   catch (e) { S.detail[id] = { err: e.message }; }
   render();
 }
 function setMsg(id, msg, cls){ S.detail[id] = { ...(S.detail[id] || {}), msg, cls }; render(); }
 
 function wireMain(){
+  document.querySelectorAll('details[data-fold]').forEach(el => el.ontoggle = () => { S.fold[el.dataset.fold] = el.open; });
   const out = $('#out'); if (out) out.onclick = async () => { try { await call({ action: 'adminLogout' }); } catch {} S.token = ''; store.set(''); S.screen = 'login'; S.msg = ''; S.schools = null; render(); };
   document.querySelectorAll('[data-rollask]').forEach(b => b.onclick = () => { S.rollAsk = true; render(); });
   document.querySelectorAll('[data-rollcancel]').forEach(b => b.onclick = () => { S.rollAsk = false; render(); });
