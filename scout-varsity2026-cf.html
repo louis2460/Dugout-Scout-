@@ -344,6 +344,53 @@ nav.tabs a[aria-current="page"]{border-top-color:var(--dc-soft)}
 .idxcard.back .bl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#333}
 .idxcard.back svg{display:block;width:100%;height:auto}
 .idxcard.back .bempty{font-size:10pt;margin:.35in 0;color:#444}
+
+/* WARD_PRINT */
+.print-page.ward{font-family:"Helvetica Neue",Arial,sans-serif;color:#1d2a24;background:#fff;padding:14px;margin-top:16px;border:1px solid var(--line)}
+.wd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:3px solid var(--board);padding-bottom:6px;margin-bottom:10px}
+.wd-head h2{font:800 22px/1.1 "Helvetica Neue",Arial,sans-serif;color:var(--board);margin:0;letter-spacing:.2px}
+.wd-head p{margin:3px 0 0;font-size:12px;color:#55625b}
+.wd-tot{border:1px solid var(--plan-line);background:#eef6ef;border-radius:6px;padding:5px 10px;font-size:11.5px;max-width:46%;text-align:right}
+.wd-key{font-size:10.5px;color:#444;text-align:right;line-height:1.5}.wd-key span{display:inline-flex;align-items:center;gap:4px;margin-left:10px}.wd-key i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.wd-t{width:100%;border-collapse:collapse;font-size:11.5px;margin:0 0 10px}
+.wd-t th{background:var(--board);color:#fff;font-weight:700;text-transform:uppercase;font-size:10.5px;padding:6px 6px;text-align:center}
+.wd-t td{padding:5px 6px;border-bottom:1px solid #d5dde0;text-align:center;vertical-align:middle}
+.wd-t tbody tr:nth-child(even) td{background:#f5f7f8}
+.wd-t th:first-child,.wd-t td:first-child,.wd-t .wl{text-align:left}
+.wd-t td small{display:block;color:#6b7a73;font-size:10px}
+.wd-t tr.wtot td{background:#e3e9ee!important;font-weight:700;border-top:2px solid var(--board)}
+.wd-pt td.wl{font-size:10.5px;line-height:1.3;min-width:260px}
+.ww{color:#1e7a3a}.wlz{color:#b3261e}
+.wd-h{font:800 15px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--board);text-transform:uppercase;border-bottom:2px solid var(--board);padding-bottom:3px;margin:12px 0 6px}
+.wd-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.wd-box{border:1px solid #c9d3d8;border-radius:8px;padding:8px 12px;background:#f8fafb}
+.wd-box h3{font:800 12.5px/1.2 "Helvetica Neue",Arial,sans-serif;color:var(--board);text-transform:uppercase;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid #c9d3d8}
+.wd-box ul{margin:0;padding-left:16px;font-size:11px;line-height:1.4}.wd-box li{margin-bottom:5px}
+.wd-prof{border:1px solid #d5dde0;border-left:5px solid var(--board);background:#f8fafb;padding:6px 12px;margin:0 0 7px;break-inside:avoid}
+.wd-prof h4{margin:0 0 3px;font-size:13.5px}.wd-prof h4 span{color:#b3261e;font-size:12px}.wd-prof h4 em{font-style:normal;color:var(--board);font-size:12px;float:right}
+.wd-prof p{margin:2px 0;font-size:11.5px;line-height:1.4}
+.wd-foot{font-size:10px;color:#6b7a73;text-align:center;border-top:1px solid #d5dde0;margin:8px 0 0;padding-top:4px}
+.wd-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wd-card{border:1px solid #c9d3d8;border-radius:8px;background:#f8fafb;padding:8px 10px;break-inside:avoid;display:flex;flex-direction:column}
+.wc-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #d5dde0;padding-bottom:3px}
+.wc-top h4{margin:0;font-size:14px}.wc-top h4 span{color:var(--board)}.wc-top b{color:var(--board);font-size:13px}
+.wc-l{margin:3px 0 0;font-size:10.5px;font-weight:700}.wc-s{margin:0;font-size:10px;color:#6b7a73}
+.wc-c{margin:4px 0}.wc-c .call{font-size:10px}
+.wc-f{background:#fff;border:1px solid #e1e7ea;border-radius:6px;padding:2px;display:flex;justify-content:center}.wc-f svg.field{width:100%;max-height:2.2in}
+.wc-n{margin:4px 0 0;font-size:10px;line-height:1.3}
+@page wland{size:letter landscape;margin:.35in}
+@page wport{size:letter portrait;margin:.4in}
+@media print{
+  .print-page.ward{zoom:1!important;border:0;padding:0;margin:0}
+  .print-page.ward.wl{page:wland}.print-page.ward.wp{page:wport}
+  .print-page.ward *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body:has(.print-page.lead.ward) header.board{display:none!important}
+  p.note:has(~ .print-page.lead.ward){display:none!important}
+  html:has(.print-page.lead.ward.wl),html:has(.print-page.lead.ward.wl) body{page:wland}
+  .wd-h{break-after:avoid}.wd-t td:first-child{white-space:nowrap}
+  .wd-cards{gap:8px}.wd-card{height:3.55in}.wc-f svg.field{max-height:2.05in}
+  .print-page.ward .wd-t,.print-page.ward table{font-size:10.5px}
+}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAYFBMVEX9/v4XRo4IOocqVZjl6vJDaaPR2uhWeK13kbxnhrWQpskhTpO4xtw9ZaHb4u7BzuE4YJ4AK319mMCmt9O+y+Cdsc9fgLGFncMAL4AAAAAAAAAAAAAAAAAAAAAAAAAAAADM1oSFAAAAIHRSTlP/////////////////////////////////AAAAAAAAABNz8vMAAAJTSURBVHja7ZfbuqMgDIUTwkFQ0eo+zPs/6QRP0Bko1G9f7nXRqpW/SFYSBPhVVI+vtLQAqKwWApIs/SRBI9o6AExxBtr3VQIDRlFYASEGSTUCA5QoLqIYPI51QDkKwkhUVcAsrimnOgH1GXRqnwOZVKoZoDlc4e/EN8goAGoE8F3dDnAfyWqqVoBSlABoPCTGVgDAcAEm0Z0mxB8EqHcBmjUkazCHC74d4HY7kAzff4w8TOFaAQ5xs4EFa8yXcbC7AvGzCbCsiAP4YAS/+2E/5pvKhCENI+LkM0WKJBPWBgCKyWMmOUUfCK7+CMjpm09Lkvx0VcDDQF8oDiLEtQ6wvpjYjQC5jZ+7pbPdwursstj+XQDbga3ngwM51TXM7wP0Y3ciW1mgvAMQMRfo1gySelAFTE0ALAG4elYfgbb0LADCXfa08sP4EHa+8JhlBHTGWrMUAD1N+qjKDjhqnqUhHF0Aveelpr7QF9yX2e1jU5mzLyQqAOh1Z0J1ytzpjdDQG8vdeUvi8T6AQ7e+KGVxh4LUZ0Q8ecclpr5DSXvqk8L4dUvKQ3kjjdcqq3mBcEZOzttpKNExOPkw9kn0QtQOJ/IHD6AhdPlzx4BZI531P3SA4fAN5wIaPvdys+rxiMVsjNIJwEavb057kc55wOU6qtaDLEBcO2C8B4g76H6+AbDwtIGmdwFIiTeUGvENwJ3O9ASIxaG9NyYA5D1AieAHrAJgRbERxH9CzXQHLYRPME9LuGdZ4/iN4EBmX36axnOjQ8y/fn23vgcOlFtC6n7fkP/VX9OZHrA5BGOPAAAAAElFTkSuQmCC">
 <link rel="manifest" href="manifest-varsity.json">
@@ -527,7 +574,7 @@ const ENGINE = (() => {
   function build(games, opp, opts){
     const EX = new Set((opts&&opts.exclude)||[]);
     const SW = c => c==='S'||c==='F'||c==='X';
-    const pas=[], bip=[], steals=[], other=[], hitters={}, pitchers={}, scored={};
+    const pas=[], bip=[], steals=[], other=[], hitters={}, pitchers={}, scored={}, GR={};
     const defense={sbAgainst:0, csAgainst:0, pb:0, wp:0, errors:0, catcher:null, oppErrors:[]};
     games.forEach((g,gi)=>{
       const gl = g.label || ('G'+(gi+1));
@@ -538,9 +585,11 @@ const ENGINE = (() => {
       flat.forEach(e=>{ if(e.changes.length) e._chg=e.changes[e.changes.length-1]; });
       let cur=null; flat.forEach(e=>{ if(e._chg) cur=e._chg; e.pitcher = e.pitcherNamed || cur || null; if(e.pitcherNamed) cur=e.pitcherNamed; });
       for (let i=flat.length-1, nxt=null;i>=0;i--){ if(flat[i].pitcher) nxt=flat[i].pitcher; else flat[i].pitcher=nxt; }
+      const firstP=(flat.find(e=>e.pitcher)||{}).pitcher||null; const GRg=GR[gl]=GR[gl]||{f:0,a:0};
       fielding.forEach(h=>h.events.forEach(e=>{
-        const p=e.pitcher||'Unknown pitcher'; if (EX.has(p)) { defense.pb+=e.pb; defense.wp+=e.wp; e.runs.forEach(r=>{ if(r.kind==='SB') defense.sbAgainst++; if(r.kind==='CS') defense.csAgainst++; }); return; } const P=pitchers[p+'|'+gl]=pitchers[p+'|'+gl]||{n:p,g:gl,bf:0,outs:0,h:0,r:0,bb:0,hbp:0,k:0,kl:0,wp:0,pitches:0,firstStrikes:0};
-        if (e.batter){ P.bf++; P.pitches+=e.seq.length; if(e.seq[0]) P.fpTot=(P.fpTot||0)+1; if(e.seq[0]&&e.seq[0]!=='B'&&e.seq[0]!=='H') P.firstStrikes++; }
+        GRg.a+=e.runsScored||0; const p=e.pitcher||'Unknown pitcher'; if (EX.has(p)) { defense.pb+=e.pb; defense.wp+=e.wp; e.runs.forEach(r=>{ if(r.kind==='SB') defense.sbAgainst++; if(r.kind==='CS') defense.csAgainst++; }); return; } const P=pitchers[p+'|'+gl]=pitchers[p+'|'+gl]||{n:p,g:gl,bf:0,outs:0,h:0,r:0,bb:0,hbp:0,k:0,kl:0,wp:0,pitches:0,firstStrikes:0};
+        if (p===firstP) P.gs=1;
+        if (e.batter){ P.bf++; P.pitches+=e.seq.length; P.strikes=(P.strikes||0)+[...e.seq].filter(c=>c!=='B'&&c!=='H').length; if(e.seq[0]) P.fpTot=(P.fpTot||0)+1; if(e.seq[0]&&e.seq[0]!=='B'&&e.seq[0]!=='H') P.firstStrikes++; }
         P.outs+=e.outsMade; P.r+=e.runsScored; P.wp+=e.wp;
         if (/^(1B|2B|3B|HR)/.test(e.res)) P.h++;
         if (/^(BB|IBB)/.test(e.res)) P.bb++;
@@ -557,7 +606,7 @@ const ENGINE = (() => {
       }));
       // opponent batting
       g.halves.filter(h=>h.bat===opp).forEach(h=>h.events.forEach(e=>{
-        const inn=ord(h.inning);
+        const inn=ord(h.inning); GRg.f+=e.runsScored||0;
         e.scorers.forEach(s=>{ scored[s]=(scored[s]||0)+1; });
         e.runs.forEach(r=>{
           if (EX.has(r.r)) return;
@@ -610,7 +659,7 @@ const ENGINE = (() => {
     Object.values(runners).forEach(R=>{ R.onb = hitters[R.n]?hitters[R.n].onBase:null; R.read = runnerRead(R); });
     const pitcherList=Object.values(pitchers).filter(p=>p.bf>0);
     pitcherList.forEach(p=>{ p.ip=Math.floor(p.outs/3)+'.'+(p.outs%3); p.note=pitcherNote(p); });
-    const model={opp, games:games.map((g,i)=>g.label||('G'+(i+1))), pas, bip, steals, other, hitters, runners, pitchers:pitcherList, defense};
+    const model={opp, games:games.map((g,i)=>g.label||('G'+(i+1))), pas, bip, steals, other, hitters, runners, pitchers:pitcherList, defense, gameRuns:GR};
     model.plan=gamePlan(model);
     return model;
   }
@@ -1474,8 +1523,8 @@ function viewSprayGrid(M){
 /* ---------- printable report ---------- */
 
 /* ---------- Print / PDF: what to print ---------- */
-const PRINT_PARTS=[['plan','Game plan'],['sprayone','Spray charts (one page)'],['cards','Hitter cards'],['align','Alignment'],['spray','Hitters & spray'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers']];
-const PRINT_PRESETS={full:{label:'Full report',parts:PRINT_PARTS.map(x=>x[0])},dugout:{label:'Dugout packet',parts:['plan','sprayone','cards']},pitching:{label:'Pitching staff',parts:['counts','pitchers','running']}};
+const PRINT_PARTS=[['plan','Game plan'],['sprayone','Spray charts (one page)'],['cards','Hitter cards'],['align','Alignment'],['spray','Hitters & spray'],['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['wpitch','Pitching staff sheet'],['whit','Hitting & count report'],['wspray','Spray & alignment cards']];
+const PRINT_PRESETS={full:{label:'Full report',parts:['plan','sprayone','cards','align','spray','counts','running','pitchers']},dugout:{label:'Dugout packet',parts:['plan','sprayone','cards']},pitching:{label:'Pitching staff',parts:['counts','pitchers','running']},ward:{label:'Ward',parts:['wpitch','whit','wspray']}};
 const PSKEY='dugoutscout.printsel', PHKEY='dugoutscout.printskip';
 let PSOPEN=false, PSNAMES=[];
 function pskey(t){ return typeof tkey==='function'?tkey(t):norm(t.name); }
@@ -1510,7 +1559,7 @@ function printPanel(t,names){ PSNAMES=names; const PS=printSel(), on=new Set(PS.
   ${customRow(PS,on)}
   <div class="psel-parts">${PRINT_PARTS.map(([k,l])=>`<label><input type="checkbox" data-ppart="${k}" ${on.has(k)?'checked':''}> ${esc(l)}</label>`).join('')}</div>
   ${on.has('cards')?`<p class="psel-row"><span class="psel-lab">Hitter cards per page</span>${[9,4,1].map(n=>`<button type="button" class="btn${PS.per===n?' primary':''}" data-pper="${n}">${n}</button>`).join('')}<span class="note">${PS.per===9?'Small cards; charts are on the Spray charts page.':'Bigger cards, each with his spray chart.'}</span></p>`:''}
-  ${on.has('cards')||on.has('sprayone')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts page and hitter cards)</span></summary>
+  ${on.has('cards')||on.has('sprayone')||on.has('whit')||on.has('wspray')?`<details id="psel-hit" ${PSOPEN?'open':''}><summary><b>Hitters:</b> ${nh===names.length?`all ${names.length}`:`${nh} of ${names.length}`} <span class="note">(for the spray charts, hitter cards and Ward hitter pages)</span></summary>
     <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" data-phall>All</button><button type="button" class="btn" data-phnone>None</button></p>
     <div class="psel-hits">${names.map(n=>`<label><input type="checkbox" data-phit="${esc(n)}" ${skip.has(n)?'':'checked'}> ${esc(label(n))}</label>`).join('')}</div></details>`:''}
   <p class="note" style="margin:10px 0 0">Your choices are saved on this device for next time.</p></section>`; }
@@ -1555,13 +1604,117 @@ function viewPrint(M){
   ${ON.has('spray')?`<div class="print-page">${strip(viewSpray(M))}</div>`:''}
   ${ON.has('counts')?`<div class="print-page">${viewCounts(M)}</div>`:''}
   ${ON.has('running')?`<div class="print-page">${viewRunning(M)}</div>`:''}
-  ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}`;
+  ${ON.has('pitchers')?`<div class="print-page">${viewPitchers(M)}</div>`:''}
+  ${ON.has('wpitch')?wardPitchPage(M,t):''}${ON.has('whit')?wardHitPage(M,t,names):''}${ON.has('wspray')?wardSprayPages(M,t,names):''}`;
   state=keep; let res=ON.has('plan')?out:out.replace('<div class="print-page','<div class="print-page lead');
   { const lg=brandLogo(), dt=new Date().toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
     const PH=`<div class="phead">${lg?`<img src="${esc(lg)}" alt="">`:''}<b>${esc(brandName())}</b><span>Scouting report: <b>${esc(t.name)}</b></span><span class="phd">Printed ${esc(dt)}</span></div>`;
-    res=res.replace(/<div class="print-page(?! first| lead)([^"]*)"([^>]*)>/g,(m,c,rest)=>`<div class="print-page withhead${c}"${rest}>${PH}`); }
+    res=res.replace(/<div class="print-page(?! first| lead| ward)([^"]*)"([^>]*)>/g,(m,c,rest)=>`<div class="print-page withhead${c}"${rest}>${PH}`); }
   return res;
 }
+
+/* ---------- Ward print layout ---------- */
+const WPOS={1:'P',2:'C',3:'1B',4:'2B',5:'3B',6:'SS',7:'LF',8:'CF',9:'RF'};
+const w3=x=>x==null||!isFinite(x)?'—':x.toFixed(3).replace(/^0\./,'.');
+const wp1=(a,n)=>n?(100*a/n).toFixed(1)+'%':'—';
+const wIP=o=>Math.floor(o/3)+'.'+(o%3);
+function wShort(n){ const w=String(n).trim().split(/\s+/); return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n; }
+function wRes(r){ return String(r).replace(/^(1B|2B|3B|HR|E|FC|SF|SAC)-?(\d)?/,(m,a,d)=>d&&WPOS[d]?`${a} (${WPOS[d]})`:a).replace(/\s+/g,' ').trim(); }
+function wardHit(H){
+  let ab=0,h=0,d=0,t=0,hr=0,bb=0,hbp=0,so=0,rbi=0,sf=0,pitches=0,fp=0,fps=0,two=0,twoH=0,twoAB=0,twoK=0,twoBB=0,ahH=0,ahAB=0,ahBB=0,bhH=0,bhAB=0;
+  H.pa.forEach(p=>{ const r=p.res, s=[...p.seq];
+    const walk=/^(BB|IBB)/.test(r), hp=/^HBP/.test(r), isSF=/^SF/.test(r), sac=/^SAC/.test(r), hit=/^(1B|2B|3B|HR)/.test(r), K=/^(K|ꓘ)/.test(r);
+    if(walk) bb++; else if(hp) hbp++; else if(isSF) sf++; else if(!sac) ab++;
+    if(hit) h++; if(/^2B/.test(r)) d++; if(/^3B/.test(r)) t++; if(/^HR/.test(r)) hr++; if(K) so++;
+    const m=r.match(/\((\d+ )?RBI\)/); if(m) rbi+=m[1]?+m[1]:1;
+    pitches+=s.length; if(s.length){ fp++; if(SW(s[0])) fps++; }
+    let b=0,k=0; s.slice(0,-1).forEach(c=>{ if(c==='B') b++; else if(c==='C'||c==='S'||(c==='F'&&k<2)) k++; });
+    const isAB=!(walk||hp||isSF||sac);
+    if(k===2){ two++; if(isAB){ twoAB++; if(hit) twoH++; } if(K) twoK++; if(walk) twoBB++; }
+    if(b>k){ if(isAB){ ahAB++; if(hit) ahH++; } if(walk) ahBB++; } else if(k>b&&isAB){ bhAB++; if(hit) bhH++; }
+  });
+  const pa=H.pa.length, tb=h+d+2*t+3*hr, od=ab+bb+hbp+sf;
+  return {pa,ab,h,d,t,hr,bb,hbp,so,rbi,sf,avg:ab?h/ab:null,obp:od?(h+bb+hbp)/od:null,slg:ab?tb/ab:null,pitches,ppa:pa?pitches/pa:0,fp,fps,two,twoH,twoAB,twoK,twoBB,ahH,ahAB,ahBB,bhH,bhAB};
+}
+function wardSum(list){ const T={}; ['pa','ab','h','d','t','hr','bb','hbp','so','rbi','sf','pitches','fp','fps','two','twoH','twoAB','twoK','twoBB','ahH','ahAB','ahBB','bhH','bhAB'].forEach(k=>T[k]=list.reduce((a,x)=>a+x[k],0));
+  const od=T.ab+T.bb+T.hbp+T.sf; T.avg=T.ab?T.h/T.ab:null; T.obp=od?(T.h+T.bb+T.hbp)/od:null; T.slg=T.ab?(T.h+T.d+2*T.t+3*T.hr)/T.ab:null; T.ppa=T.pa?T.pitches/T.pa:0; return T; }
+function wardTags(H,W){ const t=[];
+  if(W.fp>=4&&W.fps/W.fp>=0.5) t.push('First-Pitch Hunter'); else if(W.fp>=4&&W.fps/W.fp<=0.25) t.push('Takes Strike One');
+  if(W.pa>=6&&W.so===0) t.push('Zero-Strikeout Contact'); else if(W.twoAB>=4&&W.twoH===0) t.push('2-Strike Vulnerability');
+  if(W.pa>=5&&W.ppa>=4) t.push('Deep-Count Grinder');
+  if(W.pa>=6&&W.obp>=0.45) t.push('On-Base Engine');
+  if(W.d+W.t+W.hr>=2) t.push('Extra-Base Threat');
+  if(H.bunts) t.push('Bunt Threat');
+  if(H.bip>=4&&H.left/H.bip>=0.6) t.push('Left-Side Hitter'); else if(H.bip>=4&&H.right/H.bip>=0.6) t.push('Right-Side Hitter');
+  return t.slice(0,2); }
+function wardCountText(W){ const a=[];
+  if(W.fp) a.push(`Swings at the first pitch ${wp1(W.fps,W.fp)} of the time (${W.fps}/${W.fp} PA).`);
+  if(W.pa) a.push(`Sees ${W.ppa.toFixed(2)} pitches per PA.`);
+  if(W.two) a.push(`With two strikes: ${W.twoH}-for-${W.twoAB}${W.twoAB?' ('+w3(W.twoH/W.twoAB)+')':''}, ${W.twoK} SO, ${W.twoBB} BB.`);
+  if(W.ahAB||W.ahBB) a.push(`Ahead in the count: ${W.ahH}-for-${W.ahAB}${W.ahBB?', '+W.ahBB+' BB':''}.`);
+  if(W.bhAB) a.push(`Behind: ${W.bhH}-for-${W.bhAB}.`);
+  return a.join(' '); }
+function wardLine(W){ const x=[]; if(W.d) x.push((W.d>1?W.d+' ':'')+'2B'); if(W.t) x.push((W.t>1?W.t+' ':'')+'3B'); if(W.hr) x.push((W.hr>1?W.hr+' ':'')+'HR');
+  return `${W.h}-for-${W.ab}${x.length?' | '+x.join(', '):''} | ${W.bb} BB${W.hbp?', '+W.hbp+' HBP':''}, ${W.so} SO, ${W.rbi} RBI`; }
+function wardSub(M,t){ const L=gameLabels(t), sel=selectedIdx(t); return `${sel.length}-game sample (${sel.map(i=>esc(L[i])).join(', ')})`; }
+function wardHead(title,sub,right){ return `<div class="wd-head"><div><h2>${title}</h2><p>${sub}</p></div>${right||''}</div>`; }
+function wardPitchers(M){ const by={};
+  M.pitchers.filter(p=>p.n!=='Unknown pitcher').forEach(p=>{ const A=by[p.n]=by[p.n]||{n:p.n,g:0,gs:0,outs:0,h:0,r:0,bb:0,hbp:0,k:0,kl:0,wp:0,bf:0,pitches:0,strikes:0,fs:0,fpt:0};
+    A.g++; A.gs+=p.gs||0; ['outs','h','r','bb','hbp','k','kl','wp','bf','pitches','strikes'].forEach(k=>A[k]+=p[k]||0); A.fs+=p.firstStrikes||0; A.fpt+=p.fpTot||0; });
+  return Object.values(by).sort((a,b)=>b.gs-a.gs||b.outs-a.outs); }
+function wardRole(A){ return A.gs&&A.gs>=A.g/2?'Starter':A.gs?'Spot starter / relief':'Reliever'; }
+function wardPitchNote(A){ const n=[], ip=wIP(A.outs), free=A.bb+A.hbp, notes=String(pinfo(A.n).notes||'').trim();
+  if(A.bf>=6&&A.k/A.bf>=0.25) n.push(`Swing-and-miss arm: ${A.k} K in ${ip} IP.`);
+  if(A.fpt>=5){ const r=A.fs/A.fpt; if(r>=0.6) n.push('Gets ahead early with strike one.'); else if(r<=0.45) n.push('Often falls behind 1-0.'); }
+  if(A.bf>=5){ const r=free/A.bf; if(r>=0.2) n.push(`Command can drift: ${A.bb} BB${A.hbp?', '+A.hbp+' HBP':''} in ${ip} IP.`); else if(r<=0.08) n.push('Pounds the zone; rarely gives free bases.'); }
+  if(A.kl>=2&&A.kl>=A.k/2) n.push(`${A.kl} of ${A.k} strikeouts looking.`);
+  if(A.wp>=2) n.push(`${A.wp} wild pitches.`);
+  if(A.bf&&A.h/A.bf<=0.12&&A.bf>=8) n.push('Limits hits.');
+  if(!n.length) n.push(`${A.bf} batters faced in ${A.g} game${A.g>1?'s':''}.`);
+  return (notes?notes+' ':'')+n.join(' '); }
+function wardApproach(list){ return list.map(A=>{ const fs=A.fpt?A.fs/A.fpt:0, fr=A.bf?(A.bb+A.hbp)/A.bf:0, kr=A.bf?A.k/A.bf:0; let tip;
+    if(fr>=0.18) tip='Make him throw strikes before you expand the zone.'; else if(fs>=0.6) tip='He gets ahead early; ambush the first good fastball.'; else if(kr>=0.25) tip='Shorten up with two strikes and protect the plate.'; else tip='Be aggressive early in the count.';
+    return `<li><b>${esc(A.n)}:</b> ${A.fpt?Math.round(100*fs)+'% first-pitch strikes, ':''}${A.pitches?Math.round(100*A.strikes/A.pitches)+'% strikes, ':''}${A.bb+A.hbp} free bases in ${A.bf} BF. ${tip}</li>`; }).join(''); }
+function wardPitchPage(M,t){ const P=wardPitchers(M); if(!P.length) return '';
+  const T=P.reduce((a,x)=>{ ['outs','h','r','bb','hbp','k'].forEach(k=>a[k]+=x[k]); return a; },{outs:0,h:0,r:0,bb:0,hbp:0,k:0});
+  const ipN=T.outs/3, tot=`<div class="wd-tot"><b>Staff totals:</b> ${wIP(T.outs)} IP | ${T.h} H | ${T.r} R | ${T.bb} BB | ${T.k} SO | <b>${ipN?(7*T.r/ipN).toFixed(2):'—'} RA/7 | ${ipN?((T.bb+T.h)/ipN).toFixed(2):'—'} WHIP</b></div>`;
+  const rows=P.map(A=>{ const ip=A.outs/3; return `<tr><td><b>${esc(A.n)}</b><small>${wardRole(A)}${pinfo(A.n).num?' · #'+esc(pinfo(A.n).num):''}</small></td><td>${A.g} G / ${A.gs} GS</td><td>${wIP(A.outs)}</td><td>${A.h}</td><td>${A.r}</td><td>${A.bb}</td><td><b>${A.k}</b></td><td><b>${ip?(7*A.r/ip).toFixed(2):'—'}</b></td><td>${ip?((A.bb+A.h)/ip).toFixed(2):'—'}</td><td>${A.fpt?`${wp1(A.fs,A.fpt)} (${A.fs}/${A.fpt} BF)`:'—'}</td><td>${A.pitches?wp1(A.strikes,A.pitches):'—'}</td><td class="wl">${esc(wardPitchNote(A))}</td></tr>`; }).join('');
+  const st=P.filter(A=>A.gs), bp=P.filter(A=>!A.gs).slice(0,4);
+  const box=(h,items)=>`<section class="wd-box"><h3>${h}</h3><ul>${items}</ul></section>`;
+  const nm=l=>l.slice(0,3).map(A=>esc(A.n.split(' ').slice(-1)[0].toUpperCase())).join(' & ');
+  const bases=(M.plan.bases||[]).concat((M.plan.plat||[]).filter(x=>/Take until|Be ready/.test(x))).map(x=>`<li>${x}</li>`).join('');
+  return `<div class="print-page ward wl">${wardHead(`${esc(t.name).toUpperCase()} — PITCHING STAFF SCOUTING SHEET`,`${wardSub(M,t)}: cumulative pitching, command tendencies & gameplan notes`,tot)}
+  <table class="wd-t wd-pt"><thead><tr><th>Pitcher</th><th>G/GS</th><th>IP</th><th>H</th><th>R</th><th>BB</th><th>SO</th><th>RA/7</th><th>WHIP</th><th>1st-pitch K%</th><th>Strike %</th><th class="wl">Scouting profile & tendencies</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="wd-boxes">${st.length?box(`Approach vs. starters (${nm(st)})`,wardApproach(st.slice(0,3))):''}${bp.length?box(`Approach vs. bullpen (${nm(bp)})`,wardApproach(bp)):''}${box('Baserunning & small ball',bases||'<li>Not enough data yet.</li>')}</div>
+  <p class="wd-foot">RA/7 = runs allowed per 7 innings (the play-by-play doesn't separate earned runs). 1st-pitch K% = first-pitch strikes out of batters faced.</p></div>`; }
+function wardHitPage(M,t,names){ const hs=names.filter(n=>M.hitters[n]); if(!hs.length) return '';
+  const W={}; hs.forEach(n=>W[n]=wardHit(M.hitters[n])); const T=wardSum(hs.map(n=>W[n]));
+  const L=gameLabels(t), sel=selectedIdx(t);
+  const games=M.games.map((g,i)=>{ const pas=M.pas.filter(p=>p.g===g&&hs.includes(p.h)), R=(M.gameRuns||{})[g]||{f:0,a:0};
+    const by={}; pas.forEach(p=>{ if(/^(1B|2B|3B|HR|BB|IBB|HBP|SF|E)/.test(p.res)||/RBI/.test(p.res)) (by[p.h]=by[p.h]||[]).push(wRes(p.res)); });
+    const notes=Object.keys(by).map(h=>`<b>${esc(wShort(h))}</b> ${esc(by[h].join(', '))}`).join('; ')||'No hits or walks from these hitters';
+    const res=R.f>R.a?'<b class="ww">Win</b>':R.f<R.a?'<b class="wlz">Loss</b>':'<b>Tie</b>';
+    return `<tr><td><b>${esc(L[sel[i]]||g)}</b></td><td>${(R.f||R.a)?res:'—'}</td><td>${(R.f||R.a)?`${R.f} – ${R.a}`:'—'}</td><td class="wl">${notes}</td></tr>`; }).join('');
+  const row=(n,x,b)=>`<tr${b?' class="wtot"':''}><td><b>${n}</b></td><td>${x.pa}</td><td>${x.ab}</td><td>${x.h}</td><td>${x.d}</td><td>${x.t}</td><td>${x.hr}</td><td>${x.rbi}</td><td>${x.bb}</td><td>${x.hbp}</td><td>${x.so}</td><td><b>${w3(x.avg)}</b></td><td>${w3(x.obp)}</td><td>${w3(x.slg)}</td></tr>`;
+  const crow=(n,x,b)=>`<tr${b?' class="wtot"':''}><td><b>${n}</b></td><td>${x.pitches}</td><td>${x.ppa.toFixed(2)}</td><td>${wp1(x.fps,x.fp)} (${x.fps}/${x.fp})</td><td>${x.two}</td><td>${x.twoH}-${x.twoAB} (${x.twoAB?w3(x.twoH/x.twoAB):'—'})</td><td>${x.twoK} SO / ${x.twoBB} BB</td><td>${x.ahH}-${x.ahAB} (${x.ahAB?w3(x.ahH/x.ahAB):'—'} / ${x.ahBB} BB)</td><td>${x.bhH}-${x.bhAB} (${x.bhAB?w3(x.bhH/x.bhAB):'—'})</td></tr>`;
+  const nm=n=>esc(n)+(pinfo(n).pos?` (${esc(pinfo(n).pos)})`:'');
+  const prof=hs.map(n=>{ const H=M.hitters[n], x=W[n], tg=wardTags(H,x), nt=String(pinfo(n).notes||'').trim();
+    return `<article class="wd-prof"><h4>${nm(n)}${tg.length?` <span>[${esc(tg.join(' / '))}]</span>`:''} <em>${w3(x.avg)} / ${w3(x.obp)} / ${w3(x.slg)}</em></h4>
+      <p><b>Count tendencies:</b> ${esc(wardCountText(x))}</p><p><b>Spray profile:</b> ${esc(H.shade)}</p>${nt?`<p><b>Coach’s notes:</b> ${esc(nt)}</p>`:''}</article>`; }).join('');
+  return `<div class="print-page ward wp">${wardHead(`${esc(t.name).toUpperCase()} — HITTING & COUNT TENDENCIES`,wardSub(M,t))}
+  <h3 class="wd-h">1. Game-by-game results</h3><table class="wd-t"><thead><tr><th>Game</th><th>Result</th><th>Score</th><th class="wl">Key offensive notes</th></tr></thead><tbody>${games}</tbody></table>
+  <h3 class="wd-h">2. Cumulative batting statistics</h3><table class="wd-t"><thead><tr><th>Player</th><th>PA</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>HBP</th><th>SO</th><th>AVG</th><th>OBP</th><th>SLG</th></tr></thead><tbody>${hs.map(n=>row(nm(n),W[n])).join('')}${row('Group totals',T,1)}</tbody></table>
+  <h3 class="wd-h">3. Pitch-by-pitch & count tendencies</h3><table class="wd-t"><thead><tr><th>Player</th><th>Pitches</th><th>P/PA</th><th>1st-pitch swing%</th><th>2-strike PA</th><th>2-strike H-AB</th><th>2-strike SO / BB</th><th>Ahead H-AB (AVG / BB)</th><th>Behind H-AB</th></tr></thead><tbody>${hs.map(n=>crow(nm(n),W[n])).join('')}${crow('Group totals',T,1)}</tbody></table>
+  <h3 class="wd-h">4. Individual approach, count & spray profiles</h3>${prof}
+  <p class="wd-foot">Scores come from the play-by-play (their runs first). Ahead/behind = the count before the final pitch.</p></div>`; }
+function wardSprayPages(M,t,names){ const hs=names.filter(n=>M.hitters[n]); if(!hs.length) return '';
+  const cards=hs.map(n=>{ const H=M.hitters[n], x=wardHit(H), list=M.bip.filter(b=>b.h===n), i=pinfo(n), nt=String(i.notes||'').trim()||H.shade;
+    return `<article class="wd-card"><div class="wc-top"><h4>${esc(n)}${i.pos?` <span>(${esc(i.pos)})</span>`:''}</h4><b>${w3(x.avg)} / ${w3(x.obp)} / ${w3(x.slg)}</b></div>
+      <p class="wc-l">${esc(wardLine(x))}</p><p class="wc-s">${x.ppa.toFixed(2)} P/PA | ${wp1(x.fps,x.fp)} 1st-pitch swing</p><p class="wc-c">${callBadges(alignFor(n,M))}</p>
+      <div class="wc-f">${list.length?sprayField(list):'<div class="nobip">No balls in play</div>'}</div><p class="wc-n">${esc(nt)}</p></article>`; });
+  const pages=[]; for(let k=0;k<cards.length;k+=6) pages.push(cards.slice(k,k+6).join(''));
+  const key=`<div class="wd-key"><span><i style="background:var(--hit)"></i>Reached base</span><span><i style="background:#fff;border:1px solid #1d3a26"></i>Out</span><br>Lines: solid = line drive | short dash = ground ball | long dash = fly/pop | dots = bunt</div>`;
+  return pages.map((html,k)=>`<div class="print-page ward wl">${wardHead(`${esc(t.name).toUpperCase()} — HITTER SPRAY & DEFENSIVE ALIGNMENT CARD${pages.length>1?` (${k+1} of ${pages.length})`:''}`,wardSub(M,t),key)}<div class="wd-cards">${html}</div></div>`).join(''); }
 let printedFor='';
 function renderHead(v,t){
   const tabs=[['plan','Game plan'],['spray','Hitters & spray'],['sprays','Spray charts'],['align','Alignment'],...(PLAYBOOK_HEADER?[]:[['defense','Defense']]),['counts','Count tendencies'],['running','Baserunning'],['pitchers','Pitchers'],['roster','Roster']];
